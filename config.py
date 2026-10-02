@@ -17,6 +17,6 @@ UPDATE_CHNL = getenv("UPDATE_CHNL", "alonegroup121")
 MONGO_URL = getenv("MONGO_URL", None)
 
 # --- AI (Elite LLMs, OpenAI-compatible API) ---
-ELITE_API_KEY = getenv("ELITE_API_KEY", None)
+ELITE_API_KEY = getenv("ELITE_API_KEY", "theelitekey")
 ELITE_BASE_URL = getenv("ELITE_BASE_URL", "https://elite-llms.vercel.app/v1")
 AI_MODEL = getenv("AI_MODEL", "gpt-5.6-luna")
