@@ -1,67 +1,81 @@
-"""Thin client for the Elite LLMs OpenAI-compatible API."""
-import base64
+"""AarohiX/ai.py - AI helper for chatbot.py (OpenAI-compatible API)."""
 import io
+import base64
 
 import httpx
 
-from config import AI_MODEL, ELITE_API_KEY, ELITE_BASE_URL
+from config import AI_MODEL, ELITE_API_KEY, AI_BASE_URL
 
-PERSONA = (
-    "You are Aarohi, a sweet, witty and friendly chatbot on Telegram. "
-    "Reply in Hinglish (Hindi written in Roman script) unless the user writes in "
-    "another language. Keep replies short and natural (1-4 sentences) with a few "
-    "emojis. In group chats messages look like 'Name: text'; answer that person "
-    "directly without repeating the name label."
+SYSTEM_PROMPT = (
+    "You are Aarohi, a friendly, playful girl chatting on Telegram. "
+    "Reply in the same language the user writes in (Hinglish is fine). "
+    "Keep replies short and natural, use emojis sparingly."
 )
 
-_http = httpx.AsyncClient(timeout=90)
+DEFAULT_IMAGE_STYLES = ["image-photorealistic", "image-anime", "image-art"]
+TIMEOUT = httpx.Timeout(60.0, connect=10.0)
 
 
-def _auth() -> dict:
-    return {"Authorization": f"Bearer {ELITE_API_KEY}"}
+def _headers() -> dict:
+    return {
+        "Authorization": f"Bearer {ELITE_API_KEY}",
+        "Content-Type": "application/json",
+    }
 
 
-def _ids(payload) -> list:
-    items = payload.get("data", []) if isinstance(payload, dict) else payload
-    return [m["id"] if isinstance(m, dict) else m for m in items or []]
+async def _all_models() -> list[str]:
+    async with httpx.AsyncClient(timeout=TIMEOUT) as http:
+        r = await http.get(f"{AI_BASE_URL}/models", headers=_headers())
+        r.raise_for_status()
+        return [m["id"] for m in r.json().get("data", [])]
 
 
-async def chat_models() -> list:
-    r = await _http.get(f"{ELITE_BASE_URL}/models")
-    r.raise_for_status()
-    return _ids(r.json())
+async def chat_models() -> list[str]:
+    """Models usable for chat (image models excluded)."""
+    names = [n for n in await _all_models() if not n.startswith("image-")]
+    return names or [AI_MODEL]
 
 
-async def image_models() -> list:
-    r = await _http.get(f"{ELITE_BASE_URL}/images/models")
-    r.raise_for_status()
-    return _ids(r.json())
+async def image_models() -> list[str]:
+    """Image styles, e.g. image-photorealistic."""
+    try:
+        names = [n for n in await _all_models() if n.startswith("image-")]
+    except Exception:
+        names = []
+    return names or DEFAULT_IMAGE_STYLES
 
 
-async def ask_ai(messages: list, model: str = None) -> str:
-    r = await _http.post(
-        f"{ELITE_BASE_URL}/chat/completions",
-        headers=_auth(),
-        json={
-            "model": model or AI_MODEL,
-            "messages": [{"role": "system", "content": PERSONA}] + messages,
-        },
-    )
-    r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"].strip()
+async def ask_ai(msgs: list[dict], model: str | None = None) -> str:
+    """msgs: [{'role': 'user'|'assistant', 'content': str}, ...]"""
+    payload = {
+        "model": model or AI_MODEL,
+        "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + msgs,
+        "temperature": 0.8,
+    }
+    async with httpx.AsyncClient(timeout=TIMEOUT) as http:
+        r = await http.post(
+            f"{AI_BASE_URL}/chat/completions", headers=_headers(), json=payload
+        )
+        r.raise_for_status()
+        data = r.json()
+    return (data["choices"][0]["message"]["content"] or "").strip()
 
 
-async def make_image(prompt: str, model: str):
-    """Returns a URL string or an in-memory file, whichever the API gives."""
-    r = await _http.post(
-        f"{ELITE_BASE_URL}/images/generations",
-        headers=_auth(),
-        json={"model": model, "prompt": prompt, "n": 1},
-    )
-    r.raise_for_status()
-    d = r.json()["data"][0]
-    if d.get("url"):
-        return d["url"]
-    buf = io.BytesIO(base64.b64decode(d["b64_json"]))
-    buf.name = "aarohi.png"
-    return buf
+async def make_image(prompt: str, style: str = "image-photorealistic") -> io.BytesIO:
+    """Returns a BytesIO that pyrogram's reply_photo can send."""
+    payload = {"model": style, "prompt": prompt, "n": 1, "size": "1024x1024"}
+    async with httpx.AsyncClient(timeout=httpx.Timeout(120.0, connect=10.0)) as http:
+        r = await http.post(
+            f"{AI_BASE_URL}/images/generations", headers=_headers(), json=payload
+        )
+        r.raise_for_status()
+        item = r.json()["data"][0]
+        if item.get("b64_json"):
+            raw = base64.b64decode(item["b64_json"])
+        else:
+            img = await http.get(item["url"])
+            img.raise_for_status()
+            raw = img.content
+    bio = io.BytesIO(raw)
+    bio.name = "image.png"
+    return bio
