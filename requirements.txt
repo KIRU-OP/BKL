@@ -8,3 +8,5 @@ tgcrypto==1.2.2
 asyncio
 python-dotenv
 httpx
+edge-tts
+ffmpeg
