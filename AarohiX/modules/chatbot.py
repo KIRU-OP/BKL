@@ -1,9 +1,9 @@
+import html
 import json
 import os
-
 import re
 import shutil
-import os
+import time
 
 from pyrogram import Client, filters
 from pyrogram.enums import ChatAction, ChatMemberStatus, ChatType, ParseMode
@@ -40,6 +40,23 @@ BUSY = "Abhi thoda busy hu, thodi der baad try karo 🥺"
 DEFAULT_STYLE = "image-photorealistic"
 VOICE_RE = re.compile(
     r"\bvoice\b|\bvn\b|\baudio\b|\ba+w?a+a?z\b|\bawaaz\b|\bawaz\b|\bavaz\b|आवाज|bol\s*ke|bolke",
+    re.I,
+)
+
+# ---------- auto-reply triggers (group me bina tag kiye bhi reply + tag) ----------
+AUTO_COOLDOWN = 20   # seconds, ek group me auto-reply ke beech gap (spam se bachne ke liye)
+AUTO_MAX_LEN = 200   # isse lambe messages pe auto-reply nahi
+_last_auto: dict = {}
+
+AUTO_RE = re.compile(
+    r"\b(h+i+|h+e+l+o+|hlo+|hy+|he+y+|namaste|namaskar|assalam\w*|salam)\b"
+    r"|good\s*(morning|night|evening|afternoon)|\bgm\b|\bgn\b"
+    r"|k(ai|e)se\s*ho|k(ai|e)sa\s*h(ai|e)|k(ai|e)si\s*ho|k(ai|e)si\s*h(o|ai)"
+    r"|kya\s*(kar|kr)\s*(rah|rh)[aeiy]+|kya\s*(kar|kr)ti|kya\s*haal|kya\s*chal"
+    r"|group.{0,25}(dead|date|shant|sunsan|boring|sunna)"
+    r"|(dead|date)\s*(kyu|kyon|kyun|q)\b"
+    r"|koi\s*(hai|h)\b|sab\s*kaha|kaha\s*ho|aap\s*kaisi|tum\s*kaisi"
+    r"|नमस्ते|हेलो|हाय|कैसे\s*हो|कैसी\s*हो|क्या\s*कर",
     re.I,
 )
 
@@ -185,20 +202,45 @@ def is_addressed(client: Client, m: Message) -> bool:
     return f"@{client.me.username}".lower() in text or text.startswith("aarohi")
 
 
+def is_auto_trigger(client: Client, m: Message, text: str) -> bool:
+    """Group me hi/hello/kaise ho/group dead jaise messages pe bina tag ke bhi reply."""
+    if m.chat.type == ChatType.PRIVATE or len(text) > AUTO_MAX_LEN:
+        return False
+    r = m.reply_to_message
+    if r and (not r.from_user or r.from_user.id != client.me.id):
+        return False  # log aapas me baat kar rahe hain, beech me mat kudo
+    if time.time() - _last_auto.get(m.chat.id, 0) < AUTO_COOLDOWN:
+        return False
+    return bool(AUTO_RE.search(text))
+
+
+def _tag(user) -> str:
+    return f'<a href="tg://user?id={user.id}">{html.escape(user.first_name or "dost")}</a>'
+
+
 @AarohiX.on_message(filters.text & ~filters.bot & ~filters.via_bot, group=4)
 async def chatbot_ai(client: Client, m: Message):
     text = m.text.strip()
     if not text or text[0] in "/!?#.":
         return  # commands are handled above
-    if not m.from_user or not is_addressed(client, m):
+    if not m.from_user:
         return
+
     doc = await get_doc(m.chat.id)
-    if m.chat.type != ChatType.PRIVATE and not doc.get("enabled", True):
+    is_private = m.chat.type == ChatType.PRIVATE
+    if not is_private and not doc.get("enabled", True):
         return
+
+    addressed = is_addressed(client, m)
+    auto = False
+    if not addressed:
+        auto = is_auto_trigger(client, m, text)
+        if not auto:
+            return
 
     text = text.replace(f"@{client.me.username}", "").strip() or "hi"
     want_voice = bool(VOICE_RE.search(text))
-    if m.chat.type != ChatType.PRIVATE:
+    if not is_private:
         text = f"{m.from_user.first_name}: {text}"
     msgs = (doc.get("msgs", []) + [{"role": "user", "content": text}])[-MAX_MESSAGES:]
 
@@ -209,12 +251,16 @@ async def chatbot_ai(client: Client, m: Message):
         reply = await ask_ai(msgs, doc.get("model"), voice=want_voice)
     except Exception as e:
         LOGGER.error(f"AI request failed: {e}")
+        if auto:
+            return  # auto-trigger pe error message mat bhejo
         return await m.reply_text(BUSY)
     if not reply:
         return
 
     msgs = (msgs + [{"role": "assistant", "content": reply}])[-MAX_MESSAGES:]
     await set_doc(m.chat.id, msgs=msgs)
+    if auto:
+        _last_auto[m.chat.id] = time.time()
 
     if want_voice:
         path = None
@@ -228,5 +274,12 @@ async def chatbot_ai(client: Client, m: Message):
             if path:
                 shutil.rmtree(os.path.dirname(path), ignore_errors=True)
 
-    for i in range(0, len(reply), 4000):
-        await m.reply_text(reply[i : i + 4000], parse_mode=ParseMode.DISABLED)
+    chunks = [reply[i : i + 4000] for i in range(0, len(reply), 4000)]
+    if auto:
+        # user ko tag karke reply (pehle chunk me)
+        await m.reply_text(
+            f"{_tag(m.from_user)} {html.escape(chunks[0])}", parse_mode=ParseMode.HTML
+        )
+        chunks = chunks[1:]
+    for chunk in chunks:
+        await m.reply_text(chunk, parse_mode=ParseMode.DISABLED)
