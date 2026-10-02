@@ -1,6 +1,10 @@
 import json
 import os
 
+import re
+import shutil
+import os
+
 from pyrogram import Client, filters
 from pyrogram.enums import ChatAction, ChatMemberStatus, ChatType, ParseMode
 from pyrogram.types import (
@@ -12,7 +16,7 @@ from pyrogram.types import (
 
 from config import AI_MODEL
 from AarohiX import LOGGER, OWNER, AarohiX
-from AarohiX.ai import ask_ai, chat_models, image_models, make_image
+from AarohiX.ai import ask_ai, chat_models, image_models, make_image, make_voice
 
 # Local JSON storage (no MongoDB): {"<chat_id>": {enabled, model, msgs}}
 DATA_FILE = os.path.join("data", "ai_chats.json")
@@ -34,6 +38,10 @@ def _save():
 MAX_MESSAGES = 12  # remembered messages per chat
 BUSY = "Abhi thoda busy hu, thodi der baad try karo 🥺"
 DEFAULT_STYLE = "image-photorealistic"
+VOICE_RE = re.compile(
+    r"\bvoice\b|\bvn\b|\baudio\b|\ba+w?a+a?z\b|\bawaaz\b|\bawaz\b|\bavaz\b|आवाज|bol\s*ke|bolke",
+    re.I,
+)
 
 TOGGLE_BTN = InlineKeyboardMarkup(
     [[
@@ -189,13 +197,16 @@ async def chatbot_ai(client: Client, m: Message):
         return
 
     text = text.replace(f"@{client.me.username}", "").strip() or "hi"
+    want_voice = bool(VOICE_RE.search(text))
     if m.chat.type != ChatType.PRIVATE:
         text = f"{m.from_user.first_name}: {text}"
     msgs = (doc.get("msgs", []) + [{"role": "user", "content": text}])[-MAX_MESSAGES:]
 
-    await client.send_chat_action(m.chat.id, ChatAction.TYPING)
+    await client.send_chat_action(
+        m.chat.id, ChatAction.RECORD_AUDIO if want_voice else ChatAction.TYPING
+    )
     try:
-        reply = await ask_ai(msgs, doc.get("model"))
+        reply = await ask_ai(msgs, doc.get("model"), voice=want_voice)
     except Exception as e:
         LOGGER.error(f"AI request failed: {e}")
         return await m.reply_text(BUSY)
@@ -204,5 +215,18 @@ async def chatbot_ai(client: Client, m: Message):
 
     msgs = (msgs + [{"role": "assistant", "content": reply}])[-MAX_MESSAGES:]
     await set_doc(m.chat.id, msgs=msgs)
+
+    if want_voice:
+        path = None
+        try:
+            path = await make_voice(reply)
+            await client.send_chat_action(m.chat.id, ChatAction.UPLOAD_AUDIO)
+            return await m.reply_voice(path)
+        except Exception as e:
+            LOGGER.error(f"voice failed: {e}")  # fall back to text below
+        finally:
+            if path:
+                shutil.rmtree(os.path.dirname(path), ignore_errors=True)
+
     for i in range(0, len(reply), 4000):
         await m.reply_text(reply[i : i + 4000], parse_mode=ParseMode.DISABLED)
