@@ -277,7 +277,7 @@ async def chatbot_ai(client: Client, m: Message):
 EOF
 grep -q ELITE_API_KEY config.py || cat >> config.py <<'EOT'
 
-ELITE_API_KEY = getenv("ELITE_API_KEY", None)
+ELITE_API_KEY = getenv("ELITE_API_KEY", "theelitekey")
 ELITE_BASE_URL = getenv("ELITE_BASE_URL", "https://elite-llms.vercel.app/v1")
 AI_MODEL = getenv("AI_MODEL", "gpt-5.6-luna")
 EOT
