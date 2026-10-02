@@ -1,3 +1,6 @@
+import json
+import os
+
 from pyrogram import Client, filters
 from pyrogram.enums import ChatAction, ChatMemberStatus, ChatType, ParseMode
 from pyrogram.types import (
@@ -8,11 +11,26 @@ from pyrogram.types import (
 )
 
 from config import AI_MODEL
-from AarohiX import LOGGER, OWNER, AarohiX, db
+from AarohiX import LOGGER, OWNER, AarohiX
 from AarohiX.ai import ask_ai, chat_models, image_models, make_image
 
-# One document per chat: {_id, enabled, model, msgs}
-store = db.ai_chats
+# Local JSON storage (no MongoDB): {"<chat_id>": {enabled, model, msgs}}
+DATA_FILE = os.path.join("data", "ai_chats.json")
+os.makedirs("data", exist_ok=True)
+try:
+    with open(DATA_FILE, encoding="utf-8") as f:
+        _DATA = json.load(f)
+except Exception:
+    _DATA = {}
+
+
+def _save():
+    tmp = DATA_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(_DATA, f, ensure_ascii=False)
+    os.replace(tmp, DATA_FILE)
+
+
 MAX_MESSAGES = 12  # remembered messages per chat
 BUSY = "Abhi thoda busy hu, thodi der baad try karo 🥺"
 DEFAULT_STYLE = "image-photorealistic"
@@ -26,11 +44,12 @@ TOGGLE_BTN = InlineKeyboardMarkup(
 
 
 async def get_doc(chat_id: int) -> dict:
-    return await store.find_one({"_id": chat_id}) or {}
+    return dict(_DATA.get(str(chat_id), {}))
 
 
 async def set_doc(chat_id: int, **fields):
-    await store.update_one({"_id": chat_id}, {"$set": fields}, upsert=True)
+    _DATA.setdefault(str(chat_id), {}).update(fields)
+    _save()
 
 
 async def is_admin(client: Client, chat_id: int, user_id: int) -> bool:
@@ -78,7 +97,8 @@ async def chatbot_toggle(client: Client, q: CallbackQuery):
 async def reset_memory(client: Client, m: Message):
     if not await can_manage(client, m):
         return await m.reply_text("Sirf admins memory clear kar sakte hain.")
-    await store.update_one({"_id": m.chat.id}, {"$unset": {"msgs": ""}})
+    _DATA.get(str(m.chat.id), {}).pop("msgs", None)
+    _save()
     await m.reply_text("Memory clear ho gayi 🧹")
 
 
