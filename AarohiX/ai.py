@@ -21,11 +21,19 @@ PERSONA = (
 )
 
 VOICE_HINT = (
-    "Ye reply voice note me bolke sunayi jayegi. Reply Devanagari Hindi script me do "
-    "(Roman nahi), 1-3 chhote natural vaakya, ek pyari ladki ki tarah, "
-    "bina emoji, bina markdown."
+    "Ye reply voice note me bolke sunayi jayegi. Tum 22 saal ki ek pyari, "
+    "thodi shararati aur playful ladki ho. Reply Devanagari Hindi me do (Roman nahi), "
+    "1-3 chhote vaakya, bilkul bol-chaal wali bhasha me, jaise dost ko voice note "
+    "bhej rahi ho. Beech me natural fillers use karo jaise 'अरे', 'हम्म', 'अच्छा', "
+    "'सुनो ना', aur comma ya '...' se chhote pause do. Koi emoji, markdown ya "
+    "bracket mat likho."
 )
+
+# --- TTS tuning (env se badal sakte ho) ---
 TTS_VOICE = os.getenv("TTS_VOICE", "hi-IN-SwaraNeural")  # female Hindi voice
+TTS_PITCH = os.getenv("TTS_PITCH", "+6Hz")   # thoda higher = young feel
+TTS_RATE = os.getenv("TTS_RATE", "-4%")      # thoda slow = soft, relaxed
+TTS_VOLUME = os.getenv("TTS_VOLUME", "+0%")
 
 _http = httpx.AsyncClient(timeout=90)
 
@@ -89,7 +97,9 @@ _EMOJI = re.compile("[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]+")
 
 def _clean_for_tts(text: str) -> str:
     text = _EMOJI.sub("", text)
-    text = re.sub(r"[*_`~#>]", "", text)
+    text = re.sub(r"[*_`~#>\[\]()]", "", text)
+    text = text.replace("...", ", ")  # pause ke liye
+    text = re.sub(r"\s+", " ", text)
     return text.strip()[:600]
 
 
@@ -102,11 +112,25 @@ async def make_voice(text: str) -> str:
         raise ValueError("nothing to speak")
     folder = tempfile.mkdtemp(prefix="aarohi_")
     mp3 = os.path.join(folder, "voice.mp3")
-    await edge_tts.Communicate(text, TTS_VOICE).save(mp3)
+
+    await edge_tts.Communicate(
+        text, TTS_VOICE, rate=TTS_RATE, pitch=TTS_PITCH, volume=TTS_VOLUME
+    ).save(mp3)
+
     if shutil.which("ffmpeg"):
         ogg = os.path.join(folder, "voice.ogg")
+        # warm + clear voice, even loudness, mono voip-style opus
+        af = (
+            "highpass=f=90,"
+            "equalizer=f=200:t=q:w=1:g=2,"     # warmth
+            "equalizer=f=3500:t=q:w=1:g=2,"    # clarity/presence
+            "acompressor=threshold=-18dB:ratio=3,"
+            "loudnorm=I=-16:TP=-1.5"
+        )
         proc = await asyncio.create_subprocess_exec(
-            "ffmpeg", "-y", "-i", mp3, "-c:a", "libopus", "-b:a", "32k", ogg,
+            "ffmpeg", "-y", "-i", mp3, "-af", af,
+            "-ac", "1", "-ar", "48000",
+            "-c:a", "libopus", "-b:a", "32k", "-application", "voip", ogg,
             stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
         )
         await proc.wait()
