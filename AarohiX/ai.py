@@ -27,13 +27,13 @@ def _ids(payload) -> list:
 
 
 async def chat_models() -> list:
-    r = await _http.get(f"{ELITE_BASE_URL}/models")
+    r = await _http.get(f"{ELITE_BASE_URL}/models", headers=_auth())
     r.raise_for_status()
     return _ids(r.json())
 
 
 async def image_models() -> list:
-    r = await _http.get(f"{ELITE_BASE_URL}/images/models")
+    r = await _http.get(f"{ELITE_BASE_URL}/images/models", headers=_auth())
     r.raise_for_status()
     return _ids(r.json())
 
@@ -48,7 +48,8 @@ async def ask_ai(messages: list, model: str = None) -> str:
         },
     )
     r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"].strip()
+    content = r.json()["choices"][0]["message"].get("content") or ""
+    return content.strip()
 
 
 async def make_image(prompt: str, model: str):
