@@ -1,9 +1,12 @@
 import asyncio
 import random
+
 from pyrogram import filters
 from pyrogram.enums import ChatType
-from pyrogram.types import InlineKeyboardMarkup, Message
-from AarohiX import AarohiX
+from pyrogram.errors import PeerIdInvalid
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
+
+from AarohiX import LOGGER, AarohiX
 from AarohiX.database.chats import add_served_chat
 from AarohiX.database.users import add_served_user
 from AarohiX.modules.helpers import (
@@ -18,9 +21,7 @@ from AarohiX.modules.helpers import (
 )
 
 
-#----------------IMG-------------#
-
-
+# ---------------- IMG ---------------- #
 
 # Random Start Images
 IMG = [
@@ -40,107 +41,125 @@ IMG = [
     "https://graph.org/file/e8b472bcfa6680f6c6a5d.jpg",
 ]
 
+# ---------------- STICKERS ---------------- #
 
-#----------------IMG-------------#
-
-
-#---------------STICKERS---------------#
-
-# Random Stickers
 STICKER = [
     "CAACAgUAAx0CYlaJawABBy4vZaieO6T-Ayg3mD-JP-f0yxJngIkAAv0JAALVS_FWQY7kbQSaI-geBA",
     "CAACAgUAAx0CYlaJawABBy4rZaid77Tf70SV_CfjmbMgdJyVD8sAApwLAALGXCFXmCx8ZC5nlfQeBA",
     "CAACAgUAAx0CYlaJawABBy4jZaidvIXNPYnpAjNnKgzaHmh3cvoAAiwIAAIda2lVNdNI2QABHuVVHgQ",
 ]
 
-#---------------STICKERS---------------#
+# ---------------- EMOJIS ---------------- #
+
+EMOJIOS = ["💣", "💥", "🪄", "🧨", "⚡", "🤡", "👻", "🎃", "🎩", "🕊"]
 
 
-#---------------EMOJIOS---------------#
+# ---------------- PEER_ID_INVALID FIX ---------------- #
+# Jis button me `user_id=` diya hota hai (jaise owner/dev ka profile button),
+# Pyrogram bhejte waqt us user ko resolve karta hai. Agar bot ne us user ko
+# kabhi dekha nahi to "PEER_ID_INVALID" aata hai. Isliye aise buttons ko
+# url button (tg://user?id=...) me badal dete hain, jisme resolve nahi hota.
+def safe_kb(rows) -> InlineKeyboardMarkup:
+    fixed = []
+    for row in rows:
+        new_row = []
+        for btn in row:
+            uid = getattr(btn, "user_id", None)
+            if uid:
+                new_row.append(InlineKeyboardButton(btn.text, url=f"tg://user?id={uid}"))
+            else:
+                new_row.append(btn)
+        fixed.append(new_row)
+    return InlineKeyboardMarkup(fixed)
 
-EMOJIOS = [
-    "💣",
-    "💥",
-    "🪄",
-    "🧨",
-    "⚡",
-    "🤡",
-    "👻",
-    "🎃",
-    "🎩",
-    "🕊",
-]
+
+async def reply_photo_safe(m: Message, caption: str, rows=None):
+    """Photo bhejta hai; PeerIdInvalid aaye to bina buttons ke dobara try karta hai."""
+    markup = safe_kb(rows) if rows else None
+    try:
+        return await m.reply_photo(
+            photo=random.choice(IMG), caption=caption, reply_markup=markup
+        )
+    except PeerIdInvalid:
+        LOGGER.warning("PeerIdInvalid in reply_photo, retrying without buttons")
+        return await m.reply_photo(photo=random.choice(IMG), caption=caption)
 
 
-#---------------EMOJIOS---------------#
+async def _remember(m: Message):
+    """User/chat ko DB me pehle hi save kar do, taaki reply fail hone par bhi save rahe."""
+    try:
+        if m.chat.type == ChatType.PRIVATE:
+            if m.from_user:
+                await add_served_user(m.from_user.id)
+        else:
+            await add_served_chat(m.chat.id)
+    except Exception as e:
+        LOGGER.error(f"served save failed: {e}")
+
+
+# ---------------- COMMANDS ---------------- #
 
 @AarohiX.on_cmd(["start", "aistart"])
 async def start(_, m: Message):
+    await _remember(m)
+
     if m.chat.type == ChatType.PRIVATE:
-        accha = await m.reply_text(
-            text=random.choice(EMOJIOS),
-        )
-        await asyncio.sleep(1.3)
-        await accha.edit("Ꭻᴀʏ")
-        await asyncio.sleep(0.2)
-        await accha.edit("ᎫᴀʏㅤᏚʜʀᴇᴇ")
-        await asyncio.sleep(0.2)
-        await accha.edit("🙏|| ᎫᴀʏㅤᏚʜʀᴇᴇㅤᏒᴀᴍ ||🙏")
-        await asyncio.sleep(0.2)
-        await accha.delete()
-        umm = await m.reply_sticker(sticker=random.choice(STICKER))
-        await asyncio.sleep(2)
-        await umm.delete()
-        await m.reply_photo(
-            photo=random.choice(IMG),
+        # intro animation (fail ho to bhi start chalu rahe)
+        try:
+            accha = await m.reply_text(text=random.choice(EMOJIOS))
+            await asyncio.sleep(1.3)
+            await accha.edit("Ꭻᴀʏ")
+            await asyncio.sleep(0.2)
+            await accha.edit("ᎫᴀʏㅤᏚʜʀᴇᴇ")
+            await asyncio.sleep(0.2)
+            await accha.edit("🙏|| ᎫᴀʏㅤᏚʜʀᴇᴇㅤᏒᴀᴍ ||🙏")
+            await asyncio.sleep(0.2)
+            await accha.delete()
+            umm = await m.reply_sticker(sticker=random.choice(STICKER))
+            await asyncio.sleep(2)
+            await umm.delete()
+        except Exception as e:
+            LOGGER.warning(f"start animation skipped: {e}")
+
+        await reply_photo_safe(
+            m,
             caption=f"""**🌟 ɪɴɴᴏᴠᴀᴛɪᴠᴇ ᴀɪ ᴅᴇᴠᴇʟᴏᴘᴇʀ 🌟**
-            
+
 **ᴇxᴘᴇʀɪᴇɴᴄᴇ ᴛʜᴇ ғᴜᴛᴜʀᴇ ᴏғ ᴄʜᴀᴛʙᴏᴛs ᴡɪᴛʜ
 
 [{AarohiX.name}](t.me/{AarohiX.username})!**
 
-**ᴇɴɧᴀɴᴄɪɴɢ ᴄᴏᴍᴍᴜɴɪᴄᴀᴛɪᴏɴs, ᴏɴʟɪɴᴇ, ᴡɪᴛʜ ɪɴᴛᴇʟʟɪɢᴇɴᴄᴇ!**
+**ᴇɴʜᴀɴᴄɪɴɢ ᴄᴏᴍᴍᴜɴɪᴄᴀᴛɪᴏɴs, ᴏɴʟɪɴᴇ, ᴡɪᴛʜ ɪɴᴛᴇʟʟɪɢᴇɴᴄᴇ!**
 **ᴡᴏʀᴋɪɴɢ ᴄᴏɴsᴛᴀɴᴛʟʏ ᴛᴏ ᴇɴʜᴀɴᴄᴇ ʏᴏᴜʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ.**
 ━━━━━━━━━━━━━━
 <b>||💬 ʜɪᴛ ʜᴇʟᴘ ʙᴜᴛᴛᴏɴ ғᴏʀ ʜᴇʟᴘ!||</b>
 
-<b>🧑‍💻 ᴍᴀɪɴᴛᴀɪɴᴇᴅ ʙʏ : <a href='https://t.me/dil_sagar_121'>ᴅɪʟ❣️</a></b>""",
-            reply_markup=InlineKeyboardMarkup(DEV_OP),
+<b>🧑‍💻 ᴍᴀɪɴᴛᴀɪɴᴇᴅ ʙʏ : <a href='https://t.me/ll_deadly_venom_ll'>𝐕 𝚬 𝚴 𝚶 𝚳 ⴕ</a></b>""",
+            rows=DEV_OP,
         )
-        await add_served_user(m.from_user.id)
     else:
-        await m.reply_photo(
-            photo=random.choice(IMG),
-            caption=START,
-            reply_markup=InlineKeyboardMarkup(HELP_START),
-        )
-        await add_served_chat(m.chat.id)
-
+        await reply_photo_safe(m, caption=START, rows=HELP_START)
 
 
 @AarohiX.on_cmd("help")
 async def help(client: AarohiX, m: Message):
+    await _remember(m)
+
     if m.chat.type == ChatType.PRIVATE:
-        hmm = await m.reply_photo(
-            photo=random.choice(IMG),
-            caption=HELP_READ,
-            reply_markup=InlineKeyboardMarkup(HELP_BTN),
-        )
-        await add_served_user(m.from_user.id)
+        await reply_photo_safe(m, caption=HELP_READ, rows=HELP_BTN)
     else:
-        await m.reply_photo(
-            photo=random.choice(IMG),
+        await reply_photo_safe(
+            m,
             caption="**ʜᴇʏ, ᴘᴍ ᴍᴇ ғᴏʀ ʜᴇʟᴘ ᴄᴏᴍᴍᴀɴᴅs!**",
-            reply_markup=InlineKeyboardMarkup(HELP_BUTN),
+            rows=HELP_BUTN,
         )
-        await add_served_chat(m.chat.id)
 
 
 @AarohiX.on_cmd("repo")
 async def repo(_, m: Message):
     await m.reply_text(
         text=SOURCE_READ,
-        reply_markup=InlineKeyboardMarkup(CLOSE_BTN),
+        reply_markup=safe_kb(CLOSE_BTN),
         disable_web_page_preview=True,
     )
 
@@ -148,4 +167,7 @@ async def repo(_, m: Message):
 @AarohiX.on_message(filters.new_chat_members)
 async def welcome(_, m: Message):
     for member in m.new_chat_members:
-        await m.reply_photo(photo=random.choice(IMG), caption=START)
+        try:
+            await reply_photo_safe(m, caption=START)
+        except Exception as e:
+            LOGGER.error(f"welcome failed: {e}")
