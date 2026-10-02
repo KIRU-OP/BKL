@@ -80,7 +80,7 @@ async def make_image(prompt: str, model: str):
     if d.get("url"):
         return d["url"]
     buf = io.BytesIO(base64.b64decode(d["b64_json"]))
-    buf.name = "aarohi.png"
+    buf.name = "dil.png"
     return buf
 
 
@@ -100,7 +100,7 @@ async def make_voice(text: str) -> str:
     text = _clean_for_tts(text)
     if not text:
         raise ValueError("nothing to speak")
-    folder = tempfile.mkdtemp(prefix="aarohi_")
+    folder = tempfile.mkdtemp(prefix="Dil_")
     mp3 = os.path.join(folder, "voice.mp3")
     await edge_tts.Communicate(text, TTS_VOICE).save(mp3)
     if shutil.which("ffmpeg"):
