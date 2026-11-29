@@ -16,7 +16,9 @@ UPDATE_CHNL = getenv("UPDATE_CHNL", "about_deadly_venom")
 # --- Database ---
 MONGO_URL = getenv("MONGO_URL", None)
 
-# --- AI (Elite LLMs, OpenAI-compatible API) ---
+# --- AI ---
+# LLM4Free auto-selects an available free chat provider by default.
+AI_MODEL = getenv("AI_MODEL", "auto")
+# Legacy image-generation endpoint (kept separate from chatbot text).
 ELITE_API_KEY = getenv("ELITE_API_KEY", "theelitekey")
 ELITE_BASE_URL = getenv("ELITE_BASE_URL", "https://elite-llms.vercel.app/v1")
-AI_MODEL = getenv("AI_MODEL", "gpt-5.6-luna")
