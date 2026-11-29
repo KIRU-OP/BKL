@@ -185,6 +185,41 @@ async def github_repository(name):
     }
 
 
+async def github_file(name, path):
+    """Read a text file from a public repository or a private repo allowed by GITHUB_TOKEN."""
+    match = re.search(r"(?:github\\.com/)?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)", (name or "").strip())
+    if not match:
+        raise ValueError("Use: /github owner/repository path/to/file")
+    owner, repo = match.group(1), match.group(2).removesuffix(".git")
+    clean_path = (path or "").strip().lstrip("/")
+    if not clean_path or ".." in clean_path.split("/"):
+        raise ValueError("Repository ke andar valid file path do.")
+    headers = dict(HEADERS)
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    endpoint = f"{GITHUB_API}/repos/{owner}/{repo}/contents/{quote(clean_path, safe='/')}"
+    async with httpx.AsyncClient(timeout=TIMEOUT, headers=headers, follow_redirects=False) as client:
+        response = await client.get(endpoint)
+        if response.status_code == 404:
+            raise ValueError("File nahi mila, ya private repository token ko access nahi hai.")
+        response.raise_for_status()
+        data = response.json()
+    if data.get("type") != "file":
+        raise ValueError("Diya gaya path ek file nahi hai.")
+    if data.get("encoding") == "base64":
+        import base64
+        content = base64.b64decode(data.get("content", "")).decode("utf-8", "replace")
+    else:
+        content = data.get("content", "")
+    return {
+        "name": data.get("name", clean_path.rsplit("/", 1)[-1]),
+        "path": data.get("path", clean_path),
+        "url": data.get("html_url", ""),
+        "content": content[:12000],
+    }
+
+
 async def open_public_page(url):
     parsed = _clean_url((url or "").strip())
     await _public_host(parsed)
