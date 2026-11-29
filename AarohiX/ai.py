@@ -50,6 +50,8 @@ VOICE_HINT = (
     "(Roman nahi), 1-3 chhote natural vaakya, bina emoji, bina markdown."
 )
 TTS_VOICE = os.getenv("TTS_VOICE", "hi-IN-SwaraNeural")
+TTS_RATE = os.getenv("TTS_RATE", "-3%")
+TTS_PITCH = os.getenv("TTS_PITCH", "+7Hz")
 
 _llm_client = None
 _gemini_client = None
@@ -180,7 +182,7 @@ async def make_voice(text: str) -> str:
         raise ValueError("nothing to speak")
     folder = tempfile.mkdtemp(prefix="Dil_")
     mp3 = os.path.join(folder, "voice.mp3")
-    await edge_tts.Communicate(text, TTS_VOICE).save(mp3)
+    # A gentle, slightly brighter delivery; keep pitch changes subtle and configurable.\n    await edge_tts.Communicate(\n        text, TTS_VOICE, rate=TTS_RATE, pitch=TTS_PITCH\n    ).save(mp3)
     if shutil.which("ffmpeg"):
         ogg = os.path.join(folder, "voice.ogg")
         proc = await asyncio.create_subprocess_exec(
