@@ -18,6 +18,7 @@ from pyrogram.types import (
 from config import AI_MODEL
 from AarohiX import LOGGER, OWNER, AarohiX
 from AarohiX.ai import ask_ai, chat_models, image_models, make_image, make_voice
+from AarohiX.research import research_for_query
 
 # Local JSON storage (no MongoDB): {"<chat_id>": {enabled, model, msgs}}
 DATA_FILE = os.path.join("data", "ai_chats.json")
@@ -245,6 +246,14 @@ async def chatbot_ai(client: Client, m: Message):
             return
 
     text = text.replace(f"@{client.me.username}", "").strip() or "hi"
+    # Fetch public online sources for questions that explicitly need current research.
+    try:
+        research_context = await research_for_query(text)
+    except Exception as research_error:
+        LOGGER.warning("Online research failed: %s", research_error)
+        research_context = ""
+    if research_context:
+        text += "\n\n[ONLINE RESEARCH CONTEXT — use the supplied source URLs, explain clearly, and say when evidence is incomplete]:\n" + research_context
     want_voice = bool(VOICE_RE.search(text))
     now = time.time()
     spontaneous_voice = (
