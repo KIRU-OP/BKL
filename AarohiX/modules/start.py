@@ -55,10 +55,7 @@ EMOJIOS = ["💣", "💥", "🪄", "🧨", "⚡", "🤡", "👻", "🎃", "🎩"
 
 
 # ---------------- PEER_ID_INVALID FIX ---------------- #
-# Jis button me `user_id=` diya hota hai (jaise owner/dev ka profile button),
-# Pyrogram bhejte waqt us user ko resolve karta hai. Agar bot ne us user ko
-# kabhi dekha nahi to "PEER_ID_INVALID" aata hai. Isliye aise buttons ko
-# url button (tg://user?id=...) me badal dete hain, jisme resolve nahi hota.
+
 def safe_kb(rows) -> InlineKeyboardMarkup:
     fixed = []
     for row in rows:
@@ -74,7 +71,7 @@ def safe_kb(rows) -> InlineKeyboardMarkup:
 
 
 async def reply_photo_safe(m: Message, caption: str, rows=None):
-    """Photo bhejta hai; PeerIdInvalid aaye to bina buttons ke dobara try karta hai."""
+    """Send a photo; retry without buttons if Telegram cannot resolve a button peer."""
     markup = safe_kb(rows) if rows else None
     try:
         return await m.reply_photo(
@@ -86,7 +83,7 @@ async def reply_photo_safe(m: Message, caption: str, rows=None):
 
 
 async def _remember(m: Message):
-    """User/chat ko DB me pehle hi save kar do, taaki reply fail hone par bhi save rahe."""
+    """Save the user/chat before sending the welcome response."""
     try:
         if m.chat.type == ChatType.PRIVATE:
             if m.from_user:
@@ -104,7 +101,7 @@ async def start(_, m: Message):
     await _remember(m)
 
     if m.chat.type == ChatType.PRIVATE:
-        # intro animation (fail ho to bhi start chalu rahe)
+        # Keep the existing intro animation; skip it if Telegram rejects an animation step.
         try:
             accha = await m.reply_text(text=random.choice(EMOJIOS))
             await asyncio.sleep(1.3)
@@ -121,22 +118,15 @@ async def start(_, m: Message):
         except Exception as e:
             LOGGER.warning(f"start animation skipped: {e}")
 
-        await reply_photo_safe(
-            m,
-            caption=f"""**🌟 ɪɴɴᴏᴠᴀᴛɪᴠᴇ ᴀɪ ᴅᴇᴠᴇʟᴏᴘᴇʀ 🌟**
-
-**ᴇxᴘᴇʀɪᴇɴᴄᴇ ᴛʜᴇ ғᴜᴛᴜʀᴇ ᴏғ ᴄʜᴀᴛʙᴏᴛs ᴡɪᴛʜ
-
-[{AarohiX.name}](t.me/{AarohiX.username})!**
-
-**ᴇɴʜᴀɴᴄɪɴɢ ᴄᴏᴍᴍᴜɴɪᴄᴀᴛɪᴏɴs, ᴏɴʟɪɴᴇ, ᴡɪᴛʜ ɪɴᴛᴇʟʟɪɢᴇɴᴄᴇ!**
-**ᴡᴏʀᴋɪɴɢ ᴄᴏɴsᴛᴀɴᴛʟʏ ᴛᴏ ᴇɴʜᴀɴᴄᴇ ʏᴏᴜʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ.**
-━━━━━━━━━━━━━━
-<b>||💬 ʜɪᴛ ʜᴇʟᴘ ʙᴜᴛᴛᴏɴ ғᴏʀ ʜᴇʟᴘ!||</b>
-
-<b>🧑‍💻 ᴍᴀɪɴᴛᴀɪɴᴇᴅ ʙʏ : <a href='https://t.me/ll_deadly_venom_ll'>𝐕 𝚬 𝚴 𝚶 𝚳 ⴕ</a></b>""",
-            rows=DEV_OP,
+        member_name = m.from_user.first_name if m.from_user else "there"
+        welcome_caption = (
+            f"✨ **Welcome to {AarohiX.name}**\n"
+            f"👤 **{member_name}**\n\n"
+            "A little space for good conversations, interesting moments, and endless fun.\n\n"
+            "Take your time, explore around, and make yourself comfortable. ♡\n\n"
+            "🌷 Glad to have you here!"
         )
+        await reply_photo_safe(m, caption=welcome_caption, rows=DEV_OP)
     else:
         await reply_photo_safe(m, caption=START, rows=HELP_START)
 
