@@ -40,9 +40,9 @@ async def youtube_command(_, message):
             )
         lines = [f"YouTube search results: {query}", ""]
         for number, item in enumerate(results, 1):
-            lines.append(f"{number}. {item['title']}\\n{item['url']}\\n{item['snippet']}")
+            lines.append(f"{number}. {item['title']}\n{item['url']}\n{item['snippet']}")
         await status.edit_text(
-            "\\n\\n".join(lines)[:3900],
+            "\n\n".join(lines)[:3900],
             disable_web_page_preview=True,
             parse_mode=ParseMode.DISABLED,
         )
