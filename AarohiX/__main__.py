@@ -10,17 +10,25 @@ from AarohiX.modules import ALL_MODULES
 async def anony_boot():
     try:
         await AarohiX.start()
-    except Exception as ex:
-        LOGGER.error(ex)
-        quit(1)
+    except Exception:
+        LOGGER.exception("Telegram client startup failed")
+        raise
 
-    for all_module in ALL_MODULES:
-        importlib.import_module("AarohiX.modules." + all_module)
+    for module_name in ALL_MODULES:
+        try:
+            importlib.import_module(f"AarohiX.modules.{module_name}")
+            LOGGER.info("Loaded module: %s", module_name)
+        except Exception:
+            LOGGER.exception("Failed to load module: %s", module_name)
+            await AarohiX.stop()
+            raise
 
-    LOGGER.info(f"@{AarohiX.username} Started.")
+    LOGGER.info("@%s Started.", AarohiX.username)
     await idle()
 
 
 if __name__ == "__main__":
-    asyncio.get_event_loop().run_until_complete(anony_boot())
-    LOGGER.info("Stopping AarohiX Bot...")
+    try:
+        asyncio.run(anony_boot())
+    except KeyboardInterrupt:
+        LOGGER.info("Stopping AarohiX Bot...")
