@@ -1,4 +1,4 @@
-"""AI client for BKL: LLM4Free chat with the existing image/TTS helpers."""
+"""BKL AI client powered by LLM4Free free-provider routing."""
 import asyncio
 import base64
 import io
@@ -8,11 +8,9 @@ import shutil
 import tempfile
 
 import edge_tts
-import httpx
-from llm4free import model as llm_models
-from llm4free.client import Client
+from llm4free import Client, model as llm_models
 
-from config import AI_MODEL, ELITE_API_KEY, ELITE_BASE_URL
+from config import AI_MODEL
 
 PERSONA = (
     "You are Dil AI, a friendly, helpful and natural Telegram chatbot. "
@@ -30,50 +28,45 @@ VOICE_HINT = (
 )
 TTS_VOICE = os.getenv("TTS_VOICE", "hi-IN-SwaraNeural")
 
-_http = httpx.AsyncClient(timeout=90)
 _llm_client = None
 
 
 def _client():
+    """Create one reusable LLM4Free client with automatic free-provider failover."""
     global _llm_client
     if _llm_client is None:
-        _llm_client = Client()
+        _llm_client = Client(print_provider_info=True)
     return _llm_client
 
 
-def _free_models():
-    """Return selectable models from providers LLM4Free marks as free."""
-    providers = Client.get_free_chat_providers()
-    allowed = set()
-    for provider in providers or []:
-        if isinstance(provider, dict):
-            name = provider.get("name") or provider.get("provider")
-        else:
-            name = str(provider)
-        if name:
-            allowed.add(name)
-
-    catalog = llm_models.llm.list()
+def _catalog_models(catalog_name: str, provider_getter) -> list:
+    """Return Provider/Model identifiers for providers that need no API key."""
+    allowed = set(provider_getter())
+    catalog = getattr(llm_models, catalog_name).list()
     result = []
     for provider, names in (catalog or {}).items():
-        if allowed and provider not in allowed:
+        if provider not in allowed:
             continue
         for name in names or []:
-            result.append(f"{provider}/{name}")
+            if isinstance(name, str) and name:
+                result.append(f"{provider}/{name}")
     return sorted(set(result), key=str.lower)
 
 
+def _free_chat_models() -> list:
+    return _catalog_models("llm", Client.get_free_chat_providers)
+
+
+def _free_image_models() -> list:
+    return _catalog_models("tti", Client.get_free_image_providers)
+
+
 async def chat_models() -> list:
-    return await asyncio.to_thread(_free_models)
+    return await asyncio.to_thread(_free_chat_models)
 
 
 async def image_models() -> list:
-    r = await _http.get(f"{ELITE_BASE_URL}/images/models",
-                        headers={"Authorization": f"Bearer {ELITE_API_KEY}"})
-    r.raise_for_status()
-    data = r.json()
-    items = data.get("data", []) if isinstance(data, dict) else data
-    return [m["id"] if isinstance(m, dict) else m for m in items or []]
+    return await asyncio.to_thread(_free_image_models)
 
 
 def _chat_sync(messages: list, model_name: str) -> str:
@@ -81,33 +74,50 @@ def _chat_sync(messages: list, model_name: str) -> str:
         model=model_name or "auto",
         messages=messages,
     )
-    return (response.choices[0].message.content or "").strip()
+    if not response or not response.choices:
+        raise RuntimeError("LLM4Free returned an empty completion")
+    message = response.choices[0].message
+    return (getattr(message, "content", None) or "").strip()
 
 
 async def ask_ai(messages: list, model: str = None, voice: bool = False) -> str:
     system = [{"role": "system", "content": PERSONA}]
     if voice:
         system.append({"role": "system", "content": VOICE_HINT})
+    selected_model = model or AI_MODEL or "auto"
     return await asyncio.wait_for(
-        asyncio.to_thread(_chat_sync, system + messages, model or AI_MODEL or "auto"),
-        timeout=90,
+        asyncio.to_thread(_chat_sync, system + messages, selected_model),
+        timeout=120,
     )
+
+
+def _image_sync(prompt: str, model_name: str):
+    response = _client().images.generate(
+        prompt=prompt,
+        model=model_name or "auto",
+        n=1,
+        size="1024x1024",
+        response_format="url",
+    )
+    if not response or not response.data:
+        raise RuntimeError("LLM4Free returned no image")
+    item = response.data[0]
+    if getattr(item, "url", None):
+        return item.url
+    encoded = getattr(item, "b64_json", None)
+    if encoded:
+        buf = io.BytesIO(base64.b64decode(encoded))
+        buf.name = "dil.png"
+        return buf
+    raise RuntimeError("Image provider returned an unsupported response")
 
 
 async def make_image(prompt: str, model: str):
-    """Returns a URL string or an in-memory file, whichever the image API gives."""
-    r = await _http.post(
-        f"{ELITE_BASE_URL}/images/generations",
-        headers={"Authorization": f"Bearer {ELITE_API_KEY}"},
-        json={"model": model, "prompt": prompt, "n": 1},
+    """Generate an image through LLM4Free and return a URL or in-memory PNG."""
+    return await asyncio.wait_for(
+        asyncio.to_thread(_image_sync, prompt, model or "auto"),
+        timeout=180,
     )
-    r.raise_for_status()
-    d = r.json()["data"][0]
-    if d.get("url"):
-        return d["url"]
-    buf = io.BytesIO(base64.b64decode(d["b64_json"]))
-    buf.name = "dil.png"
-    return buf
 
 
 _EMOJI = re.compile("[\\U00010000-\\U0010ffff\\u2600-\\u27bf\\ufe0f]+")
