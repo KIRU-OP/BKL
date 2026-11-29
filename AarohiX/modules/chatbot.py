@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+import random
 import shutil
 import time
 
@@ -47,6 +48,11 @@ VOICE_RE = re.compile(
 AUTO_COOLDOWN = 20   # seconds, ek group me auto-reply ke beech gap (spam se bachne ke liye)
 AUTO_MAX_LEN = 200   # isse lambe messages pe auto-reply nahi
 _last_auto: dict = {}
+
+# Aarohi may occasionally share a voice note naturally, without being asked.
+SPONTANEOUS_VOICE_CHANCE = 0.04  # 4% of eligible replies
+SPONTANEOUS_VOICE_COOLDOWN = 1800  # at most once per chat every 30 minutes
+_last_spontaneous_voice: dict = {}
 
 AUTO_RE = re.compile(
     r"\b(h+i+|h+e+l+o+|hlo+|hy+|he+y+|namaste|namaskar|assalam\w*|salam)\b"
@@ -240,15 +246,21 @@ async def chatbot_ai(client: Client, m: Message):
 
     text = text.replace(f"@{client.me.username}", "").strip() or "hi"
     want_voice = bool(VOICE_RE.search(text))
+    now = time.time()
+    spontaneous_voice = (
+        not want_voice
+        and now - _last_spontaneous_voice.get(m.chat.id, 0) >= SPONTANEOUS_VOICE_COOLDOWN
+        and random.random() < SPONTANEOUS_VOICE_CHANCE
+    )
     if not is_private:
         text = f"{m.from_user.first_name}: {text}"
     msgs = (doc.get("msgs", []) + [{"role": "user", "content": text}])[-MAX_MESSAGES:]
 
     await client.send_chat_action(
-        m.chat.id, ChatAction.RECORD_AUDIO if want_voice else ChatAction.TYPING
+        m.chat.id, ChatAction.RECORD_AUDIO if (want_voice or spontaneous_voice) else ChatAction.TYPING
     )
     try:
-        reply = await ask_ai(msgs, doc.get("model"), voice=want_voice)
+        reply = await ask_ai(msgs, doc.get("model"), voice=(want_voice or spontaneous_voice))
     except Exception as e:
         LOGGER.error(f"AI request failed: {e}")
         if auto:
@@ -262,14 +274,18 @@ async def chatbot_ai(client: Client, m: Message):
     if auto:
         _last_auto[m.chat.id] = time.time()
 
-    if want_voice:
+    if want_voice or spontaneous_voice:
         path = None
         try:
             path = await make_voice(reply)
             await client.send_chat_action(m.chat.id, ChatAction.UPLOAD_AUDIO)
-            return await m.reply_voice(path)
+            if want_voice:
+                return await m.reply_voice(path)
+            # For spontaneous notes, send the text first and attach a short voice note after it.
+            await m.reply_voice(path, reply_to_message_id=m.id)
+            _last_spontaneous_voice[m.chat.id] = time.time()
         except Exception as e:
-            LOGGER.error(f"voice failed: {e}")  # fall back to text below
+            LOGGER.error(f"voice failed: {e}")  # text reply remains available
         finally:
             if path:
                 shutil.rmtree(os.path.dirname(path), ignore_errors=True)
