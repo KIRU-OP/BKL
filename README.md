@@ -83,6 +83,17 @@ Press `Ctrl+C` when you're done with editing env and `:wq` to save the env<br>
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
 
 
+### Web research and GitHub access
+
+AarohiX can search the public web with `/search <query>`, inspect public GitHub repository metadata and README files with `/github owner/repository`, and read public text pages with `/open https://example.com`. For research-style questions, it can automatically attach live search results to the AI context and ask the model to explain them clearly with source URLs.
+
+Public GitHub repositories work without a token. To access private repositories or increase GitHub API limits, set `GITHUB_TOKEN` in the server's private `.env` file. Use a fine-grained token with only the repository permissions required; do not send the token in Telegram. These integrations are read-only: they do not push commits, edit repositories, sign in to third-party accounts, or bypass platform permissions. Web access is limited to publicly reachable text pages and supported APIs.
+
+Commands:
+- `/search <query>` — search public web results
+- `/github owner/repository` — inspect a GitHub repository and README preview
+- `/open https://example.com` — read a public text page
+
 ### Aarohi voice notes
 
 For the licensed IISc SYSPIN Hindi female voice model and local Bolo TTS setup, see [docs/VOICE_SETUP.md](docs/VOICE_SETUP.md).
