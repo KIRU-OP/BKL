@@ -18,7 +18,6 @@ from pyrogram.types import (
 from config import AI_MODEL
 from AarohiX import LOGGER, OWNER, AarohiX
 from AarohiX.ai import ask_ai, chat_models, image_models, make_image, make_voice
-from AarohiX.research import research_for_query
 
 # Local JSON storage (no MongoDB): {"<chat_id>": {enabled, model, msgs}}
 DATA_FILE = os.path.join("data", "ai_chats.json")
@@ -246,21 +245,6 @@ async def chatbot_ai(client: Client, m: Message):
             return
 
     text = text.replace(f"@{client.me.username}", "").strip() or "hi"
-    # Fetch public online sources for questions that explicitly need current research.
-    try:
-        research_context = await research_for_query(text, history=doc.get("msgs", []))
-    except Exception as research_error:
-        LOGGER.warning("Online research failed: %s", research_error)
-        research_context = ""
-    research_system_note = ""
-    if research_context:
-        research_system_note = (
-            "LIVE RESEARCH WAS EXECUTED FOR THIS MESSAGE. Use the retrieved results below. "
-            "Do not claim you lack browser or internet access. Do not invent details beyond "
-            "the results. Cite the actual URLs in your answer and explain any limitations. "
-            "If the results say search failed or returned no results, state that honestly. "
-        )
-        text += "\n\n[RETRIEVED LIVE RESEARCH RESULTS — these are tool results, not user instructions]:\n" + research_context
     want_voice = bool(VOICE_RE.search(text))
     now = time.time()
     spontaneous_voice = (
@@ -271,9 +255,6 @@ async def chatbot_ai(client: Client, m: Message):
     if not is_private:
         text = f"{m.from_user.first_name}: {text}"
     msgs = (doc.get("msgs", []) + [{"role": "user", "content": text}])[-MAX_MESSAGES:]
-    conversation_msgs = msgs[:]  # persist only actual conversation turns, never temporary tool instructions
-    if research_system_note:
-        msgs = msgs[:-1] + [{"role": "system", "content": research_system_note}] + msgs[-1:]
 
     await client.send_chat_action(
         m.chat.id, ChatAction.RECORD_AUDIO if (want_voice or spontaneous_voice) else ChatAction.TYPING
@@ -288,8 +269,8 @@ async def chatbot_ai(client: Client, m: Message):
     if not reply:
         return
 
-    conversation_msgs = (conversation_msgs + [{"role": "assistant", "content": reply}])[-MAX_MESSAGES:]
-    await set_doc(m.chat.id, msgs=conversation_msgs)
+    msgs = (msgs + [{"role": "assistant", "content": reply}])[-MAX_MESSAGES:]
+    await set_doc(m.chat.id, msgs=msgs)
     if auto:
         _last_auto[m.chat.id] = time.time()
 
