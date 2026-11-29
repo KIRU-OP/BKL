@@ -1,18 +1,28 @@
 import glob
+import os
 from os.path import basename, dirname, isfile
+
+# Use the MongoDB-backed chatbot implementation only.
+# Loading chatbot.py and chatbot_mongo.py together registers duplicate
+# handlers for the same commands and messages. The legacy JSON module is
+# intentionally excluded; chatbot_mongo.py is the canonical implementation.
+_DISABLED_MODULES = {"chatbot"}
 
 
 def __list_all_modules():
-    mod_paths = glob.glob(dirname(__file__) + "/*.py")
+    mod_paths = glob.glob(os.path.join(dirname(__file__), "*.py"))
 
     all_modules = [
-        basename(f)[:-3]
-        for f in mod_paths
-        if isfile(f) and f.endswith(".py") and not f.endswith("__init__.py")
+        basename(path)[:-3]
+        for path in mod_paths
+        if isfile(path)
+        and path.endswith(".py")
+        and not path.endswith("__init__.py")
+        and basename(path)[:-3] not in _DISABLED_MODULES
     ]
 
-    return all_modules
+    return sorted(all_modules)
 
 
-ALL_MODULES = sorted(__list_all_modules())
+ALL_MODULES = __list_all_modules()
 __all__ = ALL_MODULES + ["ALL_MODULES"]
