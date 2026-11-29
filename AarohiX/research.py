@@ -278,31 +278,33 @@ async def research_for_query(query, history=None):
                          if item.get("role") == "user"), "")
         if previous:
             value = previous + " | Follow-up request: " + value
-    url_match = re.search(r"https?://\S+", value)
-    if url_match:
-        try:
-            page = await open_public_page(url_match.group(0).rstrip(".,)"))
-            return f"PUBLIC PAGE\nURL: {page['url']}\nCONTENT:\n{page['text']}"
-        except Exception as exc:
-            return f"Website fetch failed: {exc}"
-    repo_match = re.search(r"(?:github\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", value)
-    if "github" in value or repo_match:
+    repo_match = re.search(r"(?:github\\.com/)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", value)
+    if "github" in value.lower() or repo_match:
         if repo_match:
             try:
                 repo = await github_repository(repo_match.group(1))
                 return (
-                    f"GITHUB REPOSITORY DATA (live API)\nName: {repo['name']}\n"
-                    f"Description: {repo['description']}\nURL: {repo['url']}\n"
-                    f"Default branch: {repo['default_branch']}\nLanguage: {repo['language']}\n"
-                    f"Stars: {repo['stars']}\nForks: {repo['forks']}\n"
-                    f"Updated: {repo['updated']}\nREADME excerpt:\n{repo['readme']}"
+                    f"GITHUB REPOSITORY DATA (live API)\\nName: {repo['name']}\\n"
+                    f"Description: {repo['description']}\\nURL: {repo['url']}\\n"
+                    f"Default branch: {repo['default_branch']}\\nLanguage: {repo['language']}\\n"
+                    f"Stars: {repo['stars']}\\nForks: {repo['forks']}\\n"
+                    f"Updated: {repo['updated']}\\nREADME excerpt:\\n{repo['readme']}"
                 )
             except Exception as exc:
                 return f"GitHub lookup failed: {exc}"
+    url_match = re.search(r"https?://\\S+", value)
+    if url_match:
+        try:
+            page = await open_public_page(url_match.group(0).rstrip(".,)"))
+            return f"PUBLIC PAGE\\nURL: {page['url']}\\nCONTENT:\\n{page['text']}"
+        except Exception as exc:
+            return f"Website fetch failed: {exc}"
     try:
         search_query = value
         if any(term in value.lower() for term in ("youtube", "youtu.be", "youtube.com", "video search", "song", "songs", "gaane", "gane", "music video")):
             search_query = "site:youtube.com/watch " + value
+        elif "github" in value.lower():
+            search_query = "site:github.com " + value
         results = await search_web(search_query)
         if not results:
             return "Online search returned no readable results. Do not invent sources or claim that research succeeded."
