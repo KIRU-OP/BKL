@@ -9,6 +9,7 @@ import tempfile
 
 import edge_tts
 from llm4free import Client, model as llm_models
+from llm4free.llm.gemini import Gemini
 
 from config import AI_MODEL
 
@@ -29,14 +30,24 @@ VOICE_HINT = (
 TTS_VOICE = os.getenv("TTS_VOICE", "hi-IN-SwaraNeural")
 
 _llm_client = None
+_gemini_client = None
+DEFAULT_GEMINI_MODEL = "gemini-3.6-flash"
 
 
 def _client():
-    """Create one reusable LLM4Free client with automatic free-provider failover."""
+    """Create one reusable LLM4Free client for image-generation providers."""
     global _llm_client
     if _llm_client is None:
         _llm_client = Client(print_provider_info=True)
     return _llm_client
+
+
+def _chat_client():
+    """Use Gemini directly so chat requests never route through RewindAI."""
+    global _gemini_client
+    if _gemini_client is None:
+        _gemini_client = Gemini()
+    return _gemini_client
 
 
 def _catalog_models(catalog_name: str, provider_getter) -> list:
@@ -54,7 +65,10 @@ def _catalog_models(catalog_name: str, provider_getter) -> list:
 
 
 def _free_chat_models() -> list:
-    return _catalog_models("llm", Client.get_free_chat_providers)
+    """Expose only Gemini models because chat is pinned to its direct provider."""
+    catalog = getattr(llm_models, "llm").list() or {}
+    names = catalog.get("Gemini", []) if isinstance(catalog, dict) else []
+    return [f"Gemini/{name}" for name in names if isinstance(name, str) and name]
 
 
 def _free_image_models() -> list:
@@ -70,8 +84,16 @@ async def image_models() -> list:
 
 
 def _chat_sync(messages: list, model_name: str) -> str:
-    response = _client().chat.completions.create(
-        model=model_name or "auto",
+    selected = (model_name or "").strip()
+    if selected.lower() in {"", "auto"}:
+        selected = DEFAULT_GEMINI_MODEL
+    elif selected.startswith("Gemini/"):
+        selected = selected.split("/", 1)[1]
+    elif "/" in selected:
+        # Ignore stale selections from other providers; this client is Gemini-only.
+        selected = DEFAULT_GEMINI_MODEL
+    response = _chat_client().chat.completions.create(
+        model=selected,
         messages=messages,
     )
     if not response or not response.choices:
