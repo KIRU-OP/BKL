@@ -25,6 +25,35 @@ async def search_command(_, message):
         await status.edit_text("Abhi web search available nahi hai. Thodi der baad try karo.")
 
 
+@AarohiX.on_message(filters.command("youtube"))
+async def youtube_command(_, message):
+    query = " ".join(message.command[1:]).strip()
+    if not query:
+        return await message.reply_text("Use: /youtube <video topic or title>")
+    status = await message.reply_text("YouTube videos search kar rahi hoon...")
+    try:
+        results = await search_web("site:youtube.com/watch " + query, limit=7)
+        if not results:
+            return await status.edit_text(
+                "YouTube ke liye abhi live search results nahi mile. Thodi der baad dobara try karo.",
+                parse_mode=ParseMode.DISABLED,
+            )
+        lines = [f"YouTube search results: {query}", ""]
+        for number, item in enumerate(results, 1):
+            lines.append(f"{number}. {item['title']}\\n{item['url']}\\n{item['snippet']}")
+        await status.edit_text(
+            "\\n\\n".join(lines)[:3900],
+            disable_web_page_preview=True,
+            parse_mode=ParseMode.DISABLED,
+        )
+    except Exception as error:
+        LOGGER.warning("YouTube search failed: %s", error)
+        await status.edit_text(
+            "YouTube live search abhi fail hui: " + str(error)[:800],
+            parse_mode=ParseMode.DISABLED,
+        )
+
+
 @AarohiX.on_message(filters.command("github"))
 async def github_command(_, message):
     parts = message.command[1:]
