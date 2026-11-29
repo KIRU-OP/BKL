@@ -187,7 +187,7 @@ async def github_repository(name):
 
 async def github_file(name, path):
     """Read a text file from a public repository or a private repo allowed by GITHUB_TOKEN."""
-    match = re.search(r"(?:github\\.com/)?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)", (name or "").strip())
+    match = re.search(r"(?:github\.com/)?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)", (name or "").strip())
     if not match:
         raise ValueError("Use: /github owner/repository path/to/file")
     owner, repo = match.group(1), match.group(2).removesuffix(".git")
