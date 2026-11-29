@@ -301,7 +301,7 @@ async def research_for_query(query, history=None):
                 return f"GitHub lookup failed: {exc}"
     try:
         search_query = value
-        if any(term in value.lower() for term in ("youtube", "youtu.be", "youtube.com", "video search")):
+        if any(term in value.lower() for term in ("youtube", "youtu.be", "youtube.com", "video search", "song", "songs", "gaane", "gane", "music video")):
             search_query = "site:youtube.com/watch " + value
         results = await search_web(search_query)
         if not results:
