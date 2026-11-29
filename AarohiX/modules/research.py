@@ -19,7 +19,7 @@ async def search_command(_, message):
         lines = [f"Search results for: {query}", ""]
         for number, item in enumerate(results, 1):
             lines.append(f"{number}. {item['title']}\n{item['url']}\n{item['snippet']}")
-        await status.edit_text("\n\n".join(lines)[:3900], disable_web_page_preview=True)
+        await status.edit_text("\n\n".join(lines)[:3900], disable_web_page_preview=True, parse_mode=ParseMode.DISABLED)
     except Exception as error:
         LOGGER.warning("Web search failed: %s", error)
         await status.edit_text("Abhi web search available nahi hai. Thodi der baad try karo.")
@@ -44,7 +44,7 @@ async def github_command(_, message):
         )
         if repo["readme"]:
             text += "\n\nREADME preview:\n" + repo["readme"][:1200]
-        await status.edit_text(text[:3900], disable_web_page_preview=True)
+        await status.edit_text(text[:3900], disable_web_page_preview=True, parse_mode=ParseMode.DISABLED)
     except Exception as error:
         LOGGER.warning("GitHub lookup failed: %s", error)
         await status.edit_text(str(error)[:3500])
