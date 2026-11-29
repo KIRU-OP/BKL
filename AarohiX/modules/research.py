@@ -3,7 +3,7 @@ from pyrogram import filters
 from pyrogram.enums import ParseMode
 
 from AarohiX import LOGGER, AarohiX
-from AarohiX.research import github_repository, open_public_page, search_web
+from AarohiX.research import github_file, github_repository, open_public_page, search_web
 
 
 @AarohiX.on_message(filters.command("search"))
@@ -27,23 +27,29 @@ async def search_command(_, message):
 
 @AarohiX.on_message(filters.command("github"))
 async def github_command(_, message):
-    target = " ".join(message.command[1:]).strip()
-    if not target:
-        return await message.reply_text("Use: /github owner/repository")
+    parts = message.command[1:]
+    if not parts:
+        return await message.reply_text("Use: /github owner/repository [path/to/file]")
+    target = parts[0]
+    path = " ".join(parts[1:]).strip()
     status = await message.reply_text("GitHub repository check kar rahi hoon...")
     try:
-        repo = await github_repository(target)
-        text = (
-            f"GitHub: {repo['name']}\n"
-            f"Description: {repo['description']}\n"
-            f"Language: {repo['language']}\n"
-            f"Default branch: {repo['default_branch']}\n"
-            f"Stars: {repo['stars']} | Forks: {repo['forks']}\n"
-            f"Last updated: {repo['updated']}\n"
-            f"Repository: {repo['url']}"
-        )
-        if repo["readme"]:
-            text += "\n\nREADME preview:\n" + repo["readme"][:1200]
+        if path:
+            item = await github_file(target, path)
+            text = f"GitHub file: {item['path']}\\n{item['url']}\\n\\n{item['content']}"
+        else:
+            repo = await github_repository(target)
+            text = (
+                f"GitHub: {repo['name']}\\n"
+                f"Description: {repo['description']}\\n"
+                f"Language: {repo['language']}\\n"
+                f"Default branch: {repo['default_branch']}\\n"
+                f"Stars: {repo['stars']} | Forks: {repo['forks']}\\n"
+                f"Last updated: {repo['updated']}\\n"
+                f"Repository: {repo['url']}"
+            )
+            if repo["readme"]:
+                text += "\\n\\nREADME preview:\\n" + repo["readme"][:1200]
         await status.edit_text(text[:3900], disable_web_page_preview=True, parse_mode=ParseMode.DISABLED)
     except Exception as error:
         LOGGER.warning("GitHub lookup failed: %s", error)
