@@ -273,7 +273,7 @@ async def research_for_query(query, history=None):
     if not needs_research(value, history):
         return ""
     lowered = value.lower()
-    if any(term in lowered for term in ("aur", "more", "next", "dusre", "doosre", "iska link", "details")):
+    if any(term in lowered for term in ("aur", "more", "next", "dusre", "doosre", "iska link", "details", "repo", "repository", "iska code", "explain")):
         previous = next((str(item.get("content", "")) for item in reversed(history)
                          if item.get("role") == "user"), "")
         if previous:
