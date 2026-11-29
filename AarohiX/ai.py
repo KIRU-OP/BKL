@@ -182,7 +182,10 @@ async def make_voice(text: str) -> str:
         raise ValueError("nothing to speak")
     folder = tempfile.mkdtemp(prefix="Dil_")
     mp3 = os.path.join(folder, "voice.mp3")
-    # A gentle, slightly brighter delivery; keep pitch changes subtle and configurable.\n    await edge_tts.Communicate(\n        text, TTS_VOICE, rate=TTS_RATE, pitch=TTS_PITCH\n    ).save(mp3)
+    # A gentle, slightly brighter delivery; keep pitch changes subtle and configurable.
+    await edge_tts.Communicate(
+        text, TTS_VOICE, rate=TTS_RATE, pitch=TTS_PITCH
+    ).save(mp3)
     if shutil.which("ffmpeg"):
         ogg = os.path.join(folder, "voice.ogg")
         proc = await asyncio.create_subprocess_exec(
