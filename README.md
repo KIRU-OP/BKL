@@ -91,6 +91,7 @@ Public GitHub repositories work without a token. To access private repositories 
 
 Commands:
 - `/search <query>` — search public web results
+- `/youtube <query>` — search YouTube video results
 - `/github owner/repository` — inspect a GitHub repository and README preview
 - `/github owner/repository path/to/file` — read a repository source file
 - `/open https://example.com` — read a public text page
