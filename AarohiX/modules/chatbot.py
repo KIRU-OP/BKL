@@ -40,7 +40,7 @@ MAX_MESSAGES = 12  # remembered messages per chat
 BUSY = "Abhi thoda busy hu, thodi der baad try karo 🥺"
 DEFAULT_STYLE = "image-photorealistic"
 VOICE_RE = re.compile(
-    r"\bvoice\b|\bvn\b|\baudio\b|\ba+w?a+a?z\b|\bawaaz\b|\bawaz\b|\bavaz\b|आवाज|bol\s*ke|bolke",
+    r"\\bvoice\\b|\\bvn\\b|\\baudio\\b|\\ba+w?a+a?z\\b|\\bawaaz\\b|\\bawaz\\b|\\bavaz\\b|आवाज|bol\\s*ke|bolke|apni\\s+(awaaz|aawaz|voice)|kya\\s*(kar|kr)\\s*(rah|rh)i\\s*ho",
     re.I,
 )
 
