@@ -2,12 +2,14 @@
 import asyncio
 import base64
 import io
+import logging
 import os
 import re
 import shutil
 import tempfile
 
 import edge_tts
+import httpx
 from llm4free import Client, model as llm_models
 from llm4free.llm.gemini import Gemini
 
@@ -49,6 +51,10 @@ VOICE_HINT = (
     "Ye reply voice note me bolke sunayi jayegi. Reply Devanagari Hindi script me do "
     "(Roman nahi), 1-3 chhote natural vaakya, bina emoji, bina markdown."
 )
+TTS_BACKEND = os.getenv("TTS_BACKEND", "bolo").strip().lower()
+TTS_API_URL = os.getenv("TTS_API_URL", "http://127.0.0.1:8000/v1/audio/speech").strip()
+TTS_MODEL = os.getenv("TTS_MODEL", "syspin-hi-female").strip()
+TTS_MODEL_VOICE = os.getenv("TTS_MODEL_VOICE", "default").strip()
 TTS_VOICE = os.getenv("TTS_VOICE", "hi-IN-SwaraNeural")
 TTS_RATE = os.getenv("TTS_RATE", "-3%")
 TTS_PITCH = os.getenv("TTS_PITCH", "+7Hz")
@@ -175,17 +181,52 @@ def _clean_for_tts(text: str) -> str:
     return text.strip()[:600]
 
 
+async def _make_bolo_audio(text: str, output_path: str) -> None:
+    """Generate speech with the locally hosted licensed SYSPIN Hindi female model."""
+    payload = {
+        "model": TTS_MODEL,
+        "voice": TTS_MODEL_VOICE,
+        "input": text,
+        "response_format": "mp3",
+    }
+    timeout = httpx.Timeout(180.0, connect=5.0)
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        response = await client.post(TTS_API_URL, json=payload)
+        response.raise_for_status()
+        if not response.content:
+            raise RuntimeError("Bolo TTS returned an empty audio response")
+        with open(output_path, "wb") as audio_file:
+            audio_file.write(response.content)
+
+
 async def make_voice(text: str) -> str:
-    """Text -> voice note file path (ogg/opus if ffmpeg exists, else mp3)."""
+    """Text -> Telegram voice note, preferring local SYSPIN and falling back to Edge TTS."""
     text = _clean_for_tts(text)
     if not text:
         raise ValueError("nothing to speak")
-    folder = tempfile.mkdtemp(prefix="Dil_")
+    folder = tempfile.mkdtemp(prefix="AarohiVoice_")
     mp3 = os.path.join(folder, "voice.mp3")
-    # A gentle, slightly brighter delivery; keep pitch changes subtle and configurable.
-    await edge_tts.Communicate(
-        text, TTS_VOICE, rate=TTS_RATE, pitch=TTS_PITCH
-    ).save(mp3)
+
+    if TTS_BACKEND in {"bolo", "auto"}:
+        try:
+            await _make_bolo_audio(text, mp3)
+        except Exception as error:
+            logging.warning(
+                "Local SYSPIN/Bolo TTS unavailable (%s); using Edge TTS fallback",
+                error,
+            )
+            if TTS_BACKEND == "bolo" and os.getenv("TTS_FALLBACK", "edge").lower() == "off":
+                raise
+            await edge_tts.Communicate(
+                text, TTS_VOICE, rate=TTS_RATE, pitch=TTS_PITCH
+            ).save(mp3)
+    elif TTS_BACKEND == "edge":
+        await edge_tts.Communicate(
+            text, TTS_VOICE, rate=TTS_RATE, pitch=TTS_PITCH
+        ).save(mp3)
+    else:
+        raise ValueError(f"Unsupported TTS_BACKEND: {TTS_BACKEND}")
+
     if shutil.which("ffmpeg"):
         ogg = os.path.join(folder, "voice.ogg")
         proc = await asyncio.create_subprocess_exec(
