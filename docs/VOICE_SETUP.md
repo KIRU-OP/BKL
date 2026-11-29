@@ -42,7 +42,7 @@ Add these settings to the private `.env` file (do not commit secrets):
 TTS_BACKEND=bolo
 TTS_API_URL=http://127.0.0.1:8000/v1/audio/speech
 TTS_MODEL=syspin-hi-female
-TTS_MODEL_VOICE=default
+TTS_MODEL_VOICE=
 TTS_FALLBACK=edge
 ```
 
@@ -55,7 +55,7 @@ After starting Bolo, test its speech endpoint:
 ```bash
 curl -sS http://127.0.0.1:8000/v1/audio/speech \
   -H 'Content-Type: application/json' \
-  -d '{"model":"syspin-hi-female","voice":"default","input":"नमस्ते, मैं आरोही हूँ।","response_format":"mp3"}' \
+  -d '{"model":"syspin-hi-female","input":"नमस्ते, मैं आरोही हूँ।","response_format":"mp3"}' \
   -o /tmp/aarohi-syspin-test.mp3
 file /tmp/aarohi-syspin-test.mp3
 ```
