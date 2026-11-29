@@ -1,4 +1,4 @@
-"""Thin client for the Elite LLMs OpenAI-compatible API."""
+"""AI client for BKL: LLM4Free chat with the existing image/TTS helpers."""
 import asyncio
 import base64
 import io
@@ -9,70 +9,96 @@ import tempfile
 
 import edge_tts
 import httpx
+from llm4free import model as llm_models
+from llm4free.client import Client
 
 from config import AI_MODEL, ELITE_API_KEY, ELITE_BASE_URL
 
 PERSONA = (
-    "You are dil ai, a sweet, witty and friendly chatbot on Telegram. "
+    "You are Dil AI, a friendly, helpful and natural Telegram chatbot. "
     "Reply in Hinglish (Hindi written in Roman script) unless the user writes in "
-    "another language. Keep replies short and natural (1-4 sentences) with a few "
-    "emojis. In group chats messages look like 'Name: text'; answer that person "
-    "directly without repeating the name label."
+    "another language. Understand Hindi, Hinglish and English. Give clear, useful "
+    "answers with enough detail for the question; do not force every answer to be "
+    "short. Be respectful, conversational and accurate. If unsure, say so. "
+    "In group chats messages look like 'Name: text'; answer that person directly "
+    "without repeating the name label."
 )
 
 VOICE_HINT = (
     "Ye reply voice note me bolke sunayi jayegi. Reply Devanagari Hindi script me do "
-    "(Roman nahi), 1-3 chhote natural vaakya, ek pyari ladki ki tarah, "
-    "bina emoji, bina markdown."
+    "(Roman nahi), 1-3 chhote natural vaakya, bina emoji, bina markdown."
 )
-TTS_VOICE = os.getenv("TTS_VOICE", "hi-IN-SwaraNeural")  # female Hindi voice
+TTS_VOICE = os.getenv("TTS_VOICE", "hi-IN-SwaraNeural")
 
 _http = httpx.AsyncClient(timeout=90)
+_llm_client = None
 
 
-def _auth() -> dict:
-    return {"Authorization": f"Bearer {ELITE_API_KEY}"}
+def _client():
+    global _llm_client
+    if _llm_client is None:
+        _llm_client = Client()
+    return _llm_client
 
 
-def _ids(payload) -> list:
-    items = payload.get("data", []) if isinstance(payload, dict) else payload
-    return [m["id"] if isinstance(m, dict) else m for m in items or []]
+def _free_models():
+    """Return selectable models from providers LLM4Free marks as free."""
+    providers = Client.get_free_chat_providers()
+    allowed = set()
+    for provider in providers or []:
+        if isinstance(provider, dict):
+            name = provider.get("name") or provider.get("provider")
+        else:
+            name = str(provider)
+        if name:
+            allowed.add(name)
+
+    catalog = llm_models.llm.list()
+    result = []
+    for provider, names in (catalog or {}).items():
+        if allowed and provider not in allowed:
+            continue
+        for name in names or []:
+            result.append(f"{provider}/{name}")
+    return sorted(set(result), key=str.lower)
 
 
 async def chat_models() -> list:
-    r = await _http.get(f"{ELITE_BASE_URL}/models", headers=_auth())
-    r.raise_for_status()
-    return _ids(r.json())
+    return await asyncio.to_thread(_free_models)
 
 
 async def image_models() -> list:
-    r = await _http.get(f"{ELITE_BASE_URL}/images/models", headers=_auth())
+    r = await _http.get(f"{ELITE_BASE_URL}/images/models",
+                        headers={"Authorization": f"Bearer {ELITE_API_KEY}"})
     r.raise_for_status()
-    return _ids(r.json())
+    data = r.json()
+    items = data.get("data", []) if isinstance(data, dict) else data
+    return [m["id"] if isinstance(m, dict) else m for m in items or []]
+
+
+def _chat_sync(messages: list, model_name: str) -> str:
+    response = _client().chat.completions.create(
+        model=model_name or "auto",
+        messages=messages,
+    )
+    return (response.choices[0].message.content or "").strip()
 
 
 async def ask_ai(messages: list, model: str = None, voice: bool = False) -> str:
     system = [{"role": "system", "content": PERSONA}]
     if voice:
         system.append({"role": "system", "content": VOICE_HINT})
-    r = await _http.post(
-        f"{ELITE_BASE_URL}/chat/completions",
-        headers=_auth(),
-        json={
-            "model": model or AI_MODEL,
-            "messages": system + messages,
-        },
+    return await asyncio.wait_for(
+        asyncio.to_thread(_chat_sync, system + messages, model or AI_MODEL or "auto"),
+        timeout=90,
     )
-    r.raise_for_status()
-    content = r.json()["choices"][0]["message"].get("content") or ""
-    return content.strip()
 
 
 async def make_image(prompt: str, model: str):
-    """Returns a URL string or an in-memory file, whichever the API gives."""
+    """Returns a URL string or an in-memory file, whichever the image API gives."""
     r = await _http.post(
         f"{ELITE_BASE_URL}/images/generations",
-        headers=_auth(),
+        headers={"Authorization": f"Bearer {ELITE_API_KEY}"},
         json={"model": model, "prompt": prompt, "n": 1},
     )
     r.raise_for_status()
@@ -84,7 +110,7 @@ async def make_image(prompt: str, model: str):
     return buf
 
 
-_EMOJI = re.compile("[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]+")
+_EMOJI = re.compile("[\\U00010000-\\U0010ffff\\u2600-\\u27bf\\ufe0f]+")
 
 
 def _clean_for_tts(text: str) -> str:
@@ -94,9 +120,7 @@ def _clean_for_tts(text: str) -> str:
 
 
 async def make_voice(text: str) -> str:
-    """Text -> voice note file path (ogg/opus if ffmpeg exists, else mp3).
-    Caller must delete the folder: shutil.rmtree(os.path.dirname(path), ignore_errors=True)
-    """
+    """Text -> voice note file path (ogg/opus if ffmpeg exists, else mp3)."""
     text = _clean_for_tts(text)
     if not text:
         raise ValueError("nothing to speak")
