@@ -54,7 +54,7 @@ VOICE_HINT = (
 TTS_BACKEND = os.getenv("TTS_BACKEND", "bolo").strip().lower()
 TTS_API_URL = os.getenv("TTS_API_URL", "http://127.0.0.1:8000/v1/audio/speech").strip()
 TTS_MODEL = os.getenv("TTS_MODEL", "syspin-hi-female").strip()
-TTS_MODEL_VOICE = os.getenv("TTS_MODEL_VOICE", "default").strip()
+TTS_MODEL_VOICE = os.getenv("TTS_MODEL_VOICE", "").strip()
 TTS_VOICE = os.getenv("TTS_VOICE", "hi-IN-SwaraNeural")
 TTS_RATE = os.getenv("TTS_RATE", "-3%")
 TTS_PITCH = os.getenv("TTS_PITCH", "+7Hz")
@@ -185,10 +185,11 @@ async def _make_bolo_audio(text: str, output_path: str) -> None:
     """Generate speech with the locally hosted licensed SYSPIN Hindi female model."""
     payload = {
         "model": TTS_MODEL,
-        "voice": TTS_MODEL_VOICE,
         "input": text,
         "response_format": "mp3",
     }
+    if TTS_MODEL_VOICE:
+        payload["voice"] = TTS_MODEL_VOICE
     timeout = httpx.Timeout(180.0, connect=5.0)
     async with httpx.AsyncClient(timeout=timeout) as client:
         response = await client.post(TTS_API_URL, json=payload)
