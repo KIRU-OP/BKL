@@ -241,25 +241,43 @@ async def open_public_page(url):
     return {"url": parsed.geturl(), "title": parsed.netloc, "text": body[:10000]}
 
 
-def needs_research(text):
+def needs_research(text, history=None):
+    """Detect natural-language requests for live research, including short follow-ups."""
     value = (text or "").lower()
     triggers = (
-        "search", "google", "internet par", "online dhundo", "dhundho", "dhoondo",
-        "youtube", "youtu.be", "youtube.com", "video search", "video dhundo",
-        "kya dhoondh", "kya dhundh", "kya search", "kahan milega", "link do",
-        "latest", "aaj ka", "abhi ka", "current", "today", "recent", "news",
-        "website", "webpage", "documentation", "docs", "github", "repository",
-        "repo", "api docs", "release", "version", "price", "source check",
-        "verify this", "fact check", "research",
+        "search", "google", "internet", "online", "dhundo", "dhundho", "dhoondo",
+        "dhoondh", "youtube", "youtu.be", "youtube.com", "gaane", "gane", "song",
+        "songs", "music video", "video", "link do", "kahan milega", "latest",
+        "aaj ka", "abhi ka", "current", "today", "recent", "news", "website",
+        "webpage", "documentation", "docs", "github", "repository", "repo",
+        "api docs", "release", "version", "price", "verify", "fact check", "research",
     )
-    return bool(re.search(r"https?://\S+", value) or any(term in value for term in triggers))
+    if re.search(r"https?://\\S+", value) or any(term in value for term in triggers):
+        return True
+    followups = ("aur", "more", "next", "dusre", "doosre", "iska link", "inme se",
+                 "same", "ye wala", "uska", "unki", "details", "kaun sa", "kaunsa")
+    if any(term in value for term in followups):
+        for item in reversed(history or []):
+            if item.get("role") == "user" and any(
+                term in str(item.get("content", "")).lower()
+                for term in ("youtube", "song", "gaane", "gane", "github", "repository", "search")
+            ):
+                return True
+    return False
 
 
-async def research_for_query(query):
-    """Return compact source-grounded context only when a question needs online research."""
+async def research_for_query(query, history=None):
+    """Return source-grounded context for natural-language research requests and follow-ups."""
     value = (query or "").strip()
-    if not needs_research(value):
+    history = history or []
+    if not needs_research(value, history):
         return ""
+    lowered = value.lower()
+    if any(term in lowered for term in ("aur", "more", "next", "dusre", "doosre", "iska link", "details")):
+        previous = next((str(item.get("content", "")) for item in reversed(history)
+                         if item.get("role") == "user"), "")
+        if previous:
+            value = previous + " | Follow-up request: " + value
     url_match = re.search(r"https?://\S+", value)
     if url_match:
         try:
