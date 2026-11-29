@@ -18,4 +18,7 @@ MONGO_URL = getenv("MONGO_URL", None)
 
 # --- AI ---
 # LLM4Free automatically selects an available provider when set to "auto".
-AI_MODEL = getenv("AI_MODEL", "auto")
+AI_MODEL = getenv("AI_MODEL", "auto").strip() or "auto"
+# Ignore the old Elite-only model name if it remains in an existing .env file.
+if AI_MODEL.lower() == "gpt-5.6-luna":
+    AI_MODEL = "auto"
