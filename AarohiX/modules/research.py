@@ -36,20 +36,20 @@ async def github_command(_, message):
     try:
         if path:
             item = await github_file(target, path)
-            text = f"GitHub file: {item['path']}\\n{item['url']}\\n\\n{item['content']}"
+            text = f"GitHub file: {item['path']}\n{item['url']}\n\n{item['content']}"
         else:
             repo = await github_repository(target)
             text = (
-                f"GitHub: {repo['name']}\\n"
-                f"Description: {repo['description']}\\n"
-                f"Language: {repo['language']}\\n"
-                f"Default branch: {repo['default_branch']}\\n"
-                f"Stars: {repo['stars']} | Forks: {repo['forks']}\\n"
-                f"Last updated: {repo['updated']}\\n"
+                f"GitHub: {repo['name']}\n"
+                f"Description: {repo['description']}\n"
+                f"Language: {repo['language']}\n"
+                f"Default branch: {repo['default_branch']}\n"
+                f"Stars: {repo['stars']} | Forks: {repo['forks']}\n"
+                f"Last updated: {repo['updated']}\n"
                 f"Repository: {repo['url']}"
             )
             if repo["readme"]:
-                text += "\\n\\nREADME preview:\\n" + repo["readme"][:1200]
+                text += "\n\nREADME preview:\n" + repo["readme"][:1200]
         await status.edit_text(text[:3900], disable_web_page_preview=True, parse_mode=ParseMode.DISABLED)
     except Exception as error:
         LOGGER.warning("GitHub lookup failed: %s", error)
