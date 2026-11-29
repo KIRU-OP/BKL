@@ -25,21 +25,6 @@ VOICE_RE = re.compile(
     re.I,
 )
 
-# Natural group-chat triggers: greetings and short casual prompts without a mention.
-AUTO_COOLDOWN = 20
-AUTO_MAX_LEN = 200
-_last_auto = {}
-AUTO_RE = re.compile(
-    r"\\b(h+i+|h+e+l+o+|hlo+|hy+|he+y+|namaste|namaskar|salam)\\b"
-    r"|good\\s*(morning|night|evening|afternoon)|\\bgm\\b|\\bgn\\b"
-    r"|k(ai|e)se\\s*ho|k(ai|e)sa\\s*h(ai|e)|k(ai|e)si\\s*ho"
-    r"|kya\\s*(kar|kr)\\s*(rah|rh)[aeiy]+|kya\\s*haal|kya\\s*chal"
-    r"|group.{0,25}(dead|date|shant|sunsan|boring|sunna)"
-    r"|koi\\s*(hai|h)\\b|sab\\s*kaha|kaha\\s*ho"
-    r"|नमस्ते|हेलो|हाय|कैसे\\s*हो|कैसी\\s*हो|क्या\\s*कर",
-    re.I,
-)
-
 
 TOGGLE_BTN = InlineKeyboardMarkup(
     [[
@@ -181,18 +166,6 @@ def is_addressed(client: Client, m: Message) -> bool:
     return f"@{client.me.username}".lower() in text or text.startswith("aarohi")
 
 
-def is_auto_trigger(client: Client, m: Message, text: str) -> bool:
-    if m.chat.type == ChatType.PRIVATE or len(text) > AUTO_MAX_LEN:
-        return False
-    r = m.reply_to_message
-    if r and (not r.from_user or r.from_user.id != client.me.id):
-        return False
-    import time
-    if time.time() - _last_auto.get(m.chat.id, 0) < AUTO_COOLDOWN:
-        return False
-    return bool(AUTO_RE.search(text))
-
-
 @AarohiX.on_message(filters.text & ~filters.bot & ~filters.via_bot, group=4)
 async def chatbot_ai(client: Client, m: Message):
     text = m.text.strip()
@@ -200,12 +173,8 @@ async def chatbot_ai(client: Client, m: Message):
         return  # commands are handled above
     if not m.from_user:
         return
-    addressed = is_addressed(client, m)
-    auto = False
-    if not addressed:
-        auto = is_auto_trigger(client, m, text)
-        if not auto:
-            return
+    if not is_addressed(client, m):
+        return
     doc = await get_doc(m.chat.id)
     if m.chat.type != ChatType.PRIVATE and not doc.get("enabled", True):
         return
@@ -229,9 +198,6 @@ async def chatbot_ai(client: Client, m: Message):
 
     msgs = (msgs + [{"role": "assistant", "content": reply}])[-MAX_MESSAGES:]
     await set_doc(m.chat.id, msgs=msgs)
-    if auto:
-        import time
-        _last_auto[m.chat.id] = time.time()
 
     if want_voice:
         path = None
