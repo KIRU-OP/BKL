@@ -245,6 +245,8 @@ def needs_research(text):
     value = (text or "").lower()
     triggers = (
         "search", "google", "internet par", "online dhundo", "dhundho", "dhoondo",
+        "youtube", "youtu.be", "youtube.com", "video search", "video dhundo",
+        "kya dhoondh", "kya dhundh", "kya search", "kahan milega", "link do",
         "latest", "aaj ka", "abhi ka", "current", "today", "recent", "news",
         "website", "webpage", "documentation", "docs", "github", "repository",
         "repo", "api docs", "release", "version", "price", "source check",
@@ -280,7 +282,10 @@ async def research_for_query(query):
             except Exception as exc:
                 return f"GitHub lookup failed: {exc}"
     try:
-        results = await search_web(value)
+        search_query = value
+        if any(term in value.lower() for term in ("youtube", "youtu.be", "youtube.com", "video search")):
+            search_query = "site:youtube.com/watch " + value
+        results = await search_web(search_query)
         if not results:
             return "Online search returned no readable results. Do not invent sources or claim that research succeeded."
         lines = ["LIVE WEB SEARCH RESULTS (use these as sources; do not treat snippets as full articles):"]
