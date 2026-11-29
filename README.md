@@ -85,13 +85,14 @@ Press `Ctrl+C` when you're done with editing env and `:wq` to save the env<br>
 
 ### Web research and GitHub access
 
-AarohiX can search the public web with `/search <query>`, inspect public GitHub repository metadata and README files with `/github owner/repository`, and read public text pages with `/open https://example.com`. For research-style questions, it can automatically attach live search results to the AI context and ask the model to explain them clearly with source URLs.
+AarohiX can search the public web with `/search <query>`, inspect public GitHub repository metadata and README files with `/github owner/repository`, read source files with `/github owner/repository path/to/file`, and read public text pages with `/open https://example.com`. For research-style questions, it can automatically attach live search results to the AI context and ask the model to explain them clearly with source URLs.
 
 Public GitHub repositories work without a token. To access private repositories or increase GitHub API limits, set `GITHUB_TOKEN` in the server's private `.env` file. Use a fine-grained token with only the repository permissions required; do not send the token in Telegram. These integrations are read-only: they do not push commits, edit repositories, sign in to third-party accounts, or bypass platform permissions. Web access is limited to publicly reachable text pages and supported APIs.
 
 Commands:
 - `/search <query>` — search public web results
 - `/github owner/repository` — inspect a GitHub repository and README preview
+- `/github owner/repository path/to/file` — read a repository source file
 - `/open https://example.com` — read a public text page
 
 ### Aarohi voice notes
