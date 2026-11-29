@@ -248,7 +248,7 @@ async def chatbot_ai(client: Client, m: Message):
     text = text.replace(f"@{client.me.username}", "").strip() or "hi"
     # Fetch public online sources for questions that explicitly need current research.
     try:
-        research_context = await research_for_query(text)
+        research_context = await research_for_query(text, history=doc.get("msgs", []))
     except Exception as research_error:
         LOGGER.warning("Online research failed: %s", research_error)
         research_context = ""
