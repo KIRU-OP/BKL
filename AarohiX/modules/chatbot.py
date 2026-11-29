@@ -271,6 +271,7 @@ async def chatbot_ai(client: Client, m: Message):
     if not is_private:
         text = f"{m.from_user.first_name}: {text}"
     msgs = (doc.get("msgs", []) + [{"role": "user", "content": text}])[-MAX_MESSAGES:]
+    conversation_msgs = msgs[:]  # persist only actual conversation turns, never temporary tool instructions
     if research_system_note:
         msgs = msgs[:-1] + [{"role": "system", "content": research_system_note}] + msgs[-1:]
 
@@ -287,8 +288,8 @@ async def chatbot_ai(client: Client, m: Message):
     if not reply:
         return
 
-    msgs = (msgs + [{"role": "assistant", "content": reply}])[-MAX_MESSAGES:]
-    await set_doc(m.chat.id, msgs=msgs)
+    conversation_msgs = (conversation_msgs + [{"role": "assistant", "content": reply}])[-MAX_MESSAGES:]
+    await set_doc(m.chat.id, msgs=conversation_msgs)
     if auto:
         _last_auto[m.chat.id] = time.time()
 
