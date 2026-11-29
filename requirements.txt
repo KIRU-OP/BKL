@@ -10,3 +10,4 @@ python-dotenv
 httpx
 edge-tts
 ffmpeg
+llm4free
