@@ -252,7 +252,7 @@ def needs_research(text, history=None):
         "webpage", "documentation", "docs", "github", "repository", "repo",
         "api docs", "release", "version", "price", "verify", "fact check", "research",
     )
-    if re.search(r"https?://\\S+", value) or any(term in value for term in triggers):
+    if re.search(r"https?://\S+", value) or any(term in value for term in triggers):
         return True
     followups = ("aur", "more", "next", "dusre", "doosre", "iska link", "inme se",
                  "same", "ye wala", "uska", "unki", "details", "kaun sa", "kaunsa")
