@@ -246,7 +246,7 @@ def needs_research(text, history=None):
     value = (text or "").lower()
     triggers = (
         "search", "google", "internet", "online", "dhundo", "dhundho", "dhoondo",
-        "dhoondh", "youtube", "youtu.be", "youtube.com", "gaane", "gane", "song",
+        "dhoondh", "youtube", "youtu.be", "youtube.com", "gaana", "gana", "gaane", "gane", "gaaney", "gaano", "song",
         "songs", "music video", "video", "link do", "kahan milega", "latest",
         "aaj ka", "abhi ka", "current", "today", "recent", "news", "website",
         "webpage", "documentation", "docs", "github", "repository", "repo",
@@ -301,7 +301,7 @@ async def research_for_query(query, history=None):
             return f"Website fetch failed: {exc}"
     try:
         search_query = value
-        if any(term in value.lower() for term in ("youtube", "youtu.be", "youtube.com", "video search", "song", "songs", "gaane", "gane", "music video")):
+        if any(term in value.lower() for term in ("youtube", "youtu.be", "youtube.com", "video search", "song", "songs", "gaana", "gana", "gaane", "gane", "gaaney", "gaano", "music video")):
             search_query = "site:youtube.com/watch " + value
         elif "github" in value.lower():
             search_query = "site:github.com " + value
