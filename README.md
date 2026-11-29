@@ -83,12 +83,6 @@ Press `Ctrl+C` when you're done with editing env and `:wq` to save the env<br>
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
 
 
-### Web research and GitHub access
-
-AarohiX supports natural-language research directly in chat. Ask it to find songs or videos on YouTube, look up current information on the public web, inspect a GitHub repository, explain its README, or review a source URL. No special slash command is required. Follow-up requests such as “show more”, “next song”, or “send that link” use recent conversation context.
-
-Public GitHub repositories work without a token. To access private repositories or increase GitHub API limits, set `GITHUB_TOKEN` in the server's private `.env` file. Use a fine-grained token with only the repository permissions required; do not send the token in Telegram. These integrations are read-only: they do not push commits, edit repositories, sign in to third-party accounts, or bypass platform permissions. Web access is limited to publicly reachable text pages and supported APIs.
-
 ### Aarohi voice notes
 
 For the licensed IISc SYSPIN Hindi female voice model and local Bolo TTS setup, see [docs/VOICE_SETUP.md](docs/VOICE_SETUP.md).
