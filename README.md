@@ -82,6 +82,11 @@ Press `Ctrl+C` when you're done with editing env and `:wq` to save the env<br>
 
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
 
+
+### Aarohi voice notes
+
+For the licensed IISc SYSPIN Hindi female voice model and local Bolo TTS setup, see [docs/VOICE_SETUP.md](docs/VOICE_SETUP.md).
+
 ### `Copy Pasters` : You Can Copy This But Must Give Credits To Me...
 
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
