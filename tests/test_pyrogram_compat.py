@@ -59,6 +59,10 @@ class PyrogramCompatibilityTests(unittest.TestCase):
         ):
             self.assertTrue(hasattr(Client, name), name)
 
+    def test_message_filters_used_by_aera_exist(self):
+        for name in ("incoming", "service", "left_chat_member", "new_chat_members", "group"):
+            self.assertTrue(hasattr(filters, name), name)
+
     def test_regex_filter_accepts_flags(self):
         result = filters.regex(r"^ok$", flags=0)
         self.assertIsNotNone(result)
