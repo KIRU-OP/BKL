@@ -10,7 +10,7 @@ from pyrogram.errors import RPCError
 from pyrogram.types import ChatPermissions, Message
 
 from aera import aera
-from aera.database.gojo import warnings as warn_store, action_logs as action_logs_store
+from aera.database.aera import warnings as warn_store, action_logs as action_logs_store
 
 
 async def _log_action(message: Message, action: str, target_id: int, details: str = ""):
