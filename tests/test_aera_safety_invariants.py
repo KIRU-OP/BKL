@@ -78,6 +78,11 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("privileges.can_restrict_members", source)
         self.assertIn("if not await _bot_can_restrict(message.chat.id)", source)
 
+    def test_disabled_command_gate_skips_when_admin_status_is_unknown(self):
+        source = read_source("aera/modules/disable_commands.py")
+        self.assertIn("async def _admin_or_unverified", source)
+        self.assertIn("await _admin_or_unverified(message.chat.id, user.id)", source)
+
     def test_silent_ban_checks_delete_rights_and_duration_parser_is_bounded(self):
         source = read_source("aera/modules/moderation.py")
         self.assertIn('filters.command(["ban", "sban"])', source)
