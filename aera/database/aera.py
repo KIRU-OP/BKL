@@ -38,6 +38,8 @@ connections = db.aera_connections
 connection_history = db.aera_connection_history
 ignored_users = db.aera_ignored_users
 global_cleaner = db.aera_global_cleaner
+report_user_settings = db.aera_report_user_settings
+report_chat_settings = db.aera_report_chat_settings
 
 
 async def initialize_database():
@@ -65,6 +67,8 @@ async def initialize_database():
         (connection_history, [("user_id", 1), ("connected_at", -1)], False),
         (ignored_users, [("created_at", -1)], False),
         (global_cleaner, [("updated_at", -1)], False),
+        (report_user_settings, [("user_id", 1)], True),
+        (report_chat_settings, [("chat_id", 1)], True),
     )
     for collection, keys, unique in indexes:
         await collection.create_index(keys, unique=unique)
