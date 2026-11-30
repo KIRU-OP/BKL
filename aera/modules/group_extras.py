@@ -147,7 +147,7 @@ async def blacklist_remove(_, m):
 
 @aera.on_message(filters.group, group=2)
 async def enforce_blacklist(_, m):
-    if not m.from_user or await is_admin(m.chat.id, m.from_user.id): return
+    if not m.from_user or await admin_or_unverified(m.chat.id, m.from_user.id): return
     if await is_approved(m.chat.id, m.from_user.id): return
     user_entry = await blacklist_store.find_one({"chat_id": m.chat.id, "kind": "user", "value": str(m.from_user.id)})
     body = (m.text or m.caption or "").lower()
