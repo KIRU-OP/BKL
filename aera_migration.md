@@ -405,7 +405,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `userinfo_sql.py` | `user_profiles` / `profile.py` and `group_extras.py` | Partial; profile field parity incomplete |
 | `users_sql.py` | Basic user lookup and profile collections | Partial; user/chat registry and broadcast intentionally not copied as-is |
 | `warns_sql.py` | `warnings`, `aera_warn_filters`, and cooldown collection / `moderation.py`, `warn_filters.py` | Warning filters and cooldown-based automatic warnings ported; legacy strength modes and runtime tests remain |
-| `welcome_sql.py` | `welcome` / `welcome.py` | Text/media welcome and goodbye templates plus safe HTTP(S) URL buttons ported; callback buttons and service-message cleanup preferences remain |
+| `welcome_sql.py` | `welcome` / `welcome.py` | Text/media welcome and goodbye templates, safe HTTP(S) URL buttons, and permission-checked service-message cleanup ported; callback-data buttons remain unsupported |
 | `forceSubscribe_sql.py` | No Aera force-subscribe feature | Missing; optional feature requires channel-ownership and join-check design |
 | `night_mode_sql.py` | No Aera scheduled night-mode feature | Missing; schedule/timezone behavior requires a separate port |
 | `nsfw_watch_sql.py` | No Aera equivalent | Intentionally excluded from this teen-safe bot scope |
