@@ -96,7 +96,7 @@ The module is committed but has not yet been tested against a live transcription
 
 ## Central MongoDB database layout
 
-All Gojo-style feature collections are registered in `aera/database/gojo.py`.
+All Gojo-style feature collections are registered in `aera/database/aera.py`.
 The bot creates their indexes at startup before importing message handlers.
 Existing MongoDB data is kept in place; this change does not rename or drop
 collections.
