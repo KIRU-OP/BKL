@@ -166,8 +166,10 @@ async def add_filter(_, m):
     if len(m.command) < 2 or not m.reply_to_message:
         return await m.reply_text("Reply to text or media: /filter keyword")
     key = " ".join(m.command[1:]).lower().strip()
-    if not key or len(key) > MAX_FILTER_KEYWORD_LENGTH:
-        return await m.reply_text(f"Keyword must be 1–{MAX_FILTER_KEYWORD_LENGTH} characters.")
+    if not key or len(key) > MAX_FILTER_KEYWORD_LENGTH or key.startswith("/"):
+        return await m.reply_text(
+            f"Keyword must be 1–{MAX_FILTER_KEYWORD_LENGTH} characters and cannot start with /."
+        )
     source = m.reply_to_message
     answer = (source.text or source.caption or "").strip()
     if len(answer) > MAX_FILTER_TEXT_LENGTH:
@@ -253,6 +255,8 @@ async def _send_filter_reply(message, item):
 
 @aera.on_message(filters.group & filters.incoming & ~filters.service, group=5)
 async def run_filters(_, m):
+    if not m.from_user or m.from_user.is_bot:
+        return
     body = m.text or m.caption or ""
     if not body or body.startswith("/"):
         return
