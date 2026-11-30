@@ -392,7 +392,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `global_bans_sql.py` | `global_bans` / `global_bans.py` | Mapped; behavioral tests pending |
 | `locks_sql.py` | `group_settings.locks` / `group_extras.py` | Partial; complete lock/restriction matrix needed |
 | `log_channel_sql.py` | `group_settings.log_channel` / `log_channel.py` | Mapped; runtime rights tests pending |
-| `notes_sql.py` | `notes` / `notes.py` | Mapped; buttons/media note parity incomplete |
+| `notes_sql.py` | `notes` / `notes.py` | Text and Telegram media file-ID notes ported; inline keyboard/button parity remains |
 | `reporting_sql.py` | `reports` and group settings / `group_extras.py` | Partial; report preferences and notifications need audit |
 | `rss_sql.py` | No RSS command module exists in upstream tree; no Aera RSS collection | Unmapped; decide whether a new RSS reader is in scope |
 | `rules_sql.py` | `group_settings.rules` / `group_extras.py` | Mapped; parity pending |
@@ -444,3 +444,11 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Added leave-event goodbye delivery and escaped user/chat placeholders.
 - Added `/resetwelcome` as an alias for the existing welcome reset command.
 - Full upstream welcome button/media and service-message cleanup options remain pending.
+
+
+### Notes media parity update
+
+- `/save name` now saves a replied text, photo, animation, video, document, audio, voice, video note, or sticker using its Telegram file ID.
+- `/get name` sends the saved media through the matching Pyrogram method; captions are retained where Telegram supports them.
+- Existing text-note behavior and per-group MongoDB keys are preserved.
+- Inline keyboard/button notes remain outstanding; Pyrogram media send methods are covered by compatibility checks.
