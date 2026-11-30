@@ -59,6 +59,10 @@ GROUP_EXTRAS, GROUP_CLIENT = load_aera_module(
     "aera_group_extras_test_module",
     ["group_settings", "custom_filters", "blacklist", "approvals", "reports", "user_profiles", "action_logs"],
 )
+WELCOME, WELCOME_CLIENT = load_aera_module(
+    "aera/modules/welcome.py", "aera_welcome_test_module", ["welcome"]
+)
+WELCOME.welcome_store = SimpleNamespace(update_one=AsyncMock())
 
 
 class ProfileHelperTests(unittest.IsolatedAsyncioTestCase):
@@ -120,6 +124,27 @@ class ModerationAuthorizationTests(unittest.IsolatedAsyncioTestCase):
     def test_invalid_warning_threshold_falls_back_to_three(self):
         self.assertEqual(MODERATION._warn_limit({"warn_limit": "invalid"}), 3)
         self.assertEqual(MODERATION._warn_limit({"warn_limit": 99}), 10)
+
+
+class WelcomeTemplateTests(unittest.IsolatedAsyncioTestCase):
+    async def test_template_escapes_user_and_chat_placeholders(self):
+        user = SimpleNamespace(id=55, first_name="<User>")
+        rendered = WELCOME._render_template(
+            "Welcome {mention} to {title}", user, "<Group>"
+        )
+        self.assertIn("&lt;User&gt;", rendered)
+        self.assertIn("&lt;Group&gt;", rendered)
+        self.assertNotIn("<Group>", rendered)
+
+    async def test_reset_welcome_preserves_goodbye_field(self):
+        WELCOME._can_configure = AsyncMock(return_value=True)
+        message = SimpleNamespace(
+            chat=SimpleNamespace(id=-100123),
+            reply_text=AsyncMock(),
+        )
+        await WELCOME.delete_welcome(None, message)
+        update = WELCOME.welcome_store.update_one.await_args.args[1]
+        self.assertEqual(update["$unset"], {"text": ""})
 
 
 class GroupExtraHelperTests(unittest.IsolatedAsyncioTestCase):
