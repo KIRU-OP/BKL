@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 
 from pyrogram import filters
+from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 from aera import aera
@@ -34,7 +35,7 @@ async def set_afk(_, message: Message):
     reason = reason[:MAX_REASON_LENGTH]
     await _set_afk(message.from_user.id, reason)
     suffix = f"\nReason: {reason}" if reason else ""
-    await message.reply_text(f"{message.from_user.first_name} is now AFK.{suffix}")
+    await message.reply_text(f"{message.from_user.first_name} is now AFK.{suffix}", parse_mode=ParseMode.DISABLED)
 
 
 @aera.on_message(filters.command("back"))
@@ -43,7 +44,7 @@ async def back_from_afk(_, message: Message):
         return
     previous = await _clear_afk(message.from_user.id)
     if previous:
-        await message.reply_text(f"Welcome back, {message.from_user.mention}! AFK status cleared.")
+        await message.reply_text(f"Welcome back, {message.from_user.first_name}! AFK status cleared.", parse_mode=ParseMode.DISABLED)
     else:
         await message.reply_text("You are not marked as AFK.")
 
@@ -66,7 +67,8 @@ async def afk_activity(_, message: Message):
     targets = set()
     if message.reply_to_message and message.reply_to_message.from_user:
         targets.add(message.reply_to_message.from_user.id)
-    for entity in message.entities or []:
+    entities = message.entities or message.caption_entities or []
+    for entity in entities:
         if entity.user:
             targets.add(entity.user.id)
 
@@ -77,7 +79,7 @@ async def afk_activity(_, message: Message):
         if not status:
             continue
         reason = status.get("reason") or "No reason given"
-        await message.reply_text(f"That user is currently AFK.\nReason: {reason}")
+        await message.reply_text(f"That user is currently AFK.\nReason: {reason}", parse_mode=ParseMode.DISABLED)
 
 
 __all__ = ["set_afk", "afk_activity"]
