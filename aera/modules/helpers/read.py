@@ -83,7 +83,7 @@ HELP_PAGES = {
 /tempban — Temporarily ban a member (minutes)
 /unban — Unban a member
 /mute — Mute a member
-/tempmute — Temporarily mute a member (minutes)
+/tempmute, /tmute — Temporarily mute a member (30m, 2h, 1d; max 7 days)
 /unmute — Unmute a member
 /gban user_id [reason] — Owner-only global ban
 /ungban user_id — Remove a global ban
