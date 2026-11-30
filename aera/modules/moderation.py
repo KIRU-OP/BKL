@@ -64,7 +64,7 @@ def _warn_limit(settings) -> int:
         return 3
 
 
-_DURATION_TOKEN = re.compile(r"(\\d+)([mhd])", re.IGNORECASE)
+_DURATION_TOKEN = re.compile(r"(\d+)([mhd])", re.IGNORECASE)
 
 
 def _duration_minutes(value: str):
