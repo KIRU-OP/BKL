@@ -138,6 +138,11 @@ Reply to the relevant voice or text message.""",
     "HELP_EXTRAS": f"""<b>GROUP EXTRAS & UTILITIES</b>
 
 /id — Show user, chat and message IDs
+/setme text — Save your personal about text
+/me [user] — View an about text
+/setbio text — Save your personal bio
+/bio [user] — View a bio
+/gifid — Get the file ID of a replied GIF
 /ping — Check bot response time
 /repo — Show the source repository
 /math or /calc — Safely calculate arithmetic expressions
