@@ -56,8 +56,16 @@ async def fed_admin(message, fed):
 
 async def bot_can_restrict(chat_id):
     bot = await member(chat_id, aera.me.id)
-    return bool(bot and getattr(bot, "privileges", None)
-                and bot.privileges.can_restrict_members)
+    if not bot:
+        return False
+    if bot.status == ChatMemberStatus.OWNER:
+        return True
+    privileges = getattr(bot, "privileges", None)
+    return bool(
+        bot.status == ChatMemberStatus.ADMINISTRATOR
+        and privileges
+        and privileges.can_restrict_members
+    )
 
 
 @aera.on_message(filters.command("newfed") & filters.group)
