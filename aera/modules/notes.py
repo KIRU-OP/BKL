@@ -8,7 +8,7 @@ from pyrogram.errors import RPCError
 from pyrogram.types import Message
 
 from aera import aera
-from aera.database.gojo import notes as notes_store
+from aera.database.aera import notes as notes_store
 
 
 async def _is_admin(chat_id: int, user_id: int) -> bool:
