@@ -26,21 +26,59 @@ async def _require_admin(message: Message) -> bool:
     return True
 
 
+def _note_payload(source: Message):
+    text = (source.text or source.caption or "").strip()
+    for kind in (
+        "photo", "animation", "video", "document", "audio",
+        "voice", "video_note", "sticker",
+    ):
+        media = getattr(source, kind, None)
+        if media:
+            return {
+                "text": text,
+                "media_kind": kind,
+                "file_id": media.file_id,
+                "file_name": getattr(media, "file_name", None),
+            }
+    if text:
+        return {"text": text, "media_kind": None, "file_id": None, "file_name": None}
+    return None
+
+
 @aera.on_message(filters.command("save") & filters.group)
 async def save_note(_, message: Message):
     if not await _require_admin(message):
         return
-    if len(message.command) < 3:
-        return await message.reply_text("Usage: /save note_name note content")
+    if len(message.command) < 2:
+        return await message.reply_text(
+            "Usage: /save note_name text OR reply to media/text with /save note_name"
+        )
     name = message.command[1].lower().strip()
-    value = message.text.split(None, 2)[2].strip()
     if not name.replace("_", "").isalnum():
         return await message.reply_text("Note name may contain only letters, numbers, and underscores.")
-    if len(value) > 4000:
-        return await message.reply_text("Note content must be 4000 characters or fewer.")
+
+    if message.reply_to_message:
+        payload = _note_payload(message.reply_to_message)
+        if not payload:
+            return await message.reply_text("The replied message has no supported text or media.")
+    else:
+        if len(message.command) < 3:
+            return await message.reply_text("Add note text or reply to a message containing media/text.")
+        payload = {
+            "text": message.text.split(None, 2)[2].strip(),
+            "media_kind": None,
+            "file_id": None,
+            "file_name": None,
+        }
+
+    if len(payload["text"]) > 4000:
+        return await message.reply_text("Note text/caption must be 4000 characters or fewer.")
     await notes_store.update_one(
         {"chat_id": message.chat.id, "name": name},
-        {"$set": {"text": value, "created_by": message.from_user.id}},
+        {"$set": {
+            **payload,
+            "created_by": message.from_user.id,
+        }},
         upsert=True,
     )
     await message.reply_text(f"Saved note: {name}")
@@ -54,6 +92,27 @@ async def get_note(_, message: Message):
     note = await notes_store.find_one({"chat_id": message.chat.id, "name": name})
     if not note:
         return await message.reply_text(f"No note named '{name}' was found.")
+
+    kind = note.get("media_kind")
+    file_id = note.get("file_id")
+    if kind and file_id:
+        sender = {
+            "photo": aera.send_photo,
+            "animation": aera.send_animation,
+            "video": aera.send_video,
+            "document": aera.send_document,
+            "audio": aera.send_audio,
+            "voice": aera.send_voice,
+            "video_note": aera.send_video_note,
+            "sticker": aera.send_sticker,
+        }.get(kind)
+        if not sender:
+            return await message.reply_text("This saved note uses an unsupported media type.")
+        kwargs = {"chat_id": message.chat.id, kind: file_id, "reply_to_message_id": message.id}
+        if note.get("text") and kind not in ("sticker", "video_note"):
+            kwargs["caption"] = note["text"][:1024]
+        return await sender(**kwargs)
+
     await message.reply_text(note["text"], disable_web_page_preview=True)
 
 
