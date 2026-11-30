@@ -197,14 +197,16 @@ async def warn_user(_, message: Message):
     await _log_action(message, "warn", target.id, reason[:300])
     record = await warn_store.find_one(key) or {"count": 1}
     count = int(record.get("count", 1))
-    if count >= 3:
+    settings = await group_settings.find_one({"_id": message.chat.id}) or {}
+    limit = max(2, min(int(settings.get("warn_limit", 3)), 10))
+    if count >= limit:
         try:
             await aera.ban_chat_member(message.chat.id, target.id)
             await warn_store.delete_one(key)
-            return await message.reply_text(f"{target.mention} reached 3 warnings and was banned.")
+            return await message.reply_text(f"{target.mention} reached {limit} warnings and was banned.")
         except RPCError as exc:
-            return await message.reply_text(f"Warning {count}/3 recorded; automatic ban failed: {exc}")
-    await message.reply_text(f"Warning {count}/3 for {target.mention}. Reason: {reason[:300]}")
+            return await message.reply_text(f"Warning {count}/{limit} recorded; automatic ban failed: {exc}")
+    await message.reply_text(f"Warning {count}/{limit} for {target.mention}. Reason: {reason[:300]}")
 
 
 @aera.on_message(filters.command(["warns", "resetwarns"]) & filters.group)
@@ -286,10 +288,27 @@ async def purge_replied_messages(_, message: Message):
         await message.reply_text(f"Purge failed: {exc}")
 
 
+
+
+@aera.on_message(filters.command("setwarnlimit") & filters.group)
+async def set_warn_limit(_, message: Message):
+    if not await _authorized(message):
+        return
+    if len(message.command) < 2:
+        return await message.reply_text("Usage: /setwarnlimit 2-10")
+    try:
+        limit = int(message.command[1])
+        if not 2 <= limit <= 10:
+            raise ValueError
+    except ValueError:
+        return await message.reply_text("Warning limit must be between 2 and 10.")
+    await group_settings.update_one({"_id": message.chat.id}, {"$set": {"warn_limit": limit}}, upsert=True)
+    await _log_action(message, "setwarnlimit", 0, str(limit))
+    await message.reply_text(f"Warning limit set to {limit}. Reaching this limit triggers a ban.")
 __all__ = [
     "ban_user", "unban_user", "kick_user", "mute_user", "unmute_user",
     "warn_user", "manage_warns", "delete_replied_message",
-    "purge_replied_messages", "temp_ban_user", "temp_mute_user",
+    "purge_replied_messages", "temp_ban_user", "temp_mute_user", "set_warn_limit",
 ]
 
 @aera.on_message(filters.command("tempban") & filters.group)
