@@ -160,7 +160,8 @@ async def fedban(_, m):
         return await m.reply_text("Reply to a user or use /fedban <user_id> [reason].")
     if uid in fed.get("admins", []):
         return await m.reply_text("Federation admins cannot be federation-banned.")
-    reason = " ".join(m.command[2:])[:500] if len(m.command) > 2 else "No reason provided"
+    reason_parts = m.command[1:] if m.reply_to_message and m.reply_to_message.from_user else m.command[2:]
+    reason = " ".join(reason_parts).strip()[:500] or "No reason provided"
     await federation_bans.update_one({"fed_id": fed["_id"], "user_id": uid},
         {"$set": {"reason": reason, "by": m.from_user.id, "created_at": now()}}, upsert=True)
     applied = 0
