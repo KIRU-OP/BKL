@@ -10,7 +10,7 @@ from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import RPCError
 from pyrogram.types import ChatPermissions, Message
 
-from aera import aera
+from aera import LOGGER, aera
 from aera.database.aera import warnings as warn_store, action_logs as action_logs_store, group_settings
 
 
@@ -33,8 +33,32 @@ async def _log_action(message: Message, action: str, target_id: int, details: st
                 f"Action: {action}\nActor: {message.from_user.id if message.from_user else 0}\n"
                 f"Target: {target_id}\nDetails: {details[:500]}",
             )
-        except RPCError:
-            pass
+        except RPCError as exc:
+            # A permanently inaccessible channel should not poison every
+            # future moderation action. Keep transient failures configured.
+            permanent_channel_errors = {
+                "ChatWriteForbidden",
+                "ChannelPrivate",
+                "PeerIdInvalid",
+                "ChatAdminRequired",
+                "UserBannedInChannel",
+            }
+            if exc.__class__.__name__ in permanent_channel_errors:
+                await group_settings.update_one(
+                    {"_id": message.chat.id},
+                    {
+                        "$unset": {"log_channel": ""},
+                        "$set": {
+                            "log_channel_last_error": exc.__class__.__name__,
+                            "log_channel_last_error_at": datetime.now(timezone.utc),
+                        },
+                    },
+                )
+                LOGGER.warning(
+                    "Cleared inaccessible moderation log channel for group %s (%s)",
+                    message.chat.id,
+                    exc.__class__.__name__,
+                )
 
 
 async def _admin(chat_id: int, user_id: int) -> bool:
