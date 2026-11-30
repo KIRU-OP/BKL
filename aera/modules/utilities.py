@@ -85,7 +85,10 @@ async def math_calculator(_, m):
 @aera.on_message(filters.command("factor"))
 async def factor_number(_, m):
     try:
-        number = int(_single_number(m))
+        raw_number = m.text.split(None, 1)[1].strip()
+        if not raw_number.lstrip("+-").isdigit():
+            raise ValueError("Please provide a whole integer.")
+        number = int(raw_number)
         if number == 0:
             raise ValueError("Zero has no finite prime factorization.")
         n = abs(number)
