@@ -57,7 +57,7 @@ already been ported.
 - [~] reporting.py — `/report` supports reasoned reports and MongoDB per-group/per-admin notification preferences; upstream interactive kick/ban/delete report buttons remain intentionally unported.
 - [x] rules.py — `/setrules`, `/rules`, and admin-only `/clearrules` are implemented; the legacy private-chat deep-link shortcut is not required for core group rules.
 - [~] tagall.py — unrestricted mass-mention is intentionally excluded; a rate-limited, opt-in alternative remains deferred.
-- [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, auto-ban, and cooldown-protected `/warnfilter` triggers; advanced filter strength and runtime tests remain.
+- [~] warns.py — Warn count/history, reset, configurable 2–10 threshold, cooldown-protected `/warnfilter`, and `/strongwarn on|off` ban-versus-kick strength are ported; live Telegram permission tests remain.
 - [~] welcome.py — Text/media (including stickers/video notes), safe URL buttons, independent resets, and permission-checked `/cleanservice` are ported; callback-data buttons remain unsupported.
 
 ### User, chat, and database features
@@ -168,7 +168,7 @@ already been ported.
 - [~] GojoRobot/modules/sql/rules_sql.py — mapped to `group_settings.rules`; behavioral parity tests remain.
 - [~] GojoRobot/modules/sql/userinfo_sql.py — mapped to `user_profiles`; legacy profile-field parity remains.
 - [~] GojoRobot/modules/sql/users_sql.py — basic profile/user lookup exists; full user/chat registry and broadcast are intentionally not copied.
-- [~] GojoRobot/modules/sql/warns_sql.py — warning counts/history and threshold mapped; warn filters and strength remain.
+- [~] GojoRobot/modules/sql/warns_sql.py — warning counts/history, threshold, and strong-ban/soft-kick strength are mapped; live Telegram behavior tests remain.
 - [~] GojoRobot/modules/sql/welcome_sql.py — text/media welcome/goodbye templates and safe HTTP(S) URL buttons are ported; callback-data buttons and service-message cleanup preferences remain.
 - [~] GojoRobot/modules/sql_extended/forceSubscribe_sql.py — force-subscribe remains deferred until safe restriction ownership and recovery behavior are designed.
 - [~] GojoRobot/modules/sql_extended/night_mode_sql.py — scheduled permission changes remain deferred pending a safe permission-restore design.
@@ -660,3 +660,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Existing report behavior remains enabled by default for backward compatibility.
 - `/report` now requires a reason, rejects self-reports and bot reports, respects the group setting, and only notifies opted-in admins.
 - Upstream callback buttons that directly kick, ban, or delete from report messages are not copied; normal moderation commands remain separately permission-checked.
+
+
+### Configurable warning strength
+
+- Added `/strongwarn on|off` (alias `/warnstrength`): `on` keeps the permanent-ban behavior; `off` bans then immediately unbans so the member is kicked and may rejoin.
+- Both manual warnings and automatic warning filters use the same configured action at the threshold.
+- The default remains strong/permanent ban to preserve existing behavior; unit tests cover both actions.
