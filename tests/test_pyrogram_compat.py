@@ -1,13 +1,17 @@
 """Regression checks for the Pyrogram version pinned by BKL."""
 import inspect
 import unittest
+from builtins import StopAsyncIteration
 
-from pyrogram import Client, filters
+from pyrogram import Client, StopPropagation, filters
 from pyrogram.enums import ChatMemberStatus, ChatMembersFilter, ChatType
 from pyrogram.types import ChatPrivileges
 
 
 class PyrogramCompatibilityTests(unittest.TestCase):
+    def test_stop_propagation_is_available_for_ignored_user_gate(self):
+        self.assertTrue(issubclass(StopPropagation, StopAsyncIteration))
+
     def test_promote_chat_member_uses_privileges_object(self):
         parameters = inspect.signature(Client.promote_chat_member).parameters
         self.assertIn("privileges", parameters)
