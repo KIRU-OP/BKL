@@ -82,7 +82,7 @@ already been ported.
 - [x] __weather.py — `/weather` and `/wttr` text lookup using wttr.in; image-mode variant not ported.
 - [x] __zip.py — `/zip` and `/unzip` ported with input, file-count, expansion-size, path-traversal and symlink checks.
 - [x] anime.py — async AniList anime details and next-episode lookup.
-- [ ] cricketscore.py
+- [x] cricketscore.py — Pyrogram-native `/cs` and `/cricketscore` use the public score RSS feed; group use is admin-only. Provider availability and Telegram runtime tests remain pending.
 - [x] currency_converter.py — Aera `/cash` uses an optional Alpha Vantage API key.
 - [ ] disasters.py
 - [~] gettime.py — BKL `/time` uses IANA ZoneInfo; `/timezones` searches installed timezone names. External country-code metadata lookup is not ported.
@@ -322,3 +322,4 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Fix the approved-user list output to render actual line breaks instead of literal escaped newline text.
 - [x] Simplify the `/setme` handler filter so the command is consistently registered in supported chat types.
 - [ ] Add behavioral tests for group-extras formatting and profile command parsing.
+\n\n## Cricket scores (30 Nov 2026)\n\n- [x] Add `aera/modules/cricket.py` with asynchronous HTTPX retrieval, XML parsing, bounded output, and group-admin authorization.\n- [ ] Verify the public RSS endpoint still returns live data and test the command in private chat and a disposable group.\n
