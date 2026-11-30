@@ -1,4 +1,4 @@
-from config import OWNER_USERNAME, SUPPORT_GRP
+from config import OWNER_USERNAME
 from aera import aera
 
 START = f"""
@@ -14,11 +14,23 @@ Take your time, explore around, and make yourself comfortable. ♡
 """
 
 HELP_READ = f"""
-<u>**ᴄᴏᴍᴍᴀɴᴅs ғᴏʀ {aera.name}**</u>
-<u>**ᴀʀᴇ ɢɪᴠᴇɴ ʙᴇʟᴏᴡ!**</u>
-**ᴀʟʟ ᴛʜᴇ ᴄᴏᴍᴍᴀɴᴅs ᴄᴀɴ ʙᴇ ᴜsᴇᴅ ᴡɪᴛʜ:/**
-**──────────────**
-<b>||©️ @{OWNER_USERNAME}||</b>
+<b>ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ {aera.name} ʜᴇʟᴘ</b>
+
+Select a category below to view its commands.
+
+<b>Available categories</b>
+🛡 Admin and group management
+⚙️ Moderation and protection
+👋 Welcome and goodbye
+💤 AFK
+📝 Notes and filters
+🤖 Chatbot
+🎙 Speech tools
+🧰 Tools and utilities
+🎉 Fun and extras
+
+Use the buttons below to open a category.
+<b>©️ @{OWNER_USERNAME or 'Aera'}</b>
 """
 
 TOOLS_DATA_READ = f"""
@@ -35,7 +47,7 @@ TOOLS_DATA_READ = f"""
 **➻ /abs /log — ᴍᴀᴛʜ ғᴜɴᴄᴛɪᴏɴs**
 **➻ /time [timezone] — ᴛɪᴍᴇ ɪɴ ᴀ ᴛɪᴍᴇᴢᴏɴᴇ**
 **──────────────**
-<b>||©️ @{OWNER_USERNAME}||</b>
+<b>||©️ @{OWNER_USERNAME or 'Aera'}||</b>
 """
 
 CHATBOT_READ = f"""
@@ -43,10 +55,18 @@ CHATBOT_READ = f"""
 **➻ ᴜsᴇ /chatbot ᴛᴏ ᴇɴᴀʙʟᴇ/ᴅɪsᴀʙʟᴇ ᴛʜᴇ ᴄʜᴀᴛʙᴏᴛ.**
 **๏ ɴᴏᴛᴇ ➻ ᴛʜᴇ ᴀʙᴏᴠᴇ ᴄᴏᴍᴍᴀɴᴅ ғᴏʀ ᴄʜᴀᴛʙᴏᴛ ᴡᴏʀᴋ ɪɴ ɢʀᴏᴜᴘ ᴏɴʟʏ!!**
 **───────────────**
-<b>||©️ @{OWNER_USERNAME}||</b>
+<b>||©️ @{OWNER_USERNAME or 'Aera'}||</b>
 """
 
-SOURCE_READ = f"**ʜᴇʏ, ᴛʜᴇ sᴏᴜʀᴄᴇ ᴄᴏᴅᴇ ᴏғ [{aera.name}](https://github.com/KIRU-OP/BKL) ɪs ɢɪᴠᴇɴ ʙᴇʟᴏᴡ.**\\n**ᴘʟᴇᴀsᴇ ғᴏʀᴋ ᴛʜᴇ ʀᴇᴘᴏ & ɢɪᴠᴇ ᴛʜᴇ sᴛᴀʀ ✯**\\n**──────────────────**\\n**ʜᴇʀᴇ ɪs ᴛʜᴇ [sᴏᴜʀᴄᴇ ᴄᴏᴅᴇ](https://github.com/KIRU-OP/BKL)**\\n**──────────────────**\\n**ɪғ ʏᴏᴜ ғᴀᴄᴇ ᴀɴʏ ᴘʀᴏʙʟᴇᴍ ᴛʜᴇɴ ᴄᴏɴᴛᴀᴄᴛ ᴛʜᴇ sᴜᴘᴘᴏʀᴛ ɢʀᴏᴜᴘ.\\n<b>||©️ @{OWNER_USERNAME}||</b>"
+SOURCE_READ = f"""<b>ʜᴇʏ! ᴛʜɪs ɪs {aera.name} sᴏᴜʀᴄᴇ ᴄᴏᴅᴇ.</b>
+
+<a href="https://github.com/KIRU-OP/BKL">Open the Aera source repository</a>
+
+You can fork the repository and review its license before reusing or modifying the code.
+
+For help, visit the support group: <a href="https://t.me/{__import__('config').SUPPORT_GRP}">Aera Support</a>
+
+<b>©️ @{OWNER_USERNAME or 'Aera'}</b>"""
 
 ADMIN_READ = f"""<b>ADMIN & GROUP MANAGEMENT</b>
 
