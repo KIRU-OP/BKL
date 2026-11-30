@@ -6,10 +6,8 @@ from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import ChatPermissions, Message
 
-from aera import LOGGER, aera, db
-
-settings = db.gojo_antiflood_settings
-events = db.gojo_antiflood_events
+from aera import LOGGER, aera
+from aera.database.gojo import antiflood_settings as settings, antiflood_events as events
 DEFAULT_LIMIT = 6
 WINDOW_SECONDS = 8
 MUTE_SECONDS = 60
