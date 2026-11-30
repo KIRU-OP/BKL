@@ -28,9 +28,9 @@ async def _log_action(message: Message, action: str, target_id: int, details: st
         try:
             await aera.send_message(
                 int(log_channel),
-                f"Aera moderation log\\nChat: {message.chat.title or message.chat.id} ({message.chat.id})\\n"
-                f"Action: {action}\\nActor: {message.from_user.id if message.from_user else 0}\\n"
-                f"Target: {target_id}\\nDetails: {details[:500]}",
+                f"Aera moderation log\nChat: {message.chat.title or message.chat.id} ({message.chat.id})\n"
+                f"Action: {action}\nActor: {message.from_user.id if message.from_user else 0}\n"
+                f"Target: {target_id}\nDetails: {details[:500]}",
             )
         except RPCError:
             pass
