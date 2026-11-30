@@ -138,7 +138,7 @@ async def enforce_blacklist(_, m):
     body = (m.text or m.caption or "").lower()
     word_entry = None
     if body:
-        async for entry in blacklist_store.find({"chat_id": m.chat.id, "kind": "word"}):
+        async for entry in blacklist_store.find({"chat_id": m.chat.id, "kind": "word"}).limit(100):
             if entry["value"] and entry["value"] in body:
                 word_entry = entry
                 break
@@ -165,6 +165,7 @@ async def unapprove_user(_, m):
 
 @aera.on_message(filters.command("approved") & filters.group)
 async def approved_list(_, m):
+    if not await require_admin(m): return
     docs = approval_store.find({"chat_id": m.chat.id}).limit(50)
     ids = [str(d["user_id"]) async for d in docs]
     await m.reply_text("Approved users:\n" + ("\n".join(ids) if ids else "None"))
@@ -184,6 +185,8 @@ async def get_rules(_, m):
 
 @aera.on_message(filters.command("report") & filters.group)
 async def report_user(_, m):
+    if not m.from_user:
+        return await m.reply_text("A Telegram user account is required to submit a report.")
     if not m.reply_to_message or not m.reply_to_message.from_user:
         return await m.reply_text("Reply to the message to report: /report [reason]")
     reason = " ".join(m.command[1:]) or "No reason provided"
