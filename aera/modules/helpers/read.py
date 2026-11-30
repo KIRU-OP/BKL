@@ -90,6 +90,7 @@ HELP_PAGES = {
 /warn — Warn a member
 /warns — Check warnings
 /resetwarns — Reset warnings
+/setwarnlimit 2-10 — Set the warning threshold
 /karma — Show karma or group leaderboard
 /del — Delete a replied message
 /purge [count] — Delete up to 100 messages from a replied message
