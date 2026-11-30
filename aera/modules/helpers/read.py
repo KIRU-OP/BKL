@@ -139,7 +139,7 @@ The bot can notify others when you are away.""",
 /save name [text] — Save text/media notes and safe URL buttons
 /get name — Retrieve a note
 /notes — List saved notes
-/clear name — Delete a note
+/clear name — Delete a note\n/removeallnotes confirm — Group-owner-only removal of all notes
 /filter keyword [reply] — Add an automatic reply
 /stop keyword — Remove a filter""",
     "HELP_SPEECH": f"""<b>SPEECH TOOLS</b>
