@@ -100,7 +100,7 @@ async def afk_activity(_, message: Message):
         if not status:
             continue
         reason = status.get("reason") or "No reason given"
-        await message.reply_text(f"That user is currently AFK.\nReason: {reason}", parse_mode=ParseMode.DISABLED)
+        await message.reply_text(f"That user is currently AFK for {_format_duration(status.get('since'))}.\nReason: {reason}", parse_mode=ParseMode.DISABLED)
 
 
 __all__ = ["set_afk", "afk_activity"]
