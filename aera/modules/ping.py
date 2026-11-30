@@ -1,13 +1,16 @@
 
 
+import asyncio
 import random
 import time
+
+import httpx
 
 from pyrogram import filters
 from pyrogram.enums import ChatType
 from pyrogram.types import InlineKeyboardMarkup, Message
 
-from config import OWNER_USERNAME
+from config import OWNER_ID, OWNER_USERNAME
 from aera import aera
 from aera.database.chats import add_served_chat
 from aera.database.users import add_served_user
@@ -50,6 +53,41 @@ STICKER = [
 
 #---------------STICKERS---------------#
 
+
+
+PING_TARGETS = {
+    "Telegram Bot API": "https://api.telegram.org",
+    "GitHub API": "https://api.github.com",
+    "Jikan API": "https://api.jikan.moe/v4",
+}
+
+
+async def _probe_target(client, name, url):
+    started = time.perf_counter()
+    try:
+        response = await client.get(url)
+        elapsed = (time.perf_counter() - started) * 1000
+        return name, response.status_code, elapsed
+    except httpx.HTTPError:
+        return name, None, (time.perf_counter() - started) * 1000
+
+
+@aera.on_cmd("pingall")
+async def ping_all(_, message: Message):
+    if not message.from_user or not OWNER_ID or message.from_user.id != OWNER_ID:
+        return await message.reply_text("This diagnostic is available only to the configured bot owner.")
+    status = await message.reply_text("Checking configured public service endpoints…")
+    timeout = httpx.Timeout(5.0, connect=3.0)
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
+        results = await asyncio.gather(*(
+            _probe_target(client, name, url)
+            for name, url in PING_TARGETS.items()
+        ))
+    lines = ["<b>External service checks</b>"]
+    for name, code, elapsed in results:
+        state = f"HTTP {code}" if code is not None else "Unavailable"
+        lines.append(f"• {name}: {state} — {elapsed:.1f} ms")
+    await status.edit_text("\\n".join(lines), parse_mode="html")
 
 
 @aera.on_cmd("ping")
