@@ -37,6 +37,12 @@ class StartupChecksTests(unittest.TestCase):
         )
         self.assertEqual(STARTUP.missing_required_settings(config), [])
 
+    def test_bounded_integer_settings_use_defaults_and_clamp(self):
+        self.assertEqual(STARTUP.bounded_int_setting("invalid", 20, 1, 100), 20)
+        self.assertEqual(STARTUP.bounded_int_setting("0", 20, 1, 100), 1)
+        self.assertEqual(STARTUP.bounded_int_setting("500", 20, 1, 100), 100)
+        self.assertEqual(STARTUP.bounded_int_setting("45", 20, 1, 100), 45)
+
     def test_mongo_ping_success(self):
         client = SimpleNamespace(
             admin=SimpleNamespace(command=AsyncMock(return_value={"ok": 1}))
