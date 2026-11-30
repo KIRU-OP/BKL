@@ -167,6 +167,25 @@ class WelcomeTemplateTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("&lt;Group&gt;", rendered)
         self.assertNotIn("<Group>", rendered)
 
+    async def test_welcome_media_and_url_buttons_are_extracted(self):
+        source = SimpleNamespace(
+            photo=SimpleNamespace(file_id="photo-file"),
+            animation=None,
+            video=None,
+            document=None,
+            audio=None,
+            voice=None,
+            reply_markup=SimpleNamespace(inline_keyboard=[[
+                SimpleNamespace(text="Visit", url="https://example.com"),
+                SimpleNamespace(text="Callback", url=None),
+            ]]),
+        )
+        self.assertEqual(WELCOME._extract_media(source), ("photo", "photo-file"))
+        self.assertEqual(
+            WELCOME._extract_buttons(source),
+            [[{"text": "Visit", "url": "https://example.com"}]],
+        )
+
     async def test_reset_welcome_preserves_goodbye_field(self):
         WELCOME._can_configure = AsyncMock(return_value=True)
         message = SimpleNamespace(
@@ -175,7 +194,11 @@ class WelcomeTemplateTests(unittest.IsolatedAsyncioTestCase):
         )
         await WELCOME.delete_welcome(None, message)
         update = WELCOME.welcome_store.update_one.await_args.args[1]
-        self.assertEqual(update["$unset"], {"text": ""})
+        self.assertIn("text", update["$unset"])
+        self.assertIn("media_kind", update["$unset"])
+        self.assertIn("media_file_id", update["$unset"])
+        self.assertIn("buttons", update["$unset"])
+        self.assertNotIn("goodbye_text", update["$unset"])
 
 
 class GroupExtraHelperTests(unittest.IsolatedAsyncioTestCase):
