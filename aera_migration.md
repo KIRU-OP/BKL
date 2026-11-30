@@ -112,7 +112,7 @@ already been ported.
 - [x] nightmodebtn.py — legacy help metadata only; no runtime feature exists in the upstream file, and no separate Aera module is needed.
 - [x] pokedex.py — async Pokemon details, artwork, stats and English description via PokeAPI.
 - [x] shippering.py — romantic pairing of group members is intentionally excluded from the age-appropriate feature set.
-- [~] stickers.py — `/stickerid`, `/stickerinfo`, and bounded `/getsticker` export are ported; sticker-pack search/creation remain unsupported.
+- [~] stickers.py — `/stickerid`, `/stickerinfo`, replied-sticker pack metadata via `/stickerpack`, and bounded `/getsticker` export are ported; sticker-pack search/creation remain unsupported.
 - [x] truth_and_dare.py — safe text-only `/truth` and `/dare` prompts; risky, sexual, privacy-invasive, and coercive prompts are excluded.
 - [x] truth_and_dare_string.py — replaced with curated safe prompt tuples in `aera/modules/truth_and_dare.py`; no separate legacy string module is needed.
 
@@ -719,3 +719,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 - Extended `tests/test_command_registry.py` to compare all commands documented in `HELP_PAGES` with active Pyrogram handler registrations.
 - The same test continues to reject duplicate command registrations; dynamically registered utility commands are included in the audit.
+
+
+### Sticker-pack metadata
+
+- Added `/stickerpack` for metadata lookup from a sticker already present in the chat; it does not search for or download arbitrary packs.
+- Pinned Pyrogram compatibility tests now verify `Client.get_sticker_set` is available.
