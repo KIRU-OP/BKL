@@ -80,6 +80,16 @@ async def lock_cmd(_, m):
     await settings.update_one({"_id": m.chat.id}, {"$addToSet": {"locks": kind}}, upsert=True)
     await m.reply_text(f"Locked: {kind}")
 
+@aera.on_message(filters.command("locks") & filters.group)
+async def list_locks(_, m):
+    if not await require_admin(m): return
+    doc = await settings.find_one({"_id": m.chat.id}) or {}
+    active = sorted(set(doc.get("locks", [])))
+    await m.reply_text(
+        "Active group locks:\\n" + ("\\n".join(f"• {name}" for name in active) if active else "None")
+    )
+
+
 @aera.on_message(filters.command("unlock") & filters.group)
 async def unlock_cmd(_, m):
     if not await require_admin(m): return
@@ -133,7 +143,13 @@ async def run_filters(_, m):
 @aera.on_message(filters.command("blacklist") & filters.group)
 async def blacklist_add(_, m):
     if not await require_admin(m): return
-    if len(m.command) < 2: return await m.reply_text("Usage: /blacklist word <word> OR reply: /blacklist user")
+    if len(m.command) < 2 or m.command[1].lower() in ("list", "copy"):
+        entries = []
+        async for item in blacklist_store.find({"chat_id": m.chat.id}).sort("kind", 1).limit(100):
+            entries.append(f"• {item.get('kind', 'entry')}: {item.get('value', '')}")
+        return await m.reply_text(
+            "Group blacklist:\\n" + ("\\n".join(entries) if entries else "No blacklist entries.")
+        )
     kind = m.command[1].lower()
     if kind == "user":
         user = await target_user(m)
@@ -308,6 +324,6 @@ async def user_info(_, m):
     )
     await m.reply_text(f"User: {user.mention}\nID: {user.id}\nUsername: {username}")
 
-__all__ = ["lock_cmd", "unlock_cmd", "add_filter", "remove_filter", "blacklist_add",
+__all__ = ["lock_cmd", "unlock_cmd", "list_locks", "add_filter", "remove_filter", "blacklist_add",
 "blacklist_remove", "approve_user", "unapprove_user", "approved_list", "approval_status", "unapprove_all", "is_approved", "set_rules",
 "get_rules", "report_user", "user_info"]
