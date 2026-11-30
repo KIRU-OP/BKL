@@ -70,6 +70,9 @@ AFK, AFK_CLIENT = load_aera_module(
 NOTES, NOTES_CLIENT = load_aera_module(
     "aera/modules/notes.py", "aera_notes_test_module", ["notes"]
 )
+UTILITIES, UTILITIES_CLIENT = load_aera_module(
+    "aera/modules/utilities.py", "aera_utilities_test_module", ["utility_logs"]
+)
 
 
 class ProfileHelperTests(unittest.IsolatedAsyncioTestCase):
@@ -216,6 +219,23 @@ class WelcomeTemplateTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("media_file_id", update["$unset"])
         self.assertIn("buttons", update["$unset"])
         self.assertNotIn("goodbye_text", update["$unset"])
+
+
+class SymbolicMathUrlTests(unittest.TestCase):
+    def test_operation_and_expression_are_fixed_and_url_encoded(self):
+        url = UTILITIES._newton_url("derive", "x^2+2x")
+        self.assertEqual(
+            url,
+            "https://newton.vercel.app/api/v2/derive/x%5E2%2B2x",
+        )
+        tangent = UTILITIES._newton_url("tangent", "2|x^3")
+        self.assertTrue(tangent.endswith("/tangent/2%7Cx%5E3"))
+
+    def test_symbolic_math_rejects_unknown_operations_and_long_expressions(self):
+        with self.assertRaises(ValueError):
+            UTILITIES._newton_url("delete", "x")
+        with self.assertRaises(ValueError):
+            UTILITIES._newton_url("derive", "x" * 121)
 
 
 class ModerationDurationTests(unittest.TestCase):
