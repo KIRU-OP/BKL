@@ -1,0 +1,139 @@
+"""Focused tests for profile, moderation, and group helper behavior."""
+import importlib.util
+from pathlib import Path
+import sys
+from types import ModuleType, SimpleNamespace
+import unittest
+from unittest.mock import AsyncMock, patch
+
+from pyrogram.enums import ChatMemberStatus
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class FakeClient:
+    def __init__(self):
+        self.me = SimpleNamespace(id=999)
+
+    def on_message(self, *args, **kwargs):
+        return lambda function: function
+
+
+def load_aera_module(relative_path, module_name, database_names):
+    client = FakeClient()
+    fake_aera = ModuleType("aera")
+    fake_aera.__path__ = []
+    fake_aera.aera = client
+    fake_aera.OWNER = 123
+    fake_database = ModuleType("aera.database")
+    fake_database.__path__ = []
+    fake_db_module = ModuleType("aera.database.aera")
+    for name in database_names:
+        setattr(fake_db_module, name, object())
+
+    modules = {
+        "aera": fake_aera,
+        "aera.database": fake_database,
+        "aera.database.aera": fake_db_module,
+    }
+    with patch.dict(sys.modules, modules):
+        path = ROOT / relative_path
+        spec = importlib.util.spec_from_file_location(module_name, path)
+        loaded = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(loaded)
+    return loaded, client
+
+
+PROFILE, PROFILE_CLIENT = load_aera_module(
+    "aera/modules/profile.py", "aera_profile_test_module", ["user_profiles"]
+)
+MODERATION, MODERATION_CLIENT = load_aera_module(
+    "aera/modules/moderation.py",
+    "aera_moderation_test_module",
+    ["warnings", "action_logs", "group_settings"],
+)
+GROUP_EXTRAS, GROUP_CLIENT = load_aera_module(
+    "aera/modules/group_extras.py",
+    "aera_group_extras_test_module",
+    ["group_settings", "custom_filters", "blacklist", "approvals", "reports", "user_profiles", "action_logs"],
+)
+
+
+class ProfileHelperTests(unittest.IsolatedAsyncioTestCase):
+    async def test_reply_target_takes_precedence(self):
+        target = SimpleNamespace(id=456)
+        message = SimpleNamespace(reply_to_message=SimpleNamespace(from_user=target), command=["me"])
+        self.assertIs(await PROFILE._target_user(message), target)
+
+    async def test_own_profile_is_default_target(self):
+        user = SimpleNamespace(id=123)
+        message = SimpleNamespace(reply_to_message=None, command=["me"], from_user=user)
+        self.assertIs(await PROFILE._target_user(message), user)
+
+    async def test_profile_output_escapes_user_content(self):
+        user = SimpleNamespace(id=123, first_name="<Alice>", last_name="<Admin>")
+        message = SimpleNamespace(reply_to_message=None, command=["me"], from_user=user, reply_text=AsyncMock())
+        PROFILE.user_profiles.find_one = AsyncMock(return_value={"about": "<script>hello</script>"})
+        await PROFILE._show_profile(message, "about", "about")
+        rendered = message.reply_text.await_args.args[0]
+        self.assertIn("&lt;Alice&gt;", rendered)
+        self.assertIn("&lt;script&gt;", rendered)
+        self.assertNotIn("<script>", rendered)
+
+
+class ModerationAuthorizationTests(unittest.IsolatedAsyncioTestCase):
+    def make_message(self):
+        return SimpleNamespace(
+            chat=SimpleNamespace(id=-100123),
+            from_user=SimpleNamespace(id=321),
+            reply_text=AsyncMock(),
+        )
+
+    async def test_bot_missing_restrict_permission_is_denied(self):
+        actor = SimpleNamespace(
+            status=ChatMemberStatus.ADMINISTRATOR,
+            privileges=SimpleNamespace(can_restrict_members=True),
+        )
+        bot = SimpleNamespace(
+            status=ChatMemberStatus.ADMINISTRATOR,
+            privileges=SimpleNamespace(can_restrict_members=False),
+        )
+        MODERATION_CLIENT.get_chat_member = AsyncMock(side_effect=[actor, bot])
+        message = self.make_message()
+        self.assertFalse(await MODERATION._authorized(message, "can_restrict_members"))
+        self.assertIn("I need the can restrict members permission", message.reply_text.await_args.args[0])
+
+    async def test_actor_and_bot_with_required_right_are_authorized(self):
+        actor = SimpleNamespace(
+            status=ChatMemberStatus.ADMINISTRATOR,
+            privileges=SimpleNamespace(can_restrict_members=True),
+        )
+        bot = SimpleNamespace(
+            status=ChatMemberStatus.ADMINISTRATOR,
+            privileges=SimpleNamespace(can_restrict_members=True),
+        )
+        MODERATION_CLIENT.get_chat_member = AsyncMock(side_effect=[actor, bot])
+        self.assertTrue(await MODERATION._authorized(self.make_message(), "can_restrict_members"))
+
+    def test_invalid_warning_threshold_falls_back_to_three(self):
+        self.assertEqual(MODERATION._warn_limit({"warn_limit": "invalid"}), 3)
+        self.assertEqual(MODERATION._warn_limit({"warn_limit": 99}), 10)
+
+
+class GroupExtraHelperTests(unittest.IsolatedAsyncioTestCase):
+    async def test_reply_target_is_used_for_group_commands(self):
+        target = SimpleNamespace(id=777)
+        message = SimpleNamespace(reply_to_message=SimpleNamespace(from_user=target), command=["approve"])
+        self.assertIs(await GROUP_EXTRAS.target_user(message), target)
+
+    async def test_bot_delete_permission_is_checked(self):
+        GROUP_CLIENT.get_chat_member = AsyncMock(return_value=SimpleNamespace(
+            status=ChatMemberStatus.ADMINISTRATOR,
+            privileges=SimpleNamespace(can_delete_messages=True),
+        ))
+        self.assertTrue(await GROUP_EXTRAS.bot_can_delete(-100123))
+
+
+if __name__ == "__main__":
+    unittest.main()
