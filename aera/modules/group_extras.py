@@ -229,6 +229,17 @@ async def set_rules(_, m):
     await settings.update_one({"_id": m.chat.id}, {"$set": {"rules": rules[:4000]}}, upsert=True)
     await m.reply_text("Group rules saved.")
 
+@aera.on_message(filters.command("clearrules") & filters.group)
+async def clear_rules(_, m):
+    if not await require_admin(m): return
+    await settings.update_one(
+        {"_id": m.chat.id},
+        {"$set": {"rules": ""}},
+        upsert=True,
+    )
+    await m.reply_text("Group rules cleared.")
+
+
 @aera.on_message(filters.command("rules") & filters.group)
 async def get_rules(_, m):
     doc = await settings.find_one({"_id": m.chat.id}) or {}
