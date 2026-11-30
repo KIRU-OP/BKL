@@ -107,8 +107,8 @@ already been ported.
 - [x] pokedex.py — async Pokemon details, artwork, stats and English description via PokeAPI.
 - [ ] shippering.py
 - [ ] stickers.py
-- [ ] truth_and_dare.py
-- [ ] truth_and_dare_string.py
+- [x] truth_and_dare.py — safe text-only `/truth` and `/dare` prompts; risky, sexual, privacy-invasive, and coercive prompts are excluded.
+- [x] truth_and_dare_string.py — replaced with curated safe prompt tuples in `aera/modules/truth_and_dare.py`; no separate legacy string module is needed.
 
 ### Developer and maintenance tools
 - [ ] _pyrogithub.py
@@ -328,3 +328,10 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Add async Pyrogram `/paste` using HTTPX; accepts direct text or replied text/caption, caps input at 30,000 characters, validates the provider key, and escapes the returned link.
 - [ ] Verify Nekobin provider availability and test the command in a Telegram chat; CI compilation does not confirm external provider uptime.
+
+
+## Safe Truth or Dare (30 Nov 2026)
+
+- [x] Add `/truth` and `/dare` with harmless, family-friendly text prompts.
+- [x] Exclude sexual prompts, dangerous stunts, requests to reveal private messages/photos, and coercive dares from the upstream prompt set.
+- [ ] Verify command registration and responses in a Telegram test chat.
