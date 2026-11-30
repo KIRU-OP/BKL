@@ -52,6 +52,12 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("limit(50)", source)
         self.assertIn("async def enforce_warn_filters", source)
 
+    def test_approved_user_list_requires_group_admin(self):
+        source = read_source("aera/modules/group_extras.py")
+        handler = source.split("async def approved_list", 1)[1].split("\n@", 1)[0]
+        self.assertIn("if not await require_admin(m)", handler)
+        self.assertIn(".limit(50)", handler)
+
     def test_group_extras_treats_chat_owner_as_having_delete_rights(self):
         source = read_source("aera/modules/group_extras.py")
         self.assertIn("if bot_member.status == ChatMemberStatus.OWNER:", source)
