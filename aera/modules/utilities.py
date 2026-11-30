@@ -14,7 +14,7 @@ from pyrogram import filters
 from aera import aera
 from aera.database.aera import utility_logs
 
-NEWTON_API = "https://newton.now.sh/api/v2"
+NEWTON_API = "https://newton.vercel.app/api/v2"
 SYMBOLIC_OPERATIONS = {
     "simplify", "derive", "integrate", "zeroes", "tangent", "area",
 }
@@ -22,13 +22,17 @@ SYMBOLIC_QUERY_LIMIT = 120
 _symbolic_last_request = {}
 
 
-async def _newton_result(operation: str, expression: str) -> str:
+def _newton_url(operation: str, expression: str) -> str:
     if operation not in SYMBOLIC_OPERATIONS:
         raise ValueError("Unsupported symbolic operation.")
-    expression = expression.strip()
+    expression = (expression or "").strip()
     if not expression or len(expression) > SYMBOLIC_QUERY_LIMIT:
         raise ValueError(f"Expression must contain 1–{SYMBOLIC_QUERY_LIMIT} characters.")
-    url = f"{NEWTON_API}/{operation}/{quote(expression, safe='')}"
+    return f"{NEWTON_API}/{operation}/{quote(expression, safe='')}"
+
+
+async def _newton_result(operation: str, expression: str) -> str:
+    url = _newton_url(operation, expression)
     async with httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=4.0), follow_redirects=False) as client:
         response = await client.get(url)
         response.raise_for_status()
@@ -61,6 +65,8 @@ async def symbolic_math(_, m):
         if now - previous < 3:
             return await m.reply_text("Please wait a few seconds before another symbolic calculation.")
         _symbolic_last_request[m.from_user.id] = now
+        if len(_symbolic_last_request) > 5000:
+            _symbolic_last_request.clear()
     status = await m.reply_text("Calculating…")
     try:
         result = await _newton_result(operation, expression)
@@ -214,4 +220,4 @@ async def search_timezones(_, m):
     await m.reply_text(result)
 
 
-__all__ += ["search_timezones", "symbolic_math", "_newton_result"]
+__all__ += ["search_timezones", "symbolic_math", "_newton_result", "_newton_url"]
