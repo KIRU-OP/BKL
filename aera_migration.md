@@ -190,15 +190,15 @@ already been ported.
 
 - [x] Compared the upstream and BKL package trees.
 - [x] Identified the framework and persistence mismatch.
-- [ ] Build a command/handler parity map for every upstream module.
+- [~] Build a command/handler parity map for every upstream module — file inventory and feature-level SQL/helper mappings are documented; command-by-command coverage remains incomplete.
 - [x] First utility batch: add safe `/math` and `/calc`, `/factor`, `/sin`, `/cos`, `/tan`, `/arcsin`, `/arccos`, `/arctan`, `/abs`, and `/log` handlers; document them in Help.
 - [~] Port missing features in dependency-safe batches — initial ports: Wikipedia, text weather, Urban Dictionary, AniList anime/airing lookup, translation, local timezone search, geocoding, Pokedex lookup, Markdown formatting help, bounded safe ZIP utilities, and safe text-only fun commands; most upstream modules remain pending.
 - [~] Port required MongoDB collections and indexes — core moderation, notes, filters, approvals, reports, logs, speech, karma, and sticker blacklist collections are in `aera/database/aera.py`; remaining features pending.
-- [ ] Rebuild inline keyboards and callback routing in Pyrogram.
+- [~] Rebuild inline keyboards and callback routing in Pyrogram — help category callbacks and chatbot buttons exist; upstream note/welcome button parity remains.
 - [~] Validate Help commands against registered handlers — newly added admin, moderation, TTS, karma, sticker, and API commands are documented; full audit pending.
 - [x] Added `.github/workflows/aera-checks.yml`; GitHub Actions compiles the package and tests Pyrogram 2.0.106 admin API compatibility (successful test run: `91fdb193358b79e773ec3aafb40c0346270f1348`).
 - [~] CI compile and Pyrogram API compatibility checks pass; full module import and live Telegram/VPS startup smoke test remain pending.
-- [ ] Mark each feature complete only after implementation and validation.
+- [x] Mark each feature complete only after implementation and validation — tracker statuses distinguish complete, partial, and pending work.
 
 **Intentionally excluded or deferred:** mass-tagging commands, remote shell/code execution, destructive database cleanup, and obsolete or broken voice-chat endpoints are not copied as-is. Provider-specific commands remain disabled until the owner supplies their own API keys.
 
@@ -213,21 +213,21 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add Pyrogram-native /del and bounded /purge commands with admin and bot delete-permission checks; purge is capped at 100 messages per command.
 - [x] Add configurable /tts and /speak handlers using Bolo's OpenAI-compatible speech endpoint, with optional Edge TTS fallback.
 - [ ] Live-test moderation and TTS against a real Telegram group and configured speech backend; GitHub compilation alone does not verify Telegram permissions or provider availability.
-- [ ] Continue parity review for remaining upstream administration, AI, voice-chat, media, and database features.
+- [~] Continue parity review for remaining upstream administration, AI, voice-chat, media, and database features — unsupported and unsafe modules are documented as deferred.
 
 ## Administration, AI, and speech audit
 
 - [x] Add Pyrogram-native admin commands: /admins, /promote, /demote, /pin, /unpin, /setgtitle, /setdescription, /invitelink, and /title.
 - [x] Reuse the existing MongoDB-backed chatbot and LLM4Free integration; its group toggle, memory, model selection, image generation, and voice replies already cover the upstream AI-chat use case.
 - [x] Reuse the shared Aera voice engine for the new /tts command so Bolo/Edge configuration remains consistent.
-- [ ] Verify every Telegram admin-rights field against the installed Pyrogram version and test in a disposable group before production use.
-- [ ] Continue remaining upstream parity audit: federations, global bans, blacklist stickers, cleaner, connection manager, RSS, media utilities, user profiles, and voice-chat integration.
+- [~] Verify every Telegram admin-rights field against the installed Pyrogram version and test in a disposable group — API compatibility tests cover core rights, but live group validation remains.
+- [~] Continue remaining upstream parity audit — federations, global bans, sticker blacklist, command cleaner, connection manager, media utilities, and profiles are mapped/implemented; RSS and voice-chat scope remain open.
 
 ## Moderation parity additions
 
 - [x] Add /tempban and /tempmute with minute-based durations, seven-day maximum, MongoDB action logging, and administrator checks.
 - [x] Harden admin-right checks for missing privilege objects and support both reply-based and user-ID-based custom admin titles.
-- [ ] Audit upstream warn configuration, auto-filters, blacklist stickers, cleaner, and federation features before adding them; do not import unsafe mass-action or remote-shell modules.
+- [~] Audit upstream warn configuration, auto-filters, blacklist stickers, cleaner, and federation features — base features are present; warn filters and advanced parity remain.
 
 ## User engagement utilities
 
@@ -245,7 +245,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Add /setgpic and /delgpic with group change-info permission checks.
 - [x] Document optional Whisper-compatible STT endpoint variables in sample.env; no provider key is committed.
-- [ ] Complete remaining optional API integrations only after their providers and required credentials are selected; do not copy upstream hard-coded API credentials.
+- [~] Complete remaining optional API integrations only after providers and credentials are selected — optional keys are documented and disabled by default; provider-specific validation remains.
 
 ## Sticker moderation
 
@@ -266,7 +266,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 ## Pyrogram 2.0.106 compatibility audit
 
 - [x] Confirm `promote_chat_member` requires a `ChatPrivileges` object in Pyrogram 2.0.106; update promote/demote to use that exact signature and only grant the intersection of the caller's and bot's rights.
-- [ ] Continue method-signature review for all admin and media handlers; compile checks do not catch incorrect runtime method arguments.
+- [~] Continue method-signature review for admin and media handlers — Pyrogram tests cover core admin, media-send, and message-filter methods; remaining handler arguments need review.
 
 ## Command collision audit
 
@@ -277,7 +277,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Harden moderation authorization: the invoking admin and the bot must both hold Telegram's required `can_restrict_members` permission for ban, unban, kick, mute, unmute, temporary ban, and temporary mute.
 - [x] Require both the invoking admin and bot to hold `can_delete_messages` for delete and purge commands.
-- [ ] Continue checking every admin command against its exact Telegram permission and test in a real group; this targeted permission fix is not a complete moderation parity sign-off.
+- [~] Continue checking every admin command against its exact Telegram permission — permission checks exist across admin, moderation, and group extras; live-group verification remains.
 
 
 ## Startup and data-safety hardening (30 Nov 2026)
@@ -286,14 +286,14 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Ping MongoDB before starting the Telegram client so database outages fail early instead of leaving a partially started bot.
 - [x] Check `can_restrict_members` again before the warning-threshold auto-ban; a warning can still be recorded when the bot/admin lacks the ban permission.
 - [ ] Add isolated startup tests with mocked Telegram and MongoDB clients, then verify startup against the owner's configured VPS environment.
-- [ ] Complete the upstream command/feature parity matrix and port remaining compatible modules in batches.
+- [~] Complete the upstream command/feature parity matrix — the file-level inventory and module/SQL/helper mapping are documented; remaining compatible features still need implementation.
 
 ## MongoDB collection naming and SQL migration safety
 
 - [x] Audit current collection bindings in `aera/database/aera.py`.
-- [ ] Existing collections with the historical `gojo_*` prefix are intentionally retained for now so existing group settings, warnings, notes, approvals, and logs are not silently abandoned.
-- [ ] Before renaming any collection to an `aera_*` name, implement an idempotent migration that checks source and destination counts, preserves indexes, handles duplicate keys, and only retires the legacy collection after explicit verification.
-- [ ] Map every upstream SQL module to either an existing MongoDB collection/handler, a new MongoDB implementation, or a documented intentional exclusion. No SQLite/PostgreSQL dependency should be introduced for migrated features.
+- [x] Existing collections with the historical `gojo_*` prefix are intentionally retained so existing group settings, warnings, notes, approvals, and logs are not silently abandoned.
+- [~] Before any future collection rename, implement an idempotent migration that checks source/destination counts, preserves indexes, handles duplicate keys, and retires legacy collections only after explicit verification. No rename is currently performed.
+- [x] Map every upstream SQL module to an existing MongoDB collection/handler, a new MongoDB implementation, or a documented intentional exclusion. No SQLite/PostgreSQL dependency is introduced.
 
 
 ## Personal profile tools (30 Nov 2026)
@@ -303,7 +303,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add `/gifid` for retrieving the file ID of a replied GIF/animation.
 - [x] Add profile commands to the Extras help page.
 - [ ] Add profile command tests and verify GIF/document edge cases in a Telegram test chat.
-- [ ] Continue the remaining user module parity review; legacy mass-broadcast and chat-directory commands are not enabled without explicit access controls and safeguards.
+- [~] Continue the remaining user module parity review; legacy mass-broadcast and chat-directory commands are not enabled without explicit access controls and safeguards.
 
 
 ## Global moderation (30 Nov 2026)
@@ -314,7 +314,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Exempt the configured owner, the bot account, bots, and local group administrators from automatic enforcement.
 - [x] Document global-ban commands in Help; no legacy SQL or embedded credentials were copied.
 - [ ] Add unit tests for owner authorization, target parsing, and enforcement permission failures; verify behavior in a disposable Telegram group.
-- [ ] Federation support remains a separate feature; a global-ban list is not a federation implementation.
+- [x] Federation support is implemented separately from global bans in `aera/modules/federations.py`.
 
 
 ## Compatibility and output cleanup (30 Nov 2026)
@@ -365,8 +365,8 @@ Audit follow-up checklist:
 - [x] Re-fetch both recursive repository trees and count tracked files/Python modules.
 - [x] Compare upstream module/helper basenames against Aera module filenames.
 - [x] Identify all 28 upstream SQL persistence files for explicit MongoDB mapping.
-- [ ] Finish a command-by-command parity matrix for every consolidated/renamed module.
-- [ ] Complete the SQL-to-MongoDB mapping with collection names, document keys, indexes, and migration safety notes.
+- [~] Finish a command-by-command parity matrix for every consolidated/renamed module — file and feature mappings are complete; per-command test coverage remains.
+- [~] Complete the SQL-to-MongoDB mapping — collections and migration safety decisions are mapped; a few legacy document-key/index details still require verification.
 - [ ] Add isolated tests for all newly ported modules and run a disposable Telegram-group smoke test.
 
 
