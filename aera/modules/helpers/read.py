@@ -1,4 +1,4 @@
-from config import OWNER_USERNAME
+from config import OWNER_USERNAME, SUPPORT_GRP
 from aera import aera
 
 START = f"""
@@ -58,15 +58,15 @@ CHATBOT_READ = f"""
 <b>||©️ @{OWNER_USERNAME or 'Aera'}||</b>
 """
 
-SOURCE_READ = f"""<b>ʜᴇʏ! ᴛʜɪs ɪs {aera.name} sᴏᴜʀᴄᴇ ᴄᴏᴅᴇ.</b>
+SOURCE_READ = f"""**ʜᴇʏ! ᴛʜɪs ɪs {aera.name} sᴏᴜʀᴄᴇ ᴄᴏᴅᴇ.**
 
-<a href="https://github.com/KIRU-OP/BKL">Open the Aera source repository</a>
+[Open the Aera source repository](https://github.com/KIRU-OP/BKL)
 
 You can fork the repository and review its license before reusing or modifying the code.
 
-For help, visit the support group: <a href="https://t.me/{__import__('config').SUPPORT_GRP}">Aera Support</a>
+For help, visit the [support group](https://t.me/{SUPPORT_GRP}).
 
-<b>©️ @{OWNER_USERNAME or 'Aera'}</b>"""
+**©️ @{OWNER_USERNAME or 'Aera'}**"""
 
 ADMIN_READ = f"""<b>ADMIN & GROUP MANAGEMENT</b>
 
