@@ -42,7 +42,7 @@ already been ported.
 - [~] cleaner.py — Aera provides `/del` and bounded `/purge`; upstream cleaner automation is not ported.
 - [~] connection.py — Aera `connection_manager.py` provides verified `/connect`, `/connection`, `/disconnect`, and admin-controlled `/allowconnect`; remote command proxy intentionally not enabled until every remote action has its own permission audit.
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
-- [ ] disable.py — not ported; command interception must be integrated centrally to avoid partial or inconsistent disabling.
+- [x] disable.py — `aera/modules/disable_commands.py` uses one central pre-handler gate; disabled commands are blocked only for non-admin members.
 - [~] feds.py — Aera `federations.py` adds owner-controlled federation creation, group linking, federation admins, MongoDB federation bans, and permission-checked cross-group enforcement; parity and runtime tests pending.
 - [x] global_bans.py — owner-only `/gban`, `/ungban`, and `/gbanlist` with MongoDB persistence and automatic group enforcement when Aera has restrict-members permission.
 - [~] locks.py — BKL `group_extras.py` has group locks; enforcement now checks bot delete permission before attempting deletion; full upstream parity and runtime audit pending.
@@ -387,7 +387,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `cleaner_sql.py` | `/del`, bounded `/purge`, moderation log | Partial; automatic clean-service preferences missing |
 | `connection_sql.py` | `connections` / `connection_manager.py` | Partial; history and remote command proxy not ported |
 | `cust_filters_sql.py` | `custom_filters` / `group_extras.py` | Mapped; note buttons and filter modes need parity review |
-| `disable_sql.py` | No central disabled-command registry | Deferred; central dispatch interception required |
+| `disable_sql.py` | `group_settings.disabled_commands` / `disable_commands.py` | Ported with central Pyrogram StopPropagation gate; admins retain access |
 | `feds_sql.py` | `federations`, `federation_bans` / `federations.py` | Partial; owner transfer and parity tests remain |
 | `global_bans_sql.py` | `global_bans` / `global_bans.py` | Mapped; behavioral tests pending |
 | `locks_sql.py` | `group_settings.locks` / `group_extras.py` | Partial; complete lock/restriction matrix needed |
@@ -452,3 +452,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - `/get name` sends the saved media through the matching Pyrogram method; captions are retained where Telegram supports them.
 - Existing text-note behavior and per-group MongoDB keys are preserved.
 - Inline keyboard/button notes remain outstanding; Pyrogram media send methods are covered by compatibility checks.
+
+
+### Central command disabling
+
+- Added `/disable command`, `/enable command`, and `/disabled` with group-admin authorization.
+- A central handler at group `-2` checks incoming group commands before command handlers run; only commands in the group's MongoDB `disabled_commands` list are stopped.
+- Group admins bypass the gate, preventing command lockout. Ordinary messages do not trigger admin membership lookups.
