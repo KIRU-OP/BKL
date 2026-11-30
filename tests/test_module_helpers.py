@@ -181,6 +181,14 @@ class WelcomeTemplateTests(unittest.IsolatedAsyncioTestCase):
             ]]),
         )
         self.assertEqual(WELCOME._extract_media(source), ("photo", "photo-file"))
+        sticker_source = SimpleNamespace(
+            sticker=SimpleNamespace(file_id="sticker-file"),
+            photo=None, animation=None, video=None, document=None,
+            audio=None, voice=None, video_note=None,
+        )
+        self.assertEqual(
+            WELCOME._extract_media(sticker_source), ("sticker", "sticker-file")
+        )
         self.assertEqual(
             WELCOME._extract_buttons(source),
             [[{"text": "Visit", "url": "https://example.com"}]],
