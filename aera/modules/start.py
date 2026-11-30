@@ -177,11 +177,3 @@ async def repo(_, m: Message):
         disable_web_page_preview=True,
     )
 
-
-@aera.on_message(filters.new_chat_members)
-async def welcome(_, m: Message):
-    for member in m.new_chat_members:
-        try:
-            await reply_photo_safe(m, caption=START)
-        except Exception as e:
-            LOGGER.error(f"welcome failed: {e}")
