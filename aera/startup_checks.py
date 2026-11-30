@@ -15,3 +15,12 @@ async def verify_mongo_connection(mongo_client):
         raise RuntimeError(
             "MongoDB is unavailable. Check MONGO_URL and Atlas network access."
         ) from exc
+
+
+def bounded_int_setting(value, default, minimum, maximum):
+    """Parse and clamp an optional integer environment setting."""
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        parsed = default
+    return max(minimum, min(parsed, maximum))
