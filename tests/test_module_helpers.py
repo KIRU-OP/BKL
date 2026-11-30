@@ -70,9 +70,14 @@ AFK, AFK_CLIENT = load_aera_module(
 NOTES, NOTES_CLIENT = load_aera_module(
     "aera/modules/notes.py", "aera_notes_test_module", ["notes"]
 )
-UTILITIES, UTILITIES_CLIENT = load_aera_module(
-    "aera/modules/utilities.py", "aera_utilities_test_module", ["utility_logs"]
-)
+FAKE_HTTPX = ModuleType("httpx")
+FAKE_HTTPX.HTTPError = Exception
+FAKE_HTTPX.Timeout = object
+FAKE_HTTPX.AsyncClient = object
+with patch.dict(sys.modules, {"httpx": FAKE_HTTPX}):
+    UTILITIES, UTILITIES_CLIENT = load_aera_module(
+        "aera/modules/utilities.py", "aera_utilities_test_module", ["utility_logs"]
+    )
 
 
 class ProfileHelperTests(unittest.IsolatedAsyncioTestCase):
