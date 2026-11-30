@@ -44,6 +44,13 @@ async def _admin(chat_id: int, user_id: int) -> bool:
         return False
 
 
+def _warn_limit(settings) -> int:
+    try:
+        return max(2, min(int(settings.get("warn_limit", 3)), 10))
+    except (TypeError, ValueError):
+        return 3
+
+
 async def _target(message: Message):
     if message.reply_to_message and message.reply_to_message.from_user:
         return message.reply_to_message.from_user
@@ -219,7 +226,7 @@ async def warn_user(_, message: Message):
     record = await warn_store.find_one(key) or {"count": 1}
     count = int(record.get("count", 1))
     settings = await group_settings.find_one({"_id": message.chat.id}) or {}
-    limit = max(2, min(int(settings.get("warn_limit", 3)), 10))
+    limit = _warn_limit(settings)
     if count >= limit:
         # A warning is still recorded without restrict-members permission,
         # but the automatic ban must never be attempted without both rights.
