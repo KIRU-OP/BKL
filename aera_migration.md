@@ -65,7 +65,7 @@ already been ported.
 - [ ] __aifunctions__.py.txt
 - [ ] __aimultilanguage.py
 - [ ] chatbot.py (reconcile with BKL's MongoDB chatbot; no duplicate handlers)
-- [ ] gtranslator.py
+- [x] gtranslator.py — async `/tr` and `/tl` translation commands; uses public Google web translation endpoint (availability not guaranteed).
 - [ ] __speachtotext.py
 - [ ] __texttospeech.py
 - [ ] VoiceChatbot.py
@@ -186,7 +186,7 @@ already been ported.
 - [x] Identified the framework and persistence mismatch.
 - [ ] Build a command/handler parity map for every upstream module.
 - [x] First utility batch: add safe `/math` and `/calc`, `/factor`, `/sin`, `/cos`, `/tan`, `/arcsin`, `/arccos`, `/arctan`, `/abs`, and `/log` handlers; document them in Help.
-- [~] Port missing features in dependency-safe batches — initial ports: Wikipedia, text weather, Urban Dictionary, and AniList anime/airing lookup; most upstream modules remain pending.
+- [~] Port missing features in dependency-safe batches — initial ports: Wikipedia, text weather, Urban Dictionary, AniList anime/airing lookup, translation, and local timezone search; most upstream modules remain pending.
 - [ ] Port required MongoDB collections and indexes.
 - [ ] Rebuild inline keyboards and callback routing in Pyrogram.
 - [ ] Validate every Help command against registered handlers (Wikipedia handler registered; full parity audit pending).
