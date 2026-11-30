@@ -78,6 +78,13 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("privileges.can_restrict_members", source)
         self.assertIn("if not await _bot_can_restrict(message.chat.id)", source)
 
+    def test_silent_ban_checks_delete_rights_and_duration_parser_is_bounded(self):
+        source = read_source("aera/modules/moderation.py")
+        self.assertIn('filters.command(["ban", "sban"])', source)
+        self.assertIn('if silent and not await _authorized(message, "can_delete_messages")', source)
+        self.assertIn("def _duration_minutes", source)
+        self.assertIn("total <= 10080", source)
+
     def test_reporting_preferences_are_persisted_and_report_reason_is_required(self):
         preferences = read_source("aera/modules/reporting.py")
         self.assertIn("report_user_settings.update_one", preferences)
