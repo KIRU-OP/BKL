@@ -78,8 +78,10 @@ HELP_PAGES = {
     "HELP_MOD": f"""<b>MODERATION</b>
 
 /ban — Ban a member
+/tempban — Temporarily ban a member (minutes)
 /unban — Unban a member
 /mute — Mute a member
+/tempmute — Temporarily mute a member (minutes)
 /unmute — Unmute a member
 /kick — Remove a member
 /warn — Warn a member
