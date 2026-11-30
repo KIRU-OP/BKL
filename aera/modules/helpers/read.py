@@ -158,6 +158,9 @@ Reply to the relevant voice or text message.""",
 /zip — Compress a replied file (20 MB max)
 /unzip — Safely extract a replied ZIP
 /pokedex <name> — Pokemon information and stats
+/imdb <name> — Movie and series details (OMDb key)
+/cash amount FROM TO — Currency conversion (Alpha Vantage key)
+/wall <query> — Search wallpapers (AlphaCoders key)
 /roll, /toss — Roll a die or toss a coin
 /decide, /8ball — Random answers
 /table, /shrug, /rlg, /runs — Fun text replies
