@@ -288,5 +288,23 @@ class GroupExtraHelperTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await GROUP_EXTRAS.bot_can_delete(-100123))
 
 
+    def test_custom_filter_preserves_only_http_url_buttons(self):
+        source = SimpleNamespace(
+            photo=SimpleNamespace(file_id="photo-id"),
+            animation=None, video=None, document=None, audio=None,
+            voice=None, video_note=None, sticker=None,
+            reply_markup=SimpleNamespace(inline_keyboard=[[
+                SimpleNamespace(text="Site", url="https://example.com"),
+                SimpleNamespace(text="Callback", url=None),
+            ]]),
+        )
+        self.assertEqual(GROUP_EXTRAS._filter_media(source), ("photo", "photo-id"))
+        self.assertEqual(
+            GROUP_EXTRAS._filter_buttons(source),
+            [[{"text": "Site", "url": "https://example.com"}]],
+        )
+        keyboard = GROUP_EXTRAS._filter_keyboard(GROUP_EXTRAS._filter_buttons(source))
+        self.assertEqual(keyboard.inline_keyboard[0][0].url, "https://example.com")
+
 if __name__ == "__main__":
     unittest.main()
