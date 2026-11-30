@@ -3,6 +3,7 @@
 Feature inspiration: GojoRobot (GPL-3.0). Adapted for BKL/Aera.
 """
 from datetime import datetime, timedelta, timezone
+import re
 
 from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus
@@ -61,6 +62,24 @@ def _warn_limit(settings) -> int:
         return max(2, min(int(settings.get("warn_limit", 3)), 10))
     except (TypeError, ValueError):
         return 3
+
+
+_DURATION_TOKEN = re.compile(r"(\\d+)([mhd])", re.IGNORECASE)
+
+
+def _duration_minutes(value: str):
+    raw = (value or "").strip()
+    if not raw:
+        return None
+    if raw.isdigit():
+        total = int(raw)
+    else:
+        matches = list(_DURATION_TOKEN.finditer(raw))
+        if not matches or "".join(match.group(0) for match in matches).lower() != raw.lower():
+            return None
+        multipliers = {"m": 1, "h": 60, "d": 1440}
+        total = sum(int(match.group(1)) * multipliers[match.group(2).lower()] for match in matches)
+    return total if 1 <= total <= 10080 else None
 
 
 async def _target(message: Message):
@@ -126,9 +145,12 @@ async def _valid_target(message: Message, target):
     return True
 
 
-@aera.on_message(filters.command("ban") & filters.group)
+@aera.on_message(filters.command(["ban", "sban"]) & filters.group)
 async def ban_user(_, message: Message):
+    silent = message.command[0].lower() == "sban"
     if not await _authorized(message, "can_restrict_members"):
+        return
+    if silent and not await _authorized(message, "can_delete_messages"):
         return
     target = await _target(message)
     if not await _valid_target(message, target):
@@ -136,6 +158,14 @@ async def ban_user(_, message: Message):
     try:
         await aera.ban_chat_member(message.chat.id, target.id)
         await _log_action(message, "ban", target.id)
+        if silent:
+            if not await _can_delete(message):
+                return await message.reply_text("I need Delete Messages permission for /sban.")
+            ids = [message.id]
+            if message.reply_to_message:
+                ids.append(message.reply_to_message.id)
+            await aera.delete_messages(message.chat.id, ids)
+            return
         await message.reply_text(f"Banned {target.mention}.")
     except RPCError as exc:
         await message.reply_text(f"Ban failed: {exc}")
@@ -182,10 +212,9 @@ async def mute_user(_, message: Message):
     duration = 60
     duration_arg = message.command[1] if message.reply_to_message and len(message.command) > 1 else (message.command[2] if len(message.command) > 2 else "")
     if duration_arg:
-        try:
-            duration = max(1, min(int(duration_arg), 10080))
-        except ValueError:
-            return await message.reply_text("Usage: /mute [user_id] [minutes]")
+        duration = _duration_minutes(duration_arg)
+        if duration is None:
+            return await message.reply_text("Usage: /mute [user_id] [30m|2h|1d] (maximum 7 days)")
     try:
         await aera.restrict_chat_member(
             message.chat.id, target.id,
@@ -385,7 +414,7 @@ async def set_warn_limit(_, message: Message):
     await group_settings.update_one({"_id": message.chat.id}, {"$set": {"warn_limit": limit}}, upsert=True)
     await _log_action(message, "setwarnlimit", 0, str(limit))
     await message.reply_text(f"Warning limit set to {limit}. Reaching this limit triggers a ban.")
-@aera.on_message(filters.command("tempban") & filters.group)
+@aera.on_message(filters.command(["tempban", "tban"]) & filters.group)
 async def temp_ban_user(_, message: Message):
     if not await _authorized(message, "can_restrict_members"):
         return
@@ -393,12 +422,9 @@ async def temp_ban_user(_, message: Message):
     if not await _valid_target(message, target):
         return
     duration_arg = message.command[1] if message.reply_to_message and len(message.command) > 1 else (message.command[2] if len(message.command) > 2 else "")
-    try:
-        duration = int(duration_arg)
-        if not 1 <= duration <= 10080:
-            raise ValueError
-    except ValueError:
-        return await message.reply_text("Usage: reply /tempban [minutes] OR /tempban [user_id] [minutes] (max 7 days)")
+    duration = _duration_minutes(duration_arg)
+    if duration is None:
+        return await message.reply_text("Usage: reply /tban [30m|2h|1d] OR /tban [user_id] [duration] (max 7 days)")
     try:
         until = datetime.now(timezone.utc) + timedelta(minutes=duration)
         await aera.ban_chat_member(message.chat.id, target.id, until_date=until)
@@ -408,7 +434,7 @@ async def temp_ban_user(_, message: Message):
         await message.reply_text(f"Temporary ban failed: {exc}")
 
 
-@aera.on_message(filters.command("tempmute") & filters.group)
+@aera.on_message(filters.command(["tempmute", "tmute"]) & filters.group)
 async def temp_mute_user(_, message: Message):
     if not await _authorized(message, "can_restrict_members"):
         return
@@ -416,12 +442,9 @@ async def temp_mute_user(_, message: Message):
     if not await _valid_target(message, target):
         return
     duration_arg = message.command[1] if message.reply_to_message and len(message.command) > 1 else (message.command[2] if len(message.command) > 2 else "")
-    try:
-        duration = int(duration_arg)
-        if not 1 <= duration <= 10080:
-            raise ValueError
-    except ValueError:
-        return await message.reply_text("Usage: reply /tempmute [minutes] OR /tempmute [user_id] [minutes] (max 7 days)")
+    duration = _duration_minutes(duration_arg)
+    if duration is None:
+        return await message.reply_text("Usage: reply /tmute [30m|2h|1d] OR /tmute [user_id] [duration] (max 7 days)")
     try:
         until = datetime.now(timezone.utc) + timedelta(minutes=duration)
         await aera.restrict_chat_member(
