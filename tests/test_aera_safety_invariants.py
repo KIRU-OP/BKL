@@ -52,6 +52,14 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("limit(50)", source)
         self.assertIn("async def enforce_warn_filters", source)
 
+    def test_echo_is_admin_only_plain_text_and_length_bounded(self):
+        source = read_source("aera/modules/echo.py")
+        self.assertIn('filters.command("echo") & filters.group', source)
+        self.assertIn("await _is_admin(", source)
+        self.assertIn("ParseMode.DISABLED", source)
+        self.assertIn("len(text) > 4000", source)
+        self.assertIn("await _bot_can_delete", source)
+
     def test_warning_filter_admin_verification_fails_closed(self):
         source = read_source("aera/modules/warn_filters.py")
         self.assertRegex(
