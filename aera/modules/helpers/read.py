@@ -174,7 +174,7 @@ Reply to the relevant voice or text message.""",
 /airing <name> — Next anime episode
 /tr <target> or /tr <source>-<target> — Translate text or a replied message
 /echo text — Repeat text as a group administrator (plain text)\n/markdownhelp — Telegram formatting examples
-/stickerid — Get the ID of a replied sticker\n/stickerinfo — Show replied sticker metadata
+/stickerid — Get the ID of a replied sticker\n/stickerinfo — Show replied sticker metadata\n/stickerpack — Show metadata for the replied sticker's pack
 /getsticker — Export a replied sticker as a file
 /zip — Compress a replied file (20 MB max)
 /unzip — Safely extract a replied ZIP
