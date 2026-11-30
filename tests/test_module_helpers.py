@@ -218,6 +218,24 @@ class WelcomeTemplateTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("goodbye_text", update["$unset"])
 
 
+class WarnStrengthTests(unittest.IsolatedAsyncioTestCase):
+    async def test_soft_strength_kicks_and_allows_rejoin(self):
+        MODERATION_CLIENT.ban_chat_member = AsyncMock()
+        MODERATION_CLIENT.unban_chat_member = AsyncMock()
+        action = await MODERATION._apply_warn_limit(-100123, 456, {"warn_strength": "soft"})
+        self.assertEqual(action, "kick")
+        MODERATION_CLIENT.ban_chat_member.assert_awaited_once_with(-100123, 456)
+        MODERATION_CLIENT.unban_chat_member.assert_awaited_once_with(-100123, 456)
+
+    async def test_strong_strength_keeps_ban(self):
+        MODERATION_CLIENT.ban_chat_member = AsyncMock()
+        MODERATION_CLIENT.unban_chat_member = AsyncMock()
+        action = await MODERATION._apply_warn_limit(-100123, 456, {"warn_strength": "strong"})
+        self.assertEqual(action, "ban")
+        MODERATION_CLIENT.ban_chat_member.assert_awaited_once_with(-100123, 456)
+        MODERATION_CLIENT.unban_chat_member.assert_not_awaited()
+
+
 class GroupExtraHelperTests(unittest.IsolatedAsyncioTestCase):
     async def test_reply_target_is_used_for_group_commands(self):
         target = SimpleNamespace(id=777)
