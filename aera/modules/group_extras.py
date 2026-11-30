@@ -28,6 +28,14 @@ async def require_admin(m):
         return False
     return True
 
+async def bot_can_delete(chat_id):
+    try:
+        bot_member = await aera.get_chat_member(chat_id, aera.me.id)
+        privileges = getattr(bot_member, "privileges", None)
+        return bool(privileges and privileges.can_delete_messages)
+    except RPCError:
+        return False
+
 async def target_user(m):
     if m.reply_to_message and m.reply_to_message.from_user:
         return m.reply_to_message.from_user
@@ -63,7 +71,7 @@ async def enforce_locks(_, m):
         or ("media" in locks and bool(m.media))
         or ("stickers" in locks and bool(m.sticker or m.animation))
         or ("links" in locks and bool(re.search(r"(https?://|www\.|t\.me/)", body, re.I))))
-    if blocked:
+    if blocked and await bot_can_delete(m.chat.id):
         try: await m.delete()
         except RPCError: pass
 
@@ -132,7 +140,7 @@ async def enforce_blacklist(_, m):
             if entry["value"] and entry["value"] in body:
                 word_entry = entry
                 break
-    if user_entry or word_entry:
+    if (user_entry or word_entry) and await bot_can_delete(m.chat.id):
         try: await m.delete()
         except RPCError: pass
 
