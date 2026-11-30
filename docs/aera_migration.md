@@ -1,125 +1,258 @@
-# GojoRobot Feature Port Plan
+# Aera Feature Migration
 
-Target: migrate compatible GojoRobot features into the existing `aera` package without replacing Aera's current chatbot, AI, MongoDB, or startup behavior.
-
-## Source and compatibility
-
-- Source: https://github.com/shreyashrangrej/GojoRobot
-- Source license: GNU GPL-3.0.
-- Target BKL license: GNU GPL-3.0.
-- Preserve the source attribution and GPL-3.0 notices when adapting code.
-- GojoRobot is built around python-telegram-bot 12.x handlers, with additional Pyrogram/Telethon clients and SQLAlchemy/PostgreSQL plus MongoDB.
-- Aera currently uses Pyrogram 2.x async handlers and Motor/MongoDB. Source modules cannot safely be copied as-is; handlers, permissions, callbacks, and persistence need porting.
-
-## Feature groups to migrate
-
-### Group administration and moderation
-- Admin tools: promote/demote, admin titles and permission checks.
-- AFK status and AFK mentions/replies.
-- Anti-flood controls.
-- Approvals and trusted users.
-- Ban, kick, mute, unmute, warnings, and global bans.
-- Blacklists for users, words, and stickers.
-- Locks and per-chat restrictions.
-- Welcome/goodbye messages and rules.
-- Notes, filters, custom filters, reporting, purge, cleaner, and message logging.
-- Federation management and chat connection settings.
-- Night mode and scheduled chat restrictions.
-- Tag-all and user information.
-
-### Utility and information modules
-- Anime lookup, Pokémon lookup, wallpaper/image search, Wikipedia, IMDb, translation, currency conversion, weather, time, math, speed tests, and common-chat lookup.
-- Stickers, text formatting, reactions, fun commands, and truth/dare content.
-- Paste and ZIP utilities.
-- Song/music lookup and lyrics, subject to provider/API availability.
-
-### AI, speech, and developer tools
-- Chatbot and multilingual AI helpers.
-- Speech-to-text and text-to-speech integrations.
-- Voice-chatbot integration, after replacing broken or unavailable endpoints with maintained providers.
-- Backup and database cleanup tools.
-- Debugging and diagnostics.
+This file tracks the port of features from
+[GojoRobot](https://github.com/shreyashrangrej/GojoRobot/tree/main/GojoRobot)
+into [BKL](https://github.com/KIRU-OP/BKL).
 
 ## Porting rules
 
-1. Keep the existing Aera Pyrogram 2.x client and async startup.
-2. Keep MongoDB/Motor as the primary persistence layer; do not add PostgreSQL/SQLAlchemy solely to copy the legacy implementation.
-3. Port each module to Pyrogram filters and async handlers, with Mongo collections and indexes where persistence is required.
-4. Re-check admin rights and ownership on every privileged command; fail closed if permissions cannot be verified.
-5. Do not import legacy eval/shell/remote-command execution as unrestricted features. Any diagnostic functionality must be tightly owner-authorized, allowlisted, and audited.
-6. Preserve existing Aera chatbot/AI behavior and avoid duplicate handlers or conflicting command names.
-7. Add modules in small groups, validate imports and syntax, then run isolated tests before enabling them by default.
-8. Keep original project credits and GPL-3.0 licensing notices in the resulting distribution.
+- Target package: `aera/`; do not introduce a `GojoRobot/` package.
+- Keep Aera naming. Use `aera.py` for the database entry point and
+  `aera_migration.md` for this tracker.
+- Port behavior, not incompatible framework code. GojoRobot uses legacy
+  python-telegram-bot handlers alongside Telethon and Pyrogram; BKL is built
+  around async Pyrogram and MongoDB. Handlers, callbacks, and persistence must
+  be adapted to BKL's runtime.
+- Reuse BKL's existing features where equivalent; do not register duplicate
+  handlers or duplicate command names.
+- Preserve GojoRobot's GPL-3.0 license and required copyright/attribution
+  notices for derived code. Keep the upstream source link visible.
+- Add each feature to Help only after its command handler is implemented and
+  checked.
+- Owner-only developer features must remain owner-restricted. Do not enable
+  arbitrary code/shell execution as ordinary group commands.
 
-## Status
+## Source inventory
 
-- [x] Inspect source repository structure, module inventory, dependencies, and license.
-- [x] Confirm target package and runtime architecture.
-- [x] Port AFK status and mention notifications to `aera/modules/afk.py` using Pyrogram 2.x and MongoDB/Motor.
-- [x] Port configurable anti-flood protection to `aera/modules/antiflood.py` with admin-only settings and temporary mutes.
-- [x] Add MongoDB-backed ban, unban, kick, mute, unmute, and warning commands in `aera/modules/moderation.py`.
-- [x] Add configurable group welcome messages in `aera/modules/welcome.py`.
-- [x] Add MongoDB-backed group notes (`/save`, `/get`, `/clear`, `/notes`) in `aera/modules/notes.py`.
-- [x] Add locks, custom text filters, word/user blacklist, approval allowlist, rules, admin reporting and user info in `aera/modules/group_extras.py`.
-- [x] Add safe calculator and timezone commands in `aera/modules/utilities.py`.
-- [x] Add Telegram speech-to-text command (`/transcribe` and `/stt`) using an OpenAI-compatible Whisper transcription endpoint; existing Bolo/Edge text-to-speech remains unchanged.
-- [ ] Port remaining moderation and group-management modules (logging, night mode, federation, advanced approval/join-request workflows).
-- [ ] Port utility and information modules.
-- [ ] Port remaining AI and voice-chatbot modules.
-- [ ] Reconcile configuration and dependencies.
-- [ ] Run import, syntax, and integration checks.
+The upstream `GojoRobot/modules/` tree contains the following feature files.
+This inventory is an audit checklist, not a claim that these features have
+already been ported.
+
+### Group administration and moderation
+- [x] admin.py — Aera `admin.py` now provides admin listing, promote/demote, pin/unpin, title, group title/description/photo, and invite-link commands.
+- [~] approve.py — BKL `group_extras.py` already has `/approve`, `/unapprove`, and `/approved`; parity audit pending.
+- [~] bans.py — Aera `moderation.py` provides ban/unban/kick and temporary bans; full upstream parity audit pending.
+- [~] blacklist.py — BKL `group_extras.py` already has user/word blacklist commands; parity audit pending.
+- [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
+- [ ] blacklistusers.py
+- [~] cleaner.py — Aera provides `/del` and bounded `/purge`; upstream cleaner automation is not ported.
+- [ ] connection.py
+- [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
+- [ ] disable.py
+- [ ] feds.py
+- [ ] global_bans.py
+- [~] locks.py — BKL `group_extras.py` already has group locks; parity audit pending.
+- [~] muting.py — Aera provides mute/unmute and temporary mute; remaining upstream options pending.
+- [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
+- [~] reporting.py — BKL `group_extras.py` already has `/report`; parity audit pending.
+- [~] rules.py — BKL `group_extras.py` already stores and displays group rules; parity audit pending.
+- [ ] tagall.py
+- [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, and auto-ban; full parity pending.
+- [~] welcome.py — BKL `aera/modules/welcome.py` already provides welcome features; parity audit pending.
+
+### User, chat, and database features
+- [~] afk.py — BKL `aera/modules/afk.py` already has MongoDB-backed AFK; parity audit pending.
+- [~] chatbot.py — BKL uses `chatbot_mongo.py`; legacy JSON implementation must not be duplicated.
+- [x] karma.py — Aera `karma.py` uses MongoDB and one vote per voter/target/group.
+- [~] notes.py — BKL `aera/modules/notes.py` already provides MongoDB notes; parity audit pending.
+- [x] reactions.py — Aera `/react` uses a curated safe text-only set.
+- [~] users.py — Aera `/info` and `/userinfo` provide basic user lookup; remaining upstream profile features pending.
+- [~] userinfo.py — Aera `group_extras.py` has basic user info; extended profile parity pending.
+- [ ] dbcleanup.py
+- [x] log_channel.py — Aera `/setlog`, `/log`, `/unsetlog` use MongoDB and moderation event forwarding.
+
+### AI, language, and voice
+- [~] __aifunctions__.py.txt — BKL's `ai.py` and MongoDB chatbot provide a modern replacement; legacy provider code is not copied.
+- [~] __aimultilanguage.py — BKL's LLM chatbot responds in the user's language; legacy embedded API credentials are intentionally not copied.
+- [ ] chatbot.py (reconcile with BKL's MongoDB chatbot; no duplicate handlers)
+- [x] gtranslator.py — async `/tr` and `/tl` translation commands; uses public Google web translation endpoint (availability not guaranteed).
+- [~] __speachtotext.py — BKL `speech_to_text.py` already provides speech-to-text; parity audit pending.
+- [x] __texttospeech.py — Aera `/tts` and `/speak` use the shared Bolo/Edge voice engine.
+- [ ] VoiceChatbot.py
+
+### Search, information, and utilities
+- [ ] __google.py
+- [x] __gps.py — async Nominatim geocoding with a one-request-per-second limit and Maps link.
+- [x] __imdb.py — Aera `/imdb` uses the optional OMDb API key.
+- [~] __tools.py — timezone, weather, ZIP, and chatbot toggles are covered by Aera; encryption/Telegraph extras are not ported.
+- [x] __weather.py — `/weather` and `/wttr` text lookup using wttr.in; image-mode variant not ported.
+- [x] __zip.py — `/zip` and `/unzip` ported with input, file-count, expansion-size, path-traversal and symlink checks.
+- [x] anime.py — async AniList anime details and next-episode lookup.
+- [ ] cricketscore.py
+- [x] currency_converter.py — Aera `/cash` uses an optional Alpha Vantage API key.
+- [ ] disasters.py
+- [~] gettime.py — BKL `/time` uses IANA ZoneInfo; `/timezones` searches installed timezone names. External country-code metadata lookup is not ported.
+- [~] math.py — safe arithmetic, prime factorization, trigonometric, absolute-value and logarithm commands ported; symbolic simplify/derive/integrate/zeroes/area remain pending.
+- [ ] paste.py
+- [~] ping.py — BKL `aera/modules/ping.py` already provides `/ping`; parity audit pending.
+- [ ] speed_test.py
+- [x] ud.py — async Urban Dictionary lookup via its public API.
+- [x] wallpaper.py — Aera `/wall` uses an optional AlphaCoders API key.
+- [x] wiki.py — async Wikipedia summary lookup adapted to Pyrogram; uses the public Wikipedia API.
+
+### Fun, media, and extras
+- [ ] AmeliaSpecial.py
+- [ ] Zombies.py
+- [ ] __musicals.py
+- [ ] __nightmode.py
+- [ ] __songs.py
+- [~] fun.py — safe text-only subset ported (dice, coin, random answers, table flip, shrug, faces, run lines, weebify, shout); violent slap and media actions omitted.
+- [~] fun_strings.py — safe text-only response strings are included in `fun.py`; upstream GIF/sticker lists are not ported.
+- [ ] logomaker.py
+- [ ] nightmodebtn.py
+- [x] pokedex.py — async Pokemon details, artwork, stats and English description via PokeAPI.
+- [ ] shippering.py
+- [ ] stickers.py
+- [ ] truth_and_dare.py
+- [ ] truth_and_dare_string.py
+
+### Developer and maintenance tools
+- [ ] _pyrogithub.py
+- [ ] __core.py
+- [ ] __encrypt.py
+- [ ] __forcesubs.py
+- [ ] __heroku.py
+- [ ] __shield.py
+- [ ] backups.py
+- [ ] debug.py
+- [ ] dev.py
+- [ ] eval.py
+- [ ] error_handler.py
+- [ ] get_common_chats.py
+- [~] misc.py — `/markdownhelp` formatting guide ported; `/echo` not ported.
+- [ ] music.py
+- [ ] remote_cmds.py
+- [ ] sed.py
+- [ ] shell.py
+
+### Shared helpers and persistence
+- [ ] helper_funcs/*
+- [ ] helper_funcs/telethn/*
+- [ ] sql/*
+- [ ] sql_extended/*
+
+### Additional upstream package files and SQL persistence
+- [ ] GojoRobot/truth_and_dare.py
+- [ ] GojoRobot/truth_and_dare_string.py
+- [ ] GojoRobot/modules/modules.py
+- [ ] GojoRobot/modules/nill/ (inspect contents and purpose)
+- [ ] GojoRobot/modules/sql/afk_sql.py
+- [ ] GojoRobot/modules/sql/aihelp_sql.py
+- [ ] GojoRobot/modules/sql/antiflood_sql.py
+- [ ] GojoRobot/modules/sql/approve_sql.py
+- [ ] GojoRobot/modules/sql/blacklist_sql.py
+- [ ] GojoRobot/modules/sql/blacklistusers_sql.py
+- [ ] GojoRobot/modules/sql/blsticker_sql.py
+- [ ] GojoRobot/modules/sql/chatbot_sql.py
+- [ ] GojoRobot/modules/sql/cleaner_sql.py
+- [ ] GojoRobot/modules/sql/connection_sql.py
+- [ ] GojoRobot/modules/sql/cust_filters_sql.py
+- [ ] GojoRobot/modules/sql/disable_sql.py
+- [ ] GojoRobot/modules/sql/feds_sql.py
+- [ ] GojoRobot/modules/sql/global_bans_sql.py
+- [ ] GojoRobot/modules/sql/locks_sql.py
+- [ ] GojoRobot/modules/sql/log_channel_sql.py
+- [ ] GojoRobot/modules/sql/notes_sql.py
+- [ ] GojoRobot/modules/sql/reporting_sql.py
+- [ ] GojoRobot/modules/sql/rss_sql.py
+- [ ] GojoRobot/modules/sql/rules_sql.py
+- [ ] GojoRobot/modules/sql/userinfo_sql.py
+- [ ] GojoRobot/modules/sql/users_sql.py
+- [ ] GojoRobot/modules/sql/warns_sql.py
+- [ ] GojoRobot/modules/sql/welcome_sql.py
+- [ ] GojoRobot/modules/sql_extended/forceSubscribe_sql.py
+- [ ] GojoRobot/modules/sql_extended/night_mode_sql.py
+- [ ] GojoRobot/modules/sql_extended/nsfw_watch_sql.py
+- [ ] helper_extra/, pyrogramee/, services/, utils/ (audit and map to BKL equivalents)
+
+## BKL baseline (already present; verify parity before replacing)
+- [x] AFK
+- [x] Anti-flood
+- [x] Chatbot (MongoDB-backed)
+- [x] Group extras
+- [x] IDs
+- [x] Moderation (current subset)
+- [x] Notes
+- [x] Ping
+- [x] Speech-to-text
+- [x] Start and callback menus
+- [x] Stats
+- [x] Utilities (current subset)
+- [x] Welcome (current subset)
+
+## Migration status
+
+- [x] Compared the upstream and BKL package trees.
+- [x] Identified the framework and persistence mismatch.
+- [ ] Build a command/handler parity map for every upstream module.
+- [x] First utility batch: add safe `/math` and `/calc`, `/factor`, `/sin`, `/cos`, `/tan`, `/arcsin`, `/arccos`, `/arctan`, `/abs`, and `/log` handlers; document them in Help.
+- [~] Port missing features in dependency-safe batches — initial ports: Wikipedia, text weather, Urban Dictionary, AniList anime/airing lookup, translation, local timezone search, geocoding, Pokedex lookup, Markdown formatting help, bounded safe ZIP utilities, and safe text-only fun commands; most upstream modules remain pending.
+- [~] Port required MongoDB collections and indexes — core moderation, notes, filters, approvals, reports, logs, speech, karma, and sticker blacklist collections are in `aera/database/aera.py`; remaining features pending.
+- [ ] Rebuild inline keyboards and callback routing in Pyrogram.
+- [~] Validate Help commands against registered handlers — newly added admin, moderation, TTS, karma, sticker, and API commands are documented; full audit pending.
+- [x] Added `.github/workflows/aera-checks.yml`; GitHub Actions `Compile Aera package` step passed through commit `c0ad83d49122836553529f5f9fe13b601d958f3d`.
+- [ ] Run import/compile checks and a startup smoke test.
+- [ ] Mark each feature complete only after implementation and validation.
+
+**Intentionally excluded or deferred:** mass-tagging commands, remote shell/code execution, destructive database cleanup, and obsolete or broken voice-chat endpoints are not copied as-is. Provider-specific commands remain disabled until the owner supplies their own API keys.
+
+**Important:** The checklist above records scope only. Unchecked items are not
+implemented yet. Some upstream integrations may need replacement APIs or may
+be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 
-## Speech-to-text configuration
 
-The new `aera/modules/speech_to_text.py` module is auto-loaded by Aera's module discovery.
-Reply to a Telegram voice note or audio file with `/transcribe` (alias: `/stt`).
-The module downloads the replied media temporarily, submits it as multipart audio to an
-OpenAI-compatible transcription endpoint, sends the recognized text, and removes the
-temporary download.
+## Additional migration work (30 Nov 2026)
 
-Set these environment variables in the bot's `.env`:
+- [x] Add Pyrogram-native /del and bounded /purge commands with admin and bot delete-permission checks; purge is capped at 100 messages per command.
+- [x] Add configurable /tts and /speak handlers using Bolo's OpenAI-compatible speech endpoint, with optional Edge TTS fallback.
+- [ ] Live-test moderation and TTS against a real Telegram group and configured speech backend; GitHub compilation alone does not verify Telegram permissions or provider availability.
+- [ ] Continue parity review for remaining upstream administration, AI, voice-chat, media, and database features.
 
-```env
-STT_API_URL=https://YOUR_TRANSCRIPTION_HOST/v1/audio/transcriptions
-STT_API_KEY=
-STT_MODEL=whisper-1
-STT_LANGUAGE=
-STT_MAX_FILE_MB=20
-STT_TIMEOUT=180
-```
+## Administration, AI, and speech audit
 
-`STT_API_URL` is required. The endpoint must accept the standard OpenAI Whisper
-transcriptions request and return JSON containing a `text` field. Keep API keys private.
-The module is committed but has not yet been tested against a live transcription provider.
+- [x] Add Pyrogram-native admin commands: /admins, /promote, /demote, /pin, /unpin, /setgtitle, /setdescription, /invitelink, and /title.
+- [x] Reuse the existing MongoDB-backed chatbot and LLM4Free integration; its group toggle, memory, model selection, image generation, and voice replies already cover the upstream AI-chat use case.
+- [x] Reuse the shared Aera voice engine for the new /tts command so Bolo/Edge configuration remains consistent.
+- [ ] Verify every Telegram admin-rights field against the installed Pyrogram version and test in a disposable group before production use.
+- [ ] Continue remaining upstream parity audit: federations, global bans, blacklist stickers, cleaner, connection manager, RSS, media utilities, user profiles, and voice-chat integration.
 
+## Moderation parity additions
 
-## Central MongoDB database layout
+- [x] Add /tempban and /tempmute with minute-based durations, seven-day maximum, MongoDB action logging, and administrator checks.
+- [x] Harden admin-right checks for missing privilege objects and support both reply-based and user-ID-based custom admin titles.
+- [ ] Audit upstream warn configuration, auto-filters, blacklist stickers, cleaner, and federation features before adding them; do not import unsafe mass-action or remote-shell modules.
 
-All Gojo-style feature collections are registered in `aera/database/aera.py`.
-The bot creates their indexes at startup before importing message handlers.
-Existing MongoDB data is kept in place; this change does not rename or drop
-collections.
+## User engagement utilities
 
-| Collection | Stored data |
-| --- | --- |
-| `gojo_afk` | User AFK reason and start time |
-| `gojo_antiflood_settings` | Per-group flood protection configuration |
-| `gojo_antiflood_events` | Recent message timestamps used by flood detection |
-| `gojo_warns` | Per-group warning count and warning history |
-| `gojo_welcome` | Per-group welcome template |
-| `gojo_notes` | Named group notes and creator IDs |
-| `gojo_group_settings` | Locks and group rules |
-| `gojo_custom_filters` | Group keyword/reply filters |
-| `gojo_blacklist` | Blocked users and words |
-| `gojo_approvals` | Per-group approved user IDs |
-| `ai_chats` | Chatbot enabled state, model selection, and conversation memory |
-| `gojo_reports` | Reports, reporter/target IDs, reason, and notification result |
-| `gojo_user_profiles` | User profile snapshots from info commands |
-| `gojo_action_logs` | Reserved audit trail for moderation/configuration actions |
-| `gojo_speech_logs` | Speech-to-text request metadata (not transcript contents) |
-| `gojo_utility_logs` | Reserved usage history for utility commands |
+- [x] Add MongoDB-backed /karma with one persistent vote per voter/target/group; repeated votes do not inflate points and voters may change their vote.
+- [x] Add /react using a curated non-violent text reaction set.
+- [ ] Run concurrent-vote and Telegram handler tests in a disposable group.
 
-The bot uses the existing `MONGO_URL` and `Anonymous` Motor database. No new
-database credentials are needed. Speech history deliberately stores metadata
-only, not recognized speech text. Existing feature collections are not wiped.
+## Moderation event logging
+
+- [x] Add /setlog, /log, and /unsetlog backed by the existing group_settings MongoDB collection.
+- [x] Forward moderation actions to the configured channel while retaining the MongoDB action audit trail.
+- [ ] Test channel posting rights and recovery after a log channel is deleted or the bot is removed.
+
+## Admin profile and configuration parity
+
+- [x] Add /setgpic and /delgpic with group change-info permission checks.
+- [x] Document optional Whisper-compatible STT endpoint variables in sample.env; no provider key is committed.
+- [ ] Complete remaining optional API integrations only after their providers and required credentials are selected; do not copy upstream hard-coded API credentials.
+
+## Sticker moderation
+
+- [x] Add per-group MongoDB sticker blacklist with admin-only add/remove commands and automatic deletion of matching stickers.
+- [ ] Verify sticker deletion rights and blacklist persistence in a test group.
+
+## Warning policy controls
+
+- [x] Add admin-only /setwarnlimit with a safe 2–10 range; warning threshold is stored per group in MongoDB.
+- [ ] Verify automatic ban threshold behavior and moderation logs in a test group.
+
+## Optional API-key integrations
+
+- [x] Add environment-only configuration for OMDb, Alpha Vantage, and AlphaCoders; no provider credentials are committed.
+- [x] Add async /imdb, /cash, and /wall commands with clear messages when their API keys are not configured.
+- [ ] Verify each provider key, quota, and response format with user-owned credentials before enabling in production.
