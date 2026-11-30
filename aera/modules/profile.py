@@ -49,7 +49,7 @@ async def _show_profile(message, field, label):
     )
 
 
-@aera.on_message(filters.command("setme") & filters.private | (filters.command("setme") & filters.group))
+@aera.on_message(filters.command("setme"))
 async def set_about(_, message):
     if not message.from_user:
         return
