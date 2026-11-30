@@ -140,11 +140,11 @@ async def run_filters(_, m):
     item = await filters_store.find_one({"chat_id": m.chat.id, "keyword": m.text.lower().strip()})
     if item: await m.reply_text(item["answer"], disable_web_page_preview=True)
 
-@aera.on_message(filters.command("blacklist") & filters.group)
 MAX_BLACKLIST_ENTRIES = 100
 MAX_BLACKLIST_WORD_LENGTH = 64
 
 
+@aera.on_message(filters.command("blacklist") & filters.group)
 async def blacklist_add(_, m):
     if not await require_admin(m): return
     if len(m.command) < 2 or m.command[1].lower() in ("list", "copy"):
