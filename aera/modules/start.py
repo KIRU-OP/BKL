@@ -118,15 +118,9 @@ async def start(_, m: Message):
         except Exception as e:
             LOGGER.warning(f"start animation skipped: {e}")
 
-        member_name = m.from_user.first_name if m.from_user else "there"
-        welcome_caption = (
-            f"✨ **Welcome to {aera.name}**\n"
-            f"👤 **{member_name}**\n\n"
-            "A little space for good conversations, interesting moments, and endless fun.\n\n"
-            "Take your time, explore around, and make yourself comfortable. ♡\n\n"
-            "🌷 Glad to have you here!"
-        )
-        await reply_photo_safe(m, caption=welcome_caption, rows=DEV_OP)
+        # Keep the private /start welcome consistent with the shared START text.
+        # DEV_OP is intentionally arranged in exactly three button rows.
+        await reply_photo_safe(m, caption=START, rows=DEV_OP)
     else:
         await reply_photo_safe(m, caption=START, rows=HELP_START)
 
