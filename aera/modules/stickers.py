@@ -48,16 +48,18 @@ async def sticker_info(_, message: Message):
         return await message.reply_text(
             "Sticker ke message par reply karke /stickerinfo bhejo."
         )
-    pack = sticker.set_name or "Not part of a sticker pack"
-    emoji = sticker.emoji or "Not set"
+    from html import escape
+
+    pack = escape(sticker.set_name or "Not part of a sticker pack")
+    emoji = escape(sticker.emoji or "Not set")
     kind = "Video" if sticker.is_video else "Animated" if sticker.is_animated else "Static"
     size = f"{sticker.file_size:,} bytes" if sticker.file_size else "Unknown"
     await message.reply_text(
-        "<b>Sticker information</b>\\n"
-        f"<b>Type:</b> {kind}\\n"
-        f"<b>Emoji:</b> {emoji}\\n"
-        f"<b>Dimensions:</b> {sticker.width} × {sticker.height}\\n"
-        f"<b>File size:</b> {size}\\n"
+        "<b>Sticker information</b>\n"
+        f"<b>Type:</b> {kind}\n"
+        f"<b>Emoji:</b> {emoji}\n"
+        f"<b>Dimensions:</b> {sticker.width} × {sticker.height}\n"
+        f"<b>File size:</b> {size}\n"
         f"<b>Pack:</b> <code>{pack}</code>",
         parse_mode=ParseMode.HTML,
     )
