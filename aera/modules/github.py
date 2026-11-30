@@ -6,6 +6,7 @@ from urllib.parse import urlparse
 import httpx
 from pyrogram import filters
 from pyrogram.enums import ParseMode
+from pyrogram.errors import RPCError
 from pyrogram.types import Message
 
 from aera import aera
@@ -74,14 +75,18 @@ async def github_profile(_, message: Message):
         avatar = str(data.get("avatar_url") or "")
         parsed = urlparse(avatar)
         if parsed.scheme == "https" and parsed.hostname == "avatars.githubusercontent.com":
-            await aera.send_photo(
-                message.chat.id,
-                avatar,
-                caption=text[:1024],
-                parse_mode=ParseMode.HTML,
-                reply_to_message_id=message.id,
-            )
-            await status.delete()
+            try:
+                await aera.send_photo(
+                    message.chat.id,
+                    avatar,
+                    caption=text[:1024],
+                    parse_mode=ParseMode.HTML,
+                    reply_to_message_id=message.id,
+                )
+            except RPCError:
+                await status.edit_text(text, parse_mode=ParseMode.HTML, disable_web_page_preview=True)
+            else:
+                await status.delete()
         else:
             await status.edit_text(text, parse_mode=ParseMode.HTML, disable_web_page_preview=True)
     except (httpx.HTTPError, ValueError, TypeError) as exc:
