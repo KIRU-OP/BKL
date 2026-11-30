@@ -30,31 +30,31 @@ already been ported.
 
 ### Group administration and moderation
 - [ ] admin.py
-- [ ] approve.py
+- [~] approve.py — BKL `group_extras.py` already has `/approve`, `/unapprove`, and `/approved`; parity audit pending.
 - [ ] bans.py
-- [ ] blacklist.py
+- [~] blacklist.py — BKL `group_extras.py` already has user/word blacklist commands; parity audit pending.
 - [ ] blacklist_stickers.py
 - [ ] blacklistusers.py
 - [ ] cleaner.py
 - [ ] connection.py
-- [ ] cust_filters.py
+- [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
 - [ ] disable.py
 - [ ] feds.py
 - [ ] global_bans.py
-- [ ] locks.py
+- [~] locks.py — BKL `group_extras.py` already has group locks; parity audit pending.
 - [ ] muting.py
 - [ ] purge.py
-- [ ] reporting.py
-- [ ] rules.py
+- [~] reporting.py — BKL `group_extras.py` already has `/report`; parity audit pending.
+- [~] rules.py — BKL `group_extras.py` already stores and displays group rules; parity audit pending.
 - [ ] tagall.py
 - [ ] warns.py
-- [ ] welcome.py
+- [~] welcome.py — BKL `aera/modules/welcome.py` already provides welcome features; parity audit pending.
 
 ### User, chat, and database features
-- [ ] afk.py
-- [ ] chatbot.py
+- [~] afk.py — BKL `aera/modules/afk.py` already has MongoDB-backed AFK; parity audit pending.
+- [~] chatbot.py — BKL uses `chatbot_mongo.py`; legacy JSON implementation must not be duplicated.
 - [ ] karma.py
-- [ ] notes.py
+- [~] notes.py — BKL `aera/modules/notes.py` already provides MongoDB notes; parity audit pending.
 - [ ] reactions.py
 - [ ] users.py
 - [ ] userinfo.py
@@ -66,7 +66,7 @@ already been ported.
 - [ ] __aimultilanguage.py
 - [ ] chatbot.py (reconcile with BKL's MongoDB chatbot; no duplicate handlers)
 - [x] gtranslator.py — async `/tr` and `/tl` translation commands; uses public Google web translation endpoint (availability not guaranteed).
-- [ ] __speachtotext.py
+- [~] __speachtotext.py — BKL `speech_to_text.py` already provides speech-to-text; parity audit pending.
 - [ ] __texttospeech.py
 - [ ] VoiceChatbot.py
 
@@ -84,7 +84,7 @@ already been ported.
 - [~] gettime.py — BKL `/time` uses IANA ZoneInfo; `/timezones` searches installed timezone names. External country-code metadata lookup is not ported.
 - [~] math.py — safe arithmetic, prime factorization, trigonometric, absolute-value and logarithm commands ported; symbolic simplify/derive/integrate/zeroes/area remain pending.
 - [ ] paste.py
-- [ ] ping.py
+- [~] ping.py — BKL `aera/modules/ping.py` already provides `/ping`; parity audit pending.
 - [ ] speed_test.py
 - [x] ud.py — async Urban Dictionary lookup via its public API.
 - [ ] wallpaper.py
@@ -97,7 +97,7 @@ already been ported.
 - [ ] __nightmode.py
 - [ ] __songs.py
 - [~] fun.py — safe text-only subset ported (dice, coin, random answers, table flip, shrug, faces, run lines, weebify, shout); violent slap and media actions omitted.
-- [ ] fun_strings.py
+- [~] fun_strings.py — safe text-only response strings are included in `fun.py`; upstream GIF/sticker lists are not ported.
 - [ ] logomaker.py
 - [ ] nightmodebtn.py
 - [ ] pokedex.py
