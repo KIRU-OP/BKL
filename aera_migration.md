@@ -29,57 +29,57 @@ This inventory is an audit checklist, not a claim that these features have
 already been ported.
 
 ### Group administration and moderation
-- [ ] admin.py
+- [x] admin.py — Aera `admin.py` now provides admin listing, promote/demote, pin/unpin, title, group title/description/photo, and invite-link commands.
 - [~] approve.py — BKL `group_extras.py` already has `/approve`, `/unapprove`, and `/approved`; parity audit pending.
-- [ ] bans.py
+- [~] bans.py — Aera `moderation.py` provides ban/unban/kick and temporary bans; full upstream parity audit pending.
 - [~] blacklist.py — BKL `group_extras.py` already has user/word blacklist commands; parity audit pending.
-- [ ] blacklist_stickers.py
+- [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
 - [ ] blacklistusers.py
-- [ ] cleaner.py
+- [~] cleaner.py — Aera provides `/del` and bounded `/purge`; upstream cleaner automation is not ported.
 - [ ] connection.py
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
 - [ ] disable.py
 - [ ] feds.py
 - [ ] global_bans.py
 - [~] locks.py — BKL `group_extras.py` already has group locks; parity audit pending.
-- [ ] muting.py
-- [ ] purge.py
+- [~] muting.py — Aera provides mute/unmute and temporary mute; remaining upstream options pending.
+- [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
 - [~] reporting.py — BKL `group_extras.py` already has `/report`; parity audit pending.
 - [~] rules.py — BKL `group_extras.py` already stores and displays group rules; parity audit pending.
 - [ ] tagall.py
-- [ ] warns.py
+- [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, and auto-ban; full parity pending.
 - [~] welcome.py — BKL `aera/modules/welcome.py` already provides welcome features; parity audit pending.
 
 ### User, chat, and database features
 - [~] afk.py — BKL `aera/modules/afk.py` already has MongoDB-backed AFK; parity audit pending.
 - [~] chatbot.py — BKL uses `chatbot_mongo.py`; legacy JSON implementation must not be duplicated.
-- [ ] karma.py
+- [x] karma.py — Aera `karma.py` uses MongoDB and one vote per voter/target/group.
 - [~] notes.py — BKL `aera/modules/notes.py` already provides MongoDB notes; parity audit pending.
-- [ ] reactions.py
-- [ ] users.py
-- [ ] userinfo.py
+- [x] reactions.py — Aera `/react` uses a curated safe text-only set.
+- [~] users.py — Aera `/info` and `/userinfo` provide basic user lookup; remaining upstream profile features pending.
+- [~] userinfo.py — Aera `group_extras.py` has basic user info; extended profile parity pending.
 - [ ] dbcleanup.py
-- [ ] log_channel.py
+- [x] log_channel.py — Aera `/setlog`, `/log`, `/unsetlog` use MongoDB and moderation event forwarding.
 
 ### AI, language, and voice
-- [ ] __aifunctions__.py.txt
-- [ ] __aimultilanguage.py
+- [~] __aifunctions__.py.txt — BKL's `ai.py` and MongoDB chatbot provide a modern replacement; legacy provider code is not copied.
+- [~] __aimultilanguage.py — BKL's LLM chatbot responds in the user's language; legacy embedded API credentials are intentionally not copied.
 - [ ] chatbot.py (reconcile with BKL's MongoDB chatbot; no duplicate handlers)
 - [x] gtranslator.py — async `/tr` and `/tl` translation commands; uses public Google web translation endpoint (availability not guaranteed).
 - [~] __speachtotext.py — BKL `speech_to_text.py` already provides speech-to-text; parity audit pending.
-- [ ] __texttospeech.py
+- [x] __texttospeech.py — Aera `/tts` and `/speak` use the shared Bolo/Edge voice engine.
 - [ ] VoiceChatbot.py
 
 ### Search, information, and utilities
 - [ ] __google.py
 - [x] __gps.py — async Nominatim geocoding with a one-request-per-second limit and Maps link.
-- [ ] __imdb.py
-- [ ] __tools.py
+- [x] __imdb.py — Aera `/imdb` uses the optional OMDb API key.
+- [~] __tools.py — timezone, weather, ZIP, and chatbot toggles are covered by Aera; encryption/Telegraph extras are not ported.
 - [x] __weather.py — `/weather` and `/wttr` text lookup using wttr.in; image-mode variant not ported.
 - [x] __zip.py — `/zip` and `/unzip` ported with input, file-count, expansion-size, path-traversal and symlink checks.
 - [x] anime.py — async AniList anime details and next-episode lookup.
 - [ ] cricketscore.py
-- [ ] currency_converter.py
+- [x] currency_converter.py — Aera `/cash` uses an optional Alpha Vantage API key.
 - [ ] disasters.py
 - [~] gettime.py — BKL `/time` uses IANA ZoneInfo; `/timezones` searches installed timezone names. External country-code metadata lookup is not ported.
 - [~] math.py — safe arithmetic, prime factorization, trigonometric, absolute-value and logarithm commands ported; symbolic simplify/derive/integrate/zeroes/area remain pending.
@@ -87,7 +87,7 @@ already been ported.
 - [~] ping.py — BKL `aera/modules/ping.py` already provides `/ping`; parity audit pending.
 - [ ] speed_test.py
 - [x] ud.py — async Urban Dictionary lookup via its public API.
-- [ ] wallpaper.py
+- [x] wallpaper.py — Aera `/wall` uses an optional AlphaCoders API key.
 - [x] wiki.py — async Wikipedia summary lookup adapted to Pyrogram; uses the public Wikipedia API.
 
 ### Fun, media, and extras
@@ -187,12 +187,14 @@ already been ported.
 - [ ] Build a command/handler parity map for every upstream module.
 - [x] First utility batch: add safe `/math` and `/calc`, `/factor`, `/sin`, `/cos`, `/tan`, `/arcsin`, `/arccos`, `/arctan`, `/abs`, and `/log` handlers; document them in Help.
 - [~] Port missing features in dependency-safe batches — initial ports: Wikipedia, text weather, Urban Dictionary, AniList anime/airing lookup, translation, local timezone search, geocoding, Pokedex lookup, Markdown formatting help, bounded safe ZIP utilities, and safe text-only fun commands; most upstream modules remain pending.
-- [ ] Port required MongoDB collections and indexes.
+- [~] Port required MongoDB collections and indexes — core moderation, notes, filters, approvals, reports, logs, speech, karma, and sticker blacklist collections are in `aera/database/aera.py`; remaining features pending.
 - [ ] Rebuild inline keyboards and callback routing in Pyrogram.
-- [ ] Validate every Help command against registered handlers (Wikipedia handler registered; full parity audit pending).
+- [~] Validate Help commands against registered handlers — newly added admin, moderation, TTS, karma, sticker, and API commands are documented; full audit pending.
 - [x] Added `.github/workflows/aera-checks.yml`; GitHub Actions `Compile Aera package` step passed through commit `c0ad83d49122836553529f5f9fe13b601d958f3d`.
 - [ ] Run import/compile checks and a startup smoke test.
 - [ ] Mark each feature complete only after implementation and validation.
+
+**Intentionally excluded or deferred:** mass-tagging commands, remote shell/code execution, destructive database cleanup, and obsolete or broken voice-chat endpoints are not copied as-is. Provider-specific commands remain disabled until the owner supplies their own API keys.
 
 **Important:** The checklist above records scope only. Unchecked items are not
 implemented yet. Some upstream integrations may need replacement APIs or may
