@@ -78,7 +78,7 @@ def _help_commands():
                     part.value for part in value.values
                     if isinstance(part, ast.Constant) and isinstance(part.value, str)
                 )
-                commands.update(re.findall(r"/([A-Za-z][A-Za-z0-9_]*)", content))
+                commands.update(re.findall(r"(?<![\\w<])/([A-Za-z][A-Za-z0-9_]*)", content))
     return commands
 
 
