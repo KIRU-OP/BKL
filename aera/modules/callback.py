@@ -1,4 +1,5 @@
 from pyrogram.enums import ChatMemberStatus as CMS
+from pyrogram.errors import MediaCaptionTooLong
 from pyrogram.types import CallbackQuery, InlineKeyboardMarkup
 
 from config import OWNER_USERNAME, SUPPORT_GRP
@@ -23,10 +24,30 @@ from aera.modules.helpers import (
 )
 
 
+async def _edit_menu_message(message, text, reply_markup=None, **kwargs):
+    """Edit a menu message, replacing media when its caption cannot hold the text."""
+    try:
+        return await message.edit_text(
+            text=text,
+            reply_markup=reply_markup,
+            **kwargs,
+        )
+    except MediaCaptionTooLong:
+        # Telegram captions are limited to 1024 characters; send long menus
+        # as a normal text message instead of trying to store them as captions.
+        sent = await message.reply_text(
+            text=text,
+            reply_markup=reply_markup,
+            **kwargs,
+        )
+        await message.delete()
+        return sent
+
+
 @aera.on_callback_query()
 async def cb_handler(_, query: CallbackQuery):
     if query.data == "HELP":
-        await query.message.edit_text(
+        await _edit_menu_message(query.message, 
             text=HELP_READ,
             reply_markup=InlineKeyboardMarkup(HELP_BTN),
             disable_web_page_preview=True,
@@ -35,7 +56,7 @@ async def cb_handler(_, query: CallbackQuery):
         await query.message.delete()
         await query.answer("ᴄʟᴏsᴇᴅ ᴍᴇɴᴜ!", show_alert=True)
     elif query.data == "BACK":
-        await query.message.edit(
+        await _edit_menu_message(query.message, 
             text=START,
             reply_markup=InlineKeyboardMarkup(DEV_OP),
         )
