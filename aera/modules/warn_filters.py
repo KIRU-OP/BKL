@@ -8,6 +8,7 @@ from pyrogram.errors import RPCError
 from pyrogram.types import Message
 
 from aera import aera
+from aera.modules.moderation import _log_action
 from aera.database.aera import (
     group_settings,
     warn_filter_cooldowns,
@@ -140,6 +141,12 @@ async def enforce_warn_filters(_, message: Message):
         )
         record = await warnings.find_one(cooldown_key) or {"count": 1}
         count = int(record.get("count", 1))
+        try:
+            await _log_action(
+                message, "warn_filter", user.id, f"Trigger: {trigger}; warning {count}"
+            )
+        except Exception:
+            pass
         settings = await group_settings.find_one({"_id": message.chat.id}) or {}
         try:
             limit = max(2, min(int(settings.get("warn_limit", 3)), 10))
@@ -150,6 +157,10 @@ async def enforce_warn_filters(_, message: Message):
             try:
                 await aera.ban_chat_member(message.chat.id, user.id)
                 await warnings.delete_one(cooldown_key)
+                try:
+                    await _log_action(message, "warn_filter_ban", user.id, reason)
+                except Exception:
+                    pass
                 await message.reply_text(
                     f"{user.first_name} reached {limit} warnings and was banned.",
                     parse_mode=ParseMode.DISABLED,
