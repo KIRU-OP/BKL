@@ -59,7 +59,7 @@ already been ported.
 - [~] users.py — Aera `/info` and `/userinfo` provide basic user lookup; remaining upstream profile features pending.
 - [~] userinfo.py — Aera `group_extras.py` has basic user info; extended profile parity pending.
 - [ ] dbcleanup.py
-- [x] log_channel.py — Aera `/setlog`, `/log`, `/unsetlog` use MongoDB and moderation event forwarding.
+- [x] log_channel.py — Aera `/setlog`, `/logchannel`, `/unsetlog` use MongoDB and moderation event forwarding.
 
 ### AI, language, and voice
 - [~] __aifunctions__.py.txt — BKL's `ai.py` and MongoDB chatbot provide a modern replacement; legacy provider code is not copied.
