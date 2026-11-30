@@ -214,3 +214,9 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Reuse the shared Aera voice engine for the new /tts command so Bolo/Edge configuration remains consistent.
 - [ ] Verify every Telegram admin-rights field against the installed Pyrogram version and test in a disposable group before production use.
 - [ ] Continue remaining upstream parity audit: federations, global bans, blacklist stickers, cleaner, connection manager, RSS, media utilities, user profiles, and voice-chat integration.
+
+## Moderation parity additions
+
+- [x] Add /tempban and /tempmute with minute-based durations, seven-day maximum, MongoDB action logging, and administrator checks.
+- [x] Harden admin-right checks for missing privilege objects and support both reply-based and user-ID-based custom admin titles.
+- [ ] Audit upstream warn configuration, auto-filters, blacklist stickers, cleaner, and federation features before adding them; do not import unsafe mass-action or remote-shell modules.
