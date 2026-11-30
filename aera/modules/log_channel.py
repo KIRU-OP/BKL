@@ -40,7 +40,7 @@ async def unset_log_channel(_, message):
     await group_settings.update_one({"_id": message.chat.id}, {"$unset": {"log_channel": ""}})
     await message.reply_text("Log channel disconnected.")
 
-@aera.on_message(filters.command("log") & filters.group)
+@aera.on_message(filters.command("logchannel") & filters.group)
 async def show_log_channel(_, message):
     if not await _admin(message):
         return await message.reply_text("Only group admins can view the log channel.")
