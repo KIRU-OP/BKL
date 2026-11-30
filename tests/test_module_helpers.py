@@ -1,5 +1,6 @@
 """Focused tests for profile, moderation, and group helper behavior."""
 import importlib.util
+import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
@@ -26,6 +27,7 @@ def load_aera_module(relative_path, module_name, database_names):
     fake_aera = ModuleType("aera")
     fake_aera.__path__ = []
     fake_aera.aera = client
+    fake_aera.LOGGER = logging.getLogger("aera-test")
     fake_aera.OWNER = 123
     fake_database = ModuleType("aera.database")
     fake_database.__path__ = []
