@@ -87,7 +87,7 @@ already been ported.
 - [ ] disasters.py
 - [~] gettime.py — BKL `/time` uses IANA ZoneInfo; `/timezones` searches installed timezone names. External country-code metadata lookup is not ported.
 - [~] math.py — safe arithmetic, prime factorization, trigonometric, absolute-value and logarithm commands ported; symbolic simplify/derive/integrate/zeroes/area remain pending.
-- [ ] paste.py
+- [x] paste.py — async `/paste` command with bounded input, HTTP timeout, response validation, and HTML-safe result link.
 - [~] ping.py — BKL `aera/modules/ping.py` already provides `/ping`; parity audit pending.
 - [ ] speed_test.py
 - [x] ud.py — async Urban Dictionary lookup via its public API.
@@ -323,3 +323,8 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Simplify the `/setme` handler filter so the command is consistently registered in supported chat types.
 - [ ] Add behavioral tests for group-extras formatting and profile command parsing.
 \n\n## Cricket scores (30 Nov 2026)\n\n- [x] Add `aera/modules/cricket.py` with asynchronous HTTPX retrieval, XML parsing, bounded output, and group-admin authorization.\n- [ ] Verify the public RSS endpoint still returns live data and test the command in private chat and a disposable group.\n
+
+## Paste utility (30 Nov 2026)
+
+- [x] Add async Pyrogram `/paste` using HTTPX; accepts direct text or replied text/caption, caps input at 30,000 characters, validates the provider key, and escapes the returned link.
+- [ ] Verify Nekobin provider availability and test the command in a Telegram chat; CI compilation does not confirm external provider uptime.
