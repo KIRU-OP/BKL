@@ -81,7 +81,7 @@ already been ported.
 - [ ] cricketscore.py
 - [ ] currency_converter.py
 - [ ] disasters.py
-- [~] gettime.py — BKL timezone command exists; GojoRobot's external country-code lookup is not ported yet.
+- [~] gettime.py — BKL `/time` uses IANA ZoneInfo; `/timezones` searches installed timezone names. External country-code metadata lookup is not ported.
 - [~] math.py — safe arithmetic, prime factorization, trigonometric, absolute-value and logarithm commands ported; symbolic simplify/derive/integrate/zeroes/area remain pending.
 - [ ] paste.py
 - [ ] ping.py
