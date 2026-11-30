@@ -118,6 +118,33 @@ async def fedinfo(_, m):
                        f"Federation bans: {count}")
 
 
+@aera.on_message(filters.command("fedtransfer") & filters.group)
+async def fedtransfer(_, m):
+    fed = await current_fed(m.chat.id)
+    if not fed:
+        return await m.reply_text("This group is not in a federation.")
+    if not m.from_user or m.from_user.id != fed["owner_id"]:
+        return await m.reply_text("Only the current federation creator can transfer ownership.")
+    uid = await target_id(m)
+    if not uid or uid == fed["owner_id"]:
+        return await m.reply_text("Reply to a new owner or use /fedtransfer <user_id>.")
+    verified_owner = False
+    for chat_id in fed.get("chats", []):
+        if await is_owner(chat_id, uid):
+            verified_owner = True
+            break
+    if not verified_owner:
+        return await m.reply_text("The new owner must be the current owner of at least one connected federation group.")
+    await federations.update_one(
+        {"_id": fed["_id"]},
+        {"$set": {"owner_id": uid}, "$addToSet": {"admins": uid}},
+    )
+    await m.reply_text(
+        f"Federation ownership transferred to <code>{uid}</code>. "
+        "The previous owner can be removed from federation admins with /feddemote."
+    )
+
+
 @aera.on_message(filters.command("fedpromote") & filters.group)
 async def fedpromote(_, m):
     fed = await current_fed(m.chat.id)
