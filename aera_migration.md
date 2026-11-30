@@ -724,4 +724,4 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 ### Sticker-pack metadata
 
 - Added `/stickerpack` for metadata lookup from a sticker already present in the chat; it does not search for or download arbitrary packs.
-- Pinned Pyrogram compatibility tests now verify `Client.get_sticker_set` is available.
+- Pinned Pyrogram compatibility tests verify the raw `GetStickerSet` function, `InputStickerSetShortName` type, and `Client.invoke` API.
