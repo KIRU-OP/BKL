@@ -232,3 +232,9 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add /setlog, /log, and /unsetlog backed by the existing group_settings MongoDB collection.
 - [x] Forward moderation actions to the configured channel while retaining the MongoDB action audit trail.
 - [ ] Test channel posting rights and recovery after a log channel is deleted or the bot is removed.
+
+## Admin profile and configuration parity
+
+- [x] Add /setgpic and /delgpic with group change-info permission checks.
+- [x] Document optional Whisper-compatible STT endpoint variables in sample.env; no provider key is committed.
+- [ ] Complete remaining optional API integrations only after their providers and required credentials are selected; do not copy upstream hard-coded API credentials.
