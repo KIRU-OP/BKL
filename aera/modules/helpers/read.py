@@ -140,7 +140,7 @@ The bot can notify others when you are away.""",
 /get name — Retrieve a note
 /notes — List saved notes
 /clear name — Delete a note\n/removeallnotes confirm — Group-owner-only removal of all notes
-/filter keyword [reply] — Add an automatic reply
+/filter keyword — Save a text/media reply with safe URL buttons\n/filters — List custom filters
 /stop keyword — Remove a filter""",
     "HELP_SPEECH": f"""<b>SPEECH TOOLS</b>
 
