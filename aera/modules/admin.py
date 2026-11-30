@@ -6,6 +6,7 @@ for BKL's Pyrogram + MongoDB runtime.
 from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
 from pyrogram.errors import RPCError
+from pyrogram.types import ChatPrivileges
 import tempfile
 from aera import aera
 
@@ -68,13 +69,30 @@ async def promote_member(_, message):
     if not user:
         return await message.reply_text("Reply to a member or provide their user ID.")
     try:
-        await aera.promote_chat_member(
-            message.chat.id, user.id,
-            can_change_info=False, can_delete_messages=True,
-            can_invite_users=True, can_restrict_members=True,
-            can_pin_messages=True, can_promote_members=False,
-            can_manage_video_chats=True,
+        actor = await _member(message.chat.id, message.from_user.id)
+        bot = await _member(message.chat.id, aera.me.id)
+        actor_priv = getattr(actor, "privileges", None)
+        bot_priv = getattr(bot, "privileges", None)
+        def allowed(right):
+            actor_ok = actor.status == ChatMemberStatus.OWNER or bool(getattr(actor_priv, right, False))
+            bot_ok = bot.status == ChatMemberStatus.OWNER or bool(getattr(bot_priv, right, False))
+            return actor_ok and bot_ok
+        privileges = ChatPrivileges(
+            can_manage_chat=True,
+            can_delete_messages=allowed("can_delete_messages"),
+            can_manage_video_chats=allowed("can_manage_video_chats"),
+            can_restrict_members=allowed("can_restrict_members"),
+            can_promote_members=False,
+            can_change_info=False,
+            can_invite_users=allowed("can_invite_users"),
+            can_pin_messages=allowed("can_pin_messages"),
+            is_anonymous=False,
         )
+        if not any((privileges.can_delete_messages, privileges.can_manage_video_chats,
+                    privileges.can_restrict_members, privileges.can_invite_users,
+                    privileges.can_pin_messages)):
+            return await message.reply_text("You and the bot do not share any promotable admin rights.")
+        await aera.promote_chat_member(message.chat.id, user.id, privileges=privileges)
         await message.reply_text(f"Promoted {user.mention} to admin.")
     except RPCError as exc:
         await message.reply_text(f"Promotion failed: {exc}")
@@ -87,13 +105,14 @@ async def demote_member(_, message):
     if not user:
         return await message.reply_text("Reply to an admin or provide their user ID.")
     try:
-        await aera.promote_chat_member(
-            message.chat.id, user.id,
-            can_change_info=False, can_delete_messages=False,
-            can_invite_users=False, can_restrict_members=False,
-            can_pin_messages=False, can_promote_members=False,
-            can_manage_video_chats=False,
+        privileges = ChatPrivileges(
+            can_manage_chat=False, can_delete_messages=False,
+            can_manage_video_chats=False, can_restrict_members=False,
+            can_promote_members=False, can_change_info=False,
+            can_post_messages=False, can_edit_messages=False,
+            can_invite_users=False, can_pin_messages=False, is_anonymous=False,
         )
+        await aera.promote_chat_member(message.chat.id, user.id, privileges=privileges)
         await message.reply_text(f"Demoted {user.mention}.")
     except RPCError as exc:
         await message.reply_text(f"Demotion failed: {exc}")
