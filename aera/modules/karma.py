@@ -6,8 +6,8 @@ from pyrogram.errors import RPCError
 from aera import aera
 from aera.database.aera import karma as karma_store, karma_votes
 
-UPVOTE = re.compile(r"^(?:\+|\+\+|\+1|thx|tnx|ty|thank you|thanks|thanx|cool|good|👍)$", re.I)
-DOWNVOTE = re.compile(r"^(?:-|--|-1|👎)$", re.I)
+UPVOTE = r"^(?:\+|\+\+|\+1|thx|tnx|ty|thank you|thanks|thanx|cool|good|👍)$"
+DOWNVOTE = r"^(?:-|--|-1|👎)$"
 
 async def _apply_vote(message, value):
     if not message.from_user or not message.reply_to_message or not message.reply_to_message.from_user:
@@ -36,11 +36,11 @@ async def _apply_vote(message, value):
     action = "increased" if delta > 0 else "decreased"
     await message.reply_text(f"Karma {action} for {target.mention}. Total: {points}")
 
-@aera.on_message(filters.group & filters.text & filters.reply & filters.incoming & filters.regex(UPVOTE))
+@aera.on_message(filters.group & filters.text & filters.reply & filters.incoming & filters.regex(UPVOTE, flags=re.I))
 async def upvote(_, message):
     await _apply_vote(message, 1)
 
-@aera.on_message(filters.group & filters.text & filters.reply & filters.incoming & filters.regex(DOWNVOTE))
+@aera.on_message(filters.group & filters.text & filters.reply & filters.incoming & filters.regex(DOWNVOTE, flags=re.I))
 async def downvote(_, message):
     await _apply_vote(message, -1)
 
@@ -49,7 +49,7 @@ async def karma_command(_, message):
     if message.reply_to_message and message.reply_to_message.from_user:
         target = message.reply_to_message.from_user
         record = await karma_store.find_one({"chat_id": message.chat.id, "user_id": target.id}) or {}
-        return await message.reply_text(f"{target.mention} has {int(record.get(chr(112)+chr(111)+chr(105)+chr(110)+chr(116)+chr(115), 0))} karma point(s).")
+        return await message.reply_text(f"{target.mention} has {int(record.get("points", 0))} karma point(s).")
     cursor = karma_store.find({"chat_id": message.chat.id}).sort("points", -1).limit(10)
     lines = []
     async for record in cursor:
