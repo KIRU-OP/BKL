@@ -89,7 +89,8 @@ async def translate_text(_, message: Message):
 
         await status.edit_text(
             f"<b>Translation</b> ({html.escape(str(detected))} → {html.escape(target)})\n\n"
-            f"{html.escape(translated)}"
+            f"{html.escape(translated)}",
+            parse_mode=ParseMode.HTML,
         )
     except (httpx.HTTPError, ValueError, TypeError, IndexError) as exc:
         await status.edit_text(f"Translation failed: {html.escape(str(exc)[:220])}")
