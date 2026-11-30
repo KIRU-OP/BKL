@@ -108,6 +108,13 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn('m.command[1].lower() != "confirm"', handler)
         self.assertIn("approval_store.delete_many", handler)
 
+    def test_blacklist_entry_count_and_word_length_are_bounded(self):
+        source = read_source("aera/modules/group_extras.py")
+        self.assertIn("MAX_BLACKLIST_ENTRIES = 100", source)
+        self.assertIn("MAX_BLACKLIST_WORD_LENGTH = 64", source)
+        self.assertIn("count >= MAX_BLACKLIST_ENTRIES", source)
+        self.assertIn("len(value) > MAX_BLACKLIST_WORD_LENGTH", source)
+
     def test_group_lock_and_blacklist_listing_are_admin_only_and_bounded(self):
         source = read_source("aera/modules/group_extras.py")
         locks = source.split("async def list_locks", 1)[1].split("\n@", 1)[0]
