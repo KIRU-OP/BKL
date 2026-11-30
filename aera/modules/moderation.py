@@ -10,7 +10,7 @@ from pyrogram.errors import RPCError
 from pyrogram.types import ChatPermissions, Message
 
 from aera import aera
-from aera.database.aera import warnings as warn_store, action_logs as action_logs_store
+from aera.database.aera import warnings as warn_store, action_logs as action_logs_store, group_settings
 
 
 async def _log_action(message: Message, action: str, target_id: int, details: str = ""):
@@ -22,6 +22,18 @@ async def _log_action(message: Message, action: str, target_id: int, details: st
         "details": details[:500],
         "created_at": datetime.now(timezone.utc),
     })
+    config = await group_settings.find_one({"_id": message.chat.id}) or {}
+    log_channel = config.get("log_channel")
+    if log_channel:
+        try:
+            await aera.send_message(
+                int(log_channel),
+                f"Aera moderation log\\nChat: {message.chat.title or message.chat.id} ({message.chat.id})\\n"
+                f"Action: {action}\\nActor: {message.from_user.id if message.from_user else 0}\\n"
+                f"Target: {target_id}\\nDetails: {details[:500]}",
+            )
+        except RPCError:
+            pass
 
 
 async def _admin(chat_id: int, user_id: int) -> bool:
