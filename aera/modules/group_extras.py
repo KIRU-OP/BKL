@@ -5,7 +5,7 @@ from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
 from pyrogram.errors import RPCError
 from aera import aera
-from aera.database.gojo import (
+from aera.database.aera import (
     group_settings as settings,
     custom_filters as filters_store,
     blacklist as blacklist_store,
