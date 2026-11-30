@@ -8,10 +8,10 @@ from pyrogram.enums import ChatType
 from pyrogram.types import InlineKeyboardMarkup, Message
 
 from config import OWNER_USERNAME
-from AarohiX import AarohiX
-from AarohiX.database.chats import add_served_chat
-from AarohiX.database.users import add_served_user
-from AarohiX.modules.helpers import PNG_BTN
+from aera import aera
+from aera.database.chats import add_served_chat
+from aera.database.users import add_served_user
+from aera.modules.helpers import PNG_BTN
 
 
 #----------------IMG-------------#
@@ -52,7 +52,7 @@ STICKER = [
 
 
 
-@AarohiX.on_cmd("ping")
+@aera.on_cmd("ping")
 async def ping(_, message: Message):
     await message.reply_sticker(sticker=random.choice(STICKER))
     start = datetime.now()
@@ -67,7 +67,7 @@ async def ping(_, message: Message):
 
     ms = (datetime.now() - start).microseconds / 1000
     await loda.edit_text(
-        text=f"нey вαву!!\n{AarohiX.name} ιѕ alιve 🥀 αnd worĸιng ғιne wιтн a pιng oғ\n➥ `{ms}` ms\n\n<b>|| мαdє ωιтн ❣️ ву [𝐕 𝚬 𝚴 𝚶 𝚳 ⴕ](https://t.me/{OWNER_USERNAME}) ||</b>",
+        text=f"нey вαву!!\n{aera.name} ιѕ alιve 🥀 αnd worĸιng ғιne wιтн a pιng oғ\n➥ `{ms}` ms\n\n<b>|| мαdє ωιтн ❣️ ву [𝐕 𝚬 𝚴 𝚶 𝚳 ⴕ](https://t.me/{OWNER_USERNAME}) ||</b>",
         reply_markup=InlineKeyboardMarkup(PNG_BTN),
     )
     if message.chat.type == ChatType.PRIVATE:

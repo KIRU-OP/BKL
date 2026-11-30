@@ -3,9 +3,9 @@ from pyrogram.types import CallbackQuery, InlineKeyboardMarkup
 
 from config import OWNER_USERNAME, SUPPORT_GRP
 
-from AarohiX import AarohiX
-from AarohiX.database import dil
-from AarohiX.modules.helpers import (
+from aera import aera
+from aera.database import dil
+from aera.modules.helpers import (
     ABOUT_BTN,
     ABOUT_READ,
     ADMIN_READ,
@@ -22,7 +22,7 @@ from AarohiX.modules.helpers import (
 )
 
 
-@AarohiX.on_callback_query()
+@aera.on_callback_query()
 async def cb_handler(_, query: CallbackQuery):
     if query.data == "HELP":
         await query.message.edit_text(

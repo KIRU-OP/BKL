@@ -1,6 +1,6 @@
-# Aarohi Hindi female voice (IISc SYSPIN)
+# aera Hindi female voice (IISc SYSPIN)
 
-Aarohi can use the single-speaker Hindi female VITS voice trained by the IISc SYSPIN project. The source recordings are studio-recorded human speech; generated replies are still TTS, not live recordings or a celebrity voice.
+aera can use the single-speaker Hindi female VITS voice trained by the IISc SYSPIN project. The source recordings are studio-recorded human speech; generated replies are still TTS, not live recordings or a celebrity voice.
 
 ## Licence and attribution
 
@@ -16,7 +16,7 @@ Keep the attribution above when redistributing or documenting this voice integra
 
 ## Install the local speech server
 
-Run these commands as the same Linux account that will run Aarohi:
+Run these commands as the same Linux account that will run aera:
 
 ```bash
 python3 -m pip install --user pipx
@@ -32,9 +32,9 @@ Start the local server in its own terminal:
 ~/.local/bin/bolo serve
 ```
 
-Bolo serves its OpenAI-compatible speech API at `http://127.0.0.1:8000` by default. Keep it running while Aarohi is online. It is local to the VPS; do not expose port 8000 publicly.
+Bolo serves its OpenAI-compatible speech API at `http://127.0.0.1:8000` by default. Keep it running while aera is online. It is local to the VPS; do not expose port 8000 publicly.
 
-## Configure Aarohi
+## Configure aera
 
 Add these settings to the private `.env` file (do not commit secrets):
 
@@ -56,8 +56,8 @@ After starting Bolo, test its speech endpoint:
 curl -sS http://127.0.0.1:8000/v1/audio/speech \
   -H 'Content-Type: application/json' \
   -d '{"model":"syspin-hi-female","input":"नमस्ते, मैं आरोही हूँ।","response_format":"mp3"}' \
-  -o /tmp/aarohi-syspin-test.mp3
-file /tmp/aarohi-syspin-test.mp3
+  -o /tmp/aera-syspin-test.mp3
+file /tmp/aera-syspin-test.mp3
 ```
 
-Then start/restart Aarohi normally. A live VPS test is still required to confirm the model loads and the audio sounds right on that machine.
+Then start/restart aera normally. A live VPS test is still required to confirm the model loads and the audio sounds right on that machine.

@@ -1,4 +1,4 @@
-from AarohiX import db
+from aera import db
 
 chatsdb = db.chatsdb
 

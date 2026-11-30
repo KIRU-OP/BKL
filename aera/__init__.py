@@ -22,10 +22,10 @@ mongo = MongoCli(config.MONGO_URL)
 db = mongo.Anonymous
 OWNER = config.OWNER_ID
 
-class AarohiX(Client):
+class aera(Client):
     def __init__(self):
         super().__init__(
-            name="AarohiX",
+            name="aera",
             api_id=config.API_ID,
             api_hash=config.API_HASH,
             lang_code="en",
@@ -45,4 +45,4 @@ class AarohiX(Client):
         await super().stop()
 
 
-AarohiX = AarohiX()
+aera = aera()

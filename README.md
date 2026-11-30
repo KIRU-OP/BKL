@@ -13,18 +13,18 @@
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
 
 <p align="center">
-<a href="https://github.com/stkeditz/AAROHIxCHATBOTv2/stargazers"><img src="https://img.shields.io/github/stars/stkeditz/AAROHIxCHATBOTv2?color=darkred&logo=github&logoColor=darkred&style=for-the-badge" alt="Stars" /></a>
-<a href="https://github.com/stkeditz/AAROHIxCHATBOTv2/network/members"> <img src="https://img.shields.io/github/forks/stkeditz/AAROHIxCHATBOTv2?color=darkred&logo=github&logoColor=darkred&style=for-the-badge" /></a>
-<a href="https://github.com/stkeditz/AAROHIxCHATBOTv2/blob/master/LICENSE"> <img src="https://img.shields.io/badge/License-MIT-darkred?style=for-the-badge" alt="License" /> </a>
+<a href="https://github.com/stkeditz/aeraxCHATBOTv2/stargazers"><img src="https://img.shields.io/github/stars/stkeditz/aeraxCHATBOTv2?color=darkred&logo=github&logoColor=darkred&style=for-the-badge" alt="Stars" /></a>
+<a href="https://github.com/stkeditz/aeraxCHATBOTv2/network/members"> <img src="https://img.shields.io/github/forks/stkeditz/aeraxCHATBOTv2?color=darkred&logo=github&logoColor=darkred&style=for-the-badge" /></a>
+<a href="https://github.com/stkeditz/aeraxCHATBOTv2/blob/master/LICENSE"> <img src="https://img.shields.io/badge/License-MIT-darkred?style=for-the-badge" alt="License" /> </a>
 <a href="https://www.python.org/"> <img src="https://img.shields.io/badge/Written%20in-Python-darkred?style=for-the-badge&logo=python" alt="Python" /> </a>
 <a href="https://pypi.org/project/Pyrogram/"> <img src="https://img.shields.io/pypi/v/pyrogram?color=darkred&label=pyrogram&logo=python&logoColor=darkred&style=for-the-badge" /></a>
-<a href="https://github.com/stkeditz/AAROHIxCHATBOTv2/commits/stkeditz"> <img src="https://img.shields.io/github/last-commit/stkeditz/AAROHIxCHATBOTv2?color=darkred&logo=github&logoColor=darkred&style=for-the-badge" /></a>   
+<a href="https://github.com/stkeditz/aeraxCHATBOTv2/commits/stkeditz"> <img src="https://img.shields.io/github/last-commit/stkeditz/aeraxCHATBOTv2?color=darkred&logo=github&logoColor=darkred&style=for-the-badge" /></a>   
 <a href="https://GitHub.com/stkeditz"> <img src="http://ForTheBadge.com/images/badges/built-with-love.svg" alt="built-with-love"></a>
 </p>
 
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
 
-<img src="https://readme-typing-svg.herokuapp.com?color=FF0000&width=420&lines=Aarohi+Chat+Bot+For+Telegram+Groups+Feature;Managed+by+DiL%E2%9D%A4%EF%B8%8F"> 
+<img src="https://readme-typing-svg.herokuapp.com?color=FF0000&width=420&lines=aera+Chat+Bot+For+Telegram+Groups+Feature;Managed+by+DiL%E2%9D%A4%EF%B8%8F"> 
 
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
 
@@ -38,7 +38,7 @@
     ─「 ❣️ᴅᴇᴩʟᴏʏ ᴏɴ ʜᴇʀᴏᴋᴜ❣️ 」─
 </h3>
 
-<p align="center"><a href="https://dashboard.heroku.com/new?template=https://github.com/stkeditz/AAROHIxCHATBOTv2"> <img src="https://img.shields.io/badge/Deploy%20On%20Heroku-darkred?style=for-the-badge&logo=heroku" width="220" height="38.45"/></a></p>
+<p align="center"><a href="https://dashboard.heroku.com/new?template=https://github.com/stkeditz/aeraxCHATBOTv2"> <img src="https://img.shields.io/badge/Deploy%20On%20Heroku-darkred?style=for-the-badge&logo=heroku" width="220" height="38.45"/></a></p>
 <h3 align="center">
 
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
@@ -46,11 +46,11 @@
     ─「 ᴅᴇᴩʟᴏʏ ᴏɴ ʟᴏᴄᴀʟ ʜᴏsᴛ/ ᴠᴘs 」─
 </h3>
 
-- Get your [Necessary Variables](https://github.com/stkeditz/AAROHIxCHATBOTv2/blob/main/sample.env)
+- Get your [Necessary Variables](https://github.com/stkeditz/aeraxCHATBOTv2/blob/main/sample.env)
 - Upgrade and Update by :
 `sudo apt-get update && sudo apt-get upgrade -y`
 - Clone the repository by :
-`git clone https://github.com/stkeditz/AAROHIxCHATBOTv2 && cd AAROHIxCHATBOTv2`
+`git clone https://github.com/stkeditz/aeraxCHATBOTv2 && cd aeraxCHATBOTv2`
 - Install requirements by :
 `pip3 install -U -r requirements.txt`
 - Fill your variables in the env by :
@@ -83,7 +83,7 @@ Press `Ctrl+C` when you're done with editing env and `:wq` to save the env<br>
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
 
 
-### Aarohi voice notes
+### aera voice notes
 
 For the licensed IISc SYSPIN Hindi female voice model and local Bolo TTS setup, see [docs/VOICE_SETUP.md](docs/VOICE_SETUP.md).
 
@@ -118,4 +118,4 @@ For the licensed IISc SYSPIN Hindi female voice model and local Bolo TTS setup, 
 
 <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
 
-- <b> ᴠᴇʀʏ sᴩᴇᴄɪᴀʟ ᴛʜᴀɴᴋs ᴛᴏ [sᴀɢᴀʀ](https://github.com/stkeditz) ғᴏʀ [ᴅɪʟ ᴍᴜsɪᴄ ʙᴏᴛ](https://github.com/stkeditz/AAROHIxMUSICv2) </b>
+- <b> ᴠᴇʀʏ sᴩᴇᴄɪᴀʟ ᴛʜᴀɴᴋs ᴛᴏ [sᴀɢᴀʀ](https://github.com/stkeditz) ғᴏʀ [ᴅɪʟ ᴍᴜsɪᴄ ʙᴏᴛ](https://github.com/stkeditz/aeraxMUSICv2) </b>

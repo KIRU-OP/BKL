@@ -16,8 +16,8 @@ from pyrogram.types import (
 )
 
 from config import AI_MODEL
-from AarohiX import LOGGER, OWNER, AarohiX
-from AarohiX.ai import ask_ai, chat_models, image_models, make_image, make_voice
+from aera import LOGGER, OWNER, aera
+from aera.ai import ask_ai, chat_models, image_models, make_image, make_voice
 
 # Local JSON storage (no MongoDB): {"<chat_id>": {enabled, model, msgs}}
 DATA_FILE = os.path.join("data", "ai_chats.json")
@@ -49,7 +49,7 @@ AUTO_COOLDOWN = 20   # seconds, ek group me auto-reply ke beech gap (spam se bac
 AUTO_MAX_LEN = 200   # isse lambe messages pe auto-reply nahi
 _last_auto: dict = {}
 
-# Aarohi may occasionally share a voice note naturally, without being asked.
+# aera may occasionally share a voice note naturally, without being asked.
 SPONTANEOUS_VOICE_CHANCE = 0.04  # 4% of eligible replies
 SPONTANEOUS_VOICE_COOLDOWN = 1800  # at most once per chat every 30 minutes
 _last_spontaneous_voice: dict = {}
@@ -101,7 +101,7 @@ async def can_manage(client: Client, m: Message) -> bool:
 
 
 # ---------- group on/off ----------
-@AarohiX.on_message(filters.command("chatbot") & filters.group)
+@aera.on_message(filters.command("chatbot") & filters.group)
 async def chatbot_menu(client: Client, m: Message):
     if not await can_manage(client, m):
         return await m.reply_text("Sirf admins ye command use kar sakte hain.")
@@ -112,7 +112,7 @@ async def chatbot_menu(client: Client, m: Message):
     )
 
 
-@AarohiX.on_callback_query(filters.regex("^ai_(on|off)$"), group=-1)
+@aera.on_callback_query(filters.regex("^ai_(on|off)$"), group=-1)
 async def chatbot_toggle(client: Client, q: CallbackQuery):
     if not await is_admin(client, q.message.chat.id, q.from_user.id):
         return await q.answer("Sirf admins ye badal sakte hain.", show_alert=True)
@@ -124,7 +124,7 @@ async def chatbot_toggle(client: Client, q: CallbackQuery):
 
 
 # ---------- memory / model / image ----------
-@AarohiX.on_message(filters.command("reset"))
+@aera.on_message(filters.command("reset"))
 async def reset_memory(client: Client, m: Message):
     if not await can_manage(client, m):
         return await m.reply_text("Sirf admins memory clear kar sakte hain.")
@@ -133,7 +133,7 @@ async def reset_memory(client: Client, m: Message):
     await m.reply_text("Memory clear ho gayi 🧹")
 
 
-@AarohiX.on_message(filters.command("models"))
+@aera.on_message(filters.command("models"))
 async def models_cmd(_, m: Message):
     try:
         names = await chat_models()
@@ -146,7 +146,7 @@ async def models_cmd(_, m: Message):
     )
 
 
-@AarohiX.on_message(filters.command("model"))
+@aera.on_message(filters.command("model"))
 async def model_cmd(client: Client, m: Message):
     doc = await get_doc(m.chat.id)
     if len(m.command) < 2:
@@ -164,7 +164,7 @@ async def model_cmd(client: Client, m: Message):
     await m.reply_text(f"Model set: `{name}`")
 
 
-@AarohiX.on_message(filters.command("image"))
+@aera.on_message(filters.command("image"))
 async def image_cmd(client: Client, m: Message):
     args = m.command[1:]
     try:
@@ -198,14 +198,14 @@ async def image_cmd(client: Client, m: Message):
 
 # ---------- the AI chat itself ----------
 def is_addressed(client: Client, m: Message) -> bool:
-    """Private: always. Groups: reply to the bot, @mention, or message starting with 'aarohi'."""
+    """Private: always. Groups: reply to the bot, @mention, or message starting with 'aera'."""
     if m.chat.type == ChatType.PRIVATE:
         return True
     r = m.reply_to_message
     if r and r.from_user and r.from_user.id == client.me.id:
         return True
     text = (m.text or "").lower()
-    return f"@{client.me.username}".lower() in text or text.startswith("aarohi")
+    return f"@{client.me.username}".lower() in text or text.startswith("aera")
 
 
 def is_auto_trigger(client: Client, m: Message, text: str) -> bool:
@@ -224,7 +224,7 @@ def _tag(user) -> str:
     return f'<a href="tg://user?id={user.id}">{html.escape(user.first_name or "dost")}</a>'
 
 
-@AarohiX.on_message(filters.text & ~filters.bot & ~filters.via_bot, group=4)
+@aera.on_message(filters.text & ~filters.bot & ~filters.via_bot, group=4)
 async def chatbot_ai(client: Client, m: Message):
     text = m.text.strip()
     if not text or text[0] in "/!?#.":

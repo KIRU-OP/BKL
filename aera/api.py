@@ -1,4 +1,4 @@
-"""AarohiX/ai.py - AI helper for chatbot.py (OpenAI-compatible API)."""
+"""aera/ai.py - AI helper for chatbot.py (OpenAI-compatible API)."""
 import io
 import base64
 

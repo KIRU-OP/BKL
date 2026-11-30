@@ -1,10 +1,10 @@
 from pyrogram import filters
 from pyrogram.enums import ParseMode
 
-from AarohiX import AarohiX
+from aera import aera
 
 
-@AarohiX.on_cmd("id")
+@aera.on_cmd("id")
 async def getid(client, message):
     chat = message.chat
     your_id = message.from_user.id

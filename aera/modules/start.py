@@ -6,10 +6,10 @@ from pyrogram.enums import ChatType
 from pyrogram.errors import PeerIdInvalid
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
-from AarohiX import LOGGER, AarohiX
-from AarohiX.database.chats import add_served_chat
-from AarohiX.database.users import add_served_user
-from AarohiX.modules.helpers import (
+from aera import LOGGER, aera
+from aera.database.chats import add_served_chat
+from aera.database.users import add_served_user
+from aera.modules.helpers import (
     CLOSE_BTN,
     DEV_OP,
     HELP_BTN,
@@ -96,7 +96,7 @@ async def _remember(m: Message):
 
 # ---------------- COMMANDS ---------------- #
 
-@AarohiX.on_cmd(["start", "aistart"])
+@aera.on_cmd(["start", "aistart"])
 async def start(_, m: Message):
     await _remember(m)
 
@@ -120,7 +120,7 @@ async def start(_, m: Message):
 
         member_name = m.from_user.first_name if m.from_user else "there"
         welcome_caption = (
-            f"✨ **Welcome to {AarohiX.name}**\n"
+            f"✨ **Welcome to {aera.name}**\n"
             f"👤 **{member_name}**\n\n"
             "A little space for good conversations, interesting moments, and endless fun.\n\n"
             "Take your time, explore around, and make yourself comfortable. ♡\n\n"
@@ -131,8 +131,8 @@ async def start(_, m: Message):
         await reply_photo_safe(m, caption=START, rows=HELP_START)
 
 
-@AarohiX.on_cmd("help")
-async def help(client: AarohiX, m: Message):
+@aera.on_cmd("help")
+async def help(client: aera, m: Message):
     await _remember(m)
 
     if m.chat.type == ChatType.PRIVATE:
@@ -145,7 +145,7 @@ async def help(client: AarohiX, m: Message):
         )
 
 
-@AarohiX.on_cmd("repo")
+@aera.on_cmd("repo")
 async def repo(_, m: Message):
     await m.reply_text(
         text=SOURCE_READ,
@@ -154,7 +154,7 @@ async def repo(_, m: Message):
     )
 
 
-@AarohiX.on_message(filters.new_chat_members)
+@aera.on_message(filters.new_chat_members)
 async def welcome(_, m: Message):
     for member in m.new_chat_members:
         try:

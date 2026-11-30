@@ -1,14 +1,14 @@
 from pyrogram.types import InlineKeyboardButton
 
 from config import SUPPORT_GRP, UPDATE_CHNL
-from AarohiX import OWNER
-from AarohiX import AarohiX
+from aera import OWNER
+from aera import aera
 
 DEV_OP = [
     [
         InlineKeyboardButton(
             text="• ᴀᴅᴅ ᴍᴇ ʙᴀʙʏ •",
-            url=f"https://t.me/{AarohiX.username}?startgroup=true",
+            url=f"https://t.me/{aera.username}?startgroup=true",
         ),
     ],
     [
@@ -28,7 +28,7 @@ PNG_BTN = [
     [
         InlineKeyboardButton(
             text="😍 ᴀᴅᴅ ᴍᴇ ʙᴀʙʏ 😍",
-            url=f"https://t.me/{AarohiX.username}?startgroup=true",
+            url=f"https://t.me/{aera.username}?startgroup=true",
         ),
     ],
     [
@@ -107,7 +107,7 @@ HELP_START = [
 HELP_BUTN = [
     [
         InlineKeyboardButton(
-            text="« ʜᴇʟᴘ »", url=f"https://t.me/{AarohiX.username}?start=help"
+            text="« ʜᴇʟᴘ »", url=f"https://t.me/{aera.username}?start=help"
         ),
         InlineKeyboardButton(text="⦿ ᴄʟᴏsᴇ ⦿", callback_data="CLOSE"),
     ],
