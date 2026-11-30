@@ -9,7 +9,7 @@ from aera.database import dil
 from aera.modules.helpers import (
     ABOUT_BTN,
     ABOUT_READ,
-    ADMIN_READ,
+    ADMIN_READ,\n    ADMIN_HELP_BTN,\n    ADMIN_COMMAND_BACK,\n    ADMIN_COMMAND_PAGES,
     BACK,
     CHATBOT_BACK,
     CHATBOT_READ,
