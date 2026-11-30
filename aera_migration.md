@@ -226,3 +226,9 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add MongoDB-backed /karma with one persistent vote per voter/target/group; repeated votes do not inflate points and voters may change their vote.
 - [x] Add /react using a curated non-violent text reaction set.
 - [ ] Run concurrent-vote and Telegram handler tests in a disposable group.
+
+## Moderation event logging
+
+- [x] Add /setlog, /log, and /unsetlog backed by the existing group_settings MongoDB collection.
+- [x] Forward moderation actions to the configured channel while retaining the MongoDB action audit trail.
+- [ ] Test channel posting rights and recovery after a log channel is deleted or the bot is removed.
