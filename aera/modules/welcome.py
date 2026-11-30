@@ -26,7 +26,7 @@ async def _is_admin(chat_id: int, user_id: int) -> bool:
 def _extract_media(source: Message):
     if not source:
         return None, None
-    for kind in ("photo", "animation", "video", "document", "audio", "voice"):
+    for kind in ("photo", "animation", "video", "document", "audio", "voice", "video_note", "sticker"):
         media = getattr(source, kind, None)
         if media:
             return kind, media.file_id
@@ -87,19 +87,28 @@ async def _send_configured(message: Message, user, doc, goodbye=False):
         "document": aera.send_document,
         "audio": aera.send_audio,
         "voice": aera.send_voice,
+        "video_note": aera.send_video_note,
+        "sticker": aera.send_sticker,
     }
     sender = senders.get(kind)
     if sender and file_id:
         kwargs = {
             "chat_id": message.chat.id,
             kind: file_id,
-            "caption": rendered,
-            "parse_mode": ParseMode.HTML,
             "reply_to_message_id": message.id,
         }
+        if kind not in ("video_note", "sticker"):
+            kwargs["caption"] = rendered
+            kwargs["parse_mode"] = ParseMode.HTML
         if keyboard:
             kwargs["reply_markup"] = keyboard
         await sender(**kwargs)
+        if kind in ("video_note", "sticker"):
+            await message.reply_text(
+                rendered,
+                parse_mode=ParseMode.HTML,
+                disable_web_page_preview=True,
+            )
         return
     await message.reply_text(
         rendered,
