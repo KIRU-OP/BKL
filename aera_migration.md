@@ -368,3 +368,56 @@ Audit follow-up checklist:
 - [ ] Finish a command-by-command parity matrix for every consolidated/renamed module.
 - [ ] Complete the SQL-to-MongoDB mapping with collection names, document keys, indexes, and migration safety notes.
 - [ ] Add isolated tests for all newly ported modules and run a disposable Telegram-group smoke test.
+
+
+## SQL persistence and helper-file audit (30 Nov 2026)
+
+The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (including its package initializer) and 3 in `modules/sql_extended/`. The following is the feature-level mapping; it does not mean the original SQL code is copied.
+
+| Upstream persistence file | Aera mapping | Audit status |
+|---|---|---|
+| `afk_sql.py` | `aera.database.aera.afk` / `aera/modules/afk.py` | Mapped; behavior parity pending |
+| `aihelp_sql.py` | `ai_chats` and chatbot model/session handling | Partial; inspect legacy session semantics |
+| `antiflood_sql.py` | `antiflood_settings`, `antiflood_events` | Mapped; behavior parity pending |
+| `approve_sql.py` | `approvals` / `group_extras.py` | Mapped; behavior parity pending |
+| `blacklist_sql.py` | `blacklist` / `group_extras.py` | Mapped; behavior parity pending |
+| `blacklistusers_sql.py` | No global ignored-user command store yet | Missing; central command interception design required |
+| `blsticker_sql.py` | `blacklisted_stickers` / `sticker_blacklist.py` | Mapped; behavior parity pending |
+| `chatbot_sql.py` | `ai_chats` / `chatbot_mongo.py` | Partial; duplicate legacy session API needs reconciliation |
+| `cleaner_sql.py` | `/del`, bounded `/purge`, moderation log | Partial; automatic clean-service preferences missing |
+| `connection_sql.py` | `connections` / `connection_manager.py` | Partial; history and remote command proxy not ported |
+| `cust_filters_sql.py` | `custom_filters` / `group_extras.py` | Mapped; note buttons and filter modes need parity review |
+| `disable_sql.py` | No central disabled-command registry | Deferred; central dispatch interception required |
+| `feds_sql.py` | `federations`, `federation_bans` / `federations.py` | Partial; owner transfer and parity tests remain |
+| `global_bans_sql.py` | `global_bans` / `global_bans.py` | Mapped; behavioral tests pending |
+| `locks_sql.py` | `group_settings.locks` / `group_extras.py` | Partial; complete lock/restriction matrix needed |
+| `log_channel_sql.py` | `group_settings.log_channel` / `log_channel.py` | Mapped; runtime rights tests pending |
+| `notes_sql.py` | `notes` / `notes.py` | Mapped; buttons/media note parity incomplete |
+| `reporting_sql.py` | `reports` and group settings / `group_extras.py` | Partial; report preferences and notifications need audit |
+| `rss_sql.py` | No RSS command module exists in upstream tree; no Aera RSS collection | Unmapped; decide whether a new RSS reader is in scope |
+| `rules_sql.py` | `group_settings.rules` / `group_extras.py` | Mapped; parity pending |
+| `userinfo_sql.py` | `user_profiles` / `profile.py` and `group_extras.py` | Partial; profile field parity incomplete |
+| `users_sql.py` | Basic user lookup and profile collections | Partial; user/chat registry and broadcast intentionally not copied as-is |
+| `warns_sql.py` | `warnings` / `moderation.py` | Mapped; warn filters/strength need parity review |
+| `welcome_sql.py` | `welcome` / `welcome.py` | Partial; full button/media/goodbye settings audit needed |
+| `forceSubscribe_sql.py` | No Aera force-subscribe feature | Missing; optional feature requires channel-ownership and join-check design |
+| `night_mode_sql.py` | No Aera scheduled night-mode feature | Missing; schedule/timezone behavior requires a separate port |
+| `nsfw_watch_sql.py` | No Aera equivalent | Intentionally excluded from this teen-safe bot scope |
+| `sql/__init__.py` | Motor/MongoDB startup in `aera/__init__.py` and `aera/database/aera.py` | Replaced; no SQLAlchemy session is used |
+
+### Shared helper audit
+
+| Upstream helper | Aera equivalent / decision | Status |
+|---|---|---|
+| `alternate.py` | Pyrogram client methods and chat actions | Replaced by native API |
+| `chat_status.py` | Permission checks distributed across `admin.py`, `moderation.py`, and `group_extras.py` | Partial; centralize and test shared rights helpers |
+| `extraction.py` | Target parsing helpers in admin/moderation/group modules | Partial; consolidate parsing and test edge cases |
+| `filters.py` | Pyrogram-native filters | Replaced by native API |
+| `handlers.py` | Pyrogram handler registration and `aera/modules/__init__.py` | Replaced by native API |
+| `misc.py` | Inline help/callback and utility functions | Partial; pagination/keyboard parity remains |
+| `msg_types.py` | Notes, welcome, and custom-filter storage/rendering | Partial; media/button type parity remains |
+| `regex_helper.py` | No direct equivalent identified | Pending review; only add if a current feature needs it |
+| `string_handling.py` | Telegram HTML/Markdown formatting helpers | Partial; test escaping and entity conversion |
+| `telethn/chatstatus.py` | Pyrogram membership/permission checks | Replaced by native API; parity tests pending |
+| `helper_funcs/__init__.py`, `telethn/__init__.py` | Package markers only | No runtime port required |
+
