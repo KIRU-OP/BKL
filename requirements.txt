@@ -5,9 +5,7 @@ motor
 requests
 dnspython
 tgcrypto==1.2.2
-asyncio
 python-dotenv
 httpx
 edge-tts
-ffmpeg
 llm4free>=2026.11.3
