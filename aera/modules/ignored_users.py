@@ -110,4 +110,17 @@ async def stop_ignored_users(_, message: Message):
         raise StopPropagation
 
 
-__all__ = ["ignore_user", "notice_user", "ignored_list", "stop_ignored_users"]
+@aera.on_callback_query(group=-1)
+async def stop_ignored_callbacks(_, query):
+    user = query.from_user
+    if not user or user.is_bot or user.id == OWNER_ID:
+        return
+    if await ignored_users.find_one({"_id": user.id}, {"_id": 1}):
+        await query.answer("You cannot use Aera controls.", show_alert=True)
+        raise StopPropagation
+
+
+__all__ = [
+    "ignore_user", "notice_user", "ignored_list",
+    "stop_ignored_users", "stop_ignored_callbacks",
+]
