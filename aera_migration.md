@@ -192,8 +192,8 @@ already been ported.
 - [x] Identified the framework and persistence mismatch.
 - [~] Build a command/handler parity map for every upstream module — file inventory and feature-level SQL/helper mappings are documented; command-by-command coverage remains incomplete.
 - [x] First utility batch: add safe `/math` and `/calc`, `/factor`, `/sin`, `/cos`, `/tan`, `/arcsin`, `/arccos`, `/arctan`, `/abs`, and `/log` handlers; document them in Help.
-- [~] Port missing features in dependency-safe batches — initial ports: Wikipedia, text weather, Urban Dictionary, AniList anime/airing lookup, translation, local timezone search, geocoding, Pokedex lookup, Markdown formatting help, bounded safe ZIP utilities, and safe text-only fun commands; most upstream modules remain pending.
-- [~] Port required MongoDB collections and indexes — core moderation, notes, filters, approvals, reports, logs, speech, karma, and sticker blacklist collections are in `aera/database/aera.py`; remaining features pending.
+- [~] Port compatible features in dependency-safe batches — current ports include moderation, federations, global bans, connection history, ignored users, command controls, notes/media/buttons, welcome/goodbye media, warning filters, profiles, GitHub lookup, and utility modules; unsupported or intentionally deferred upstream modules are documented individually.
+- [~] Port required MongoDB collections and indexes — core moderation, notes, URL buttons, filters, approvals, reports, logs, speech, karma, stickers, ignored users, warning filters, connections/history, federations, and global bans are registered in `aera/database/aera.py`; remaining partial parity is tracked by module.
 - [~] Rebuild inline keyboards and callback routing in Pyrogram — help category callbacks and chatbot buttons exist; upstream note/welcome button parity remains.
 - [~] Validate Help commands against registered handlers — newly added admin, moderation, TTS, karma, sticker, and API commands are documented; full audit pending.
 - [x] Added `.github/workflows/aera-checks.yml`; GitHub Actions compiles the package and tests Pyrogram 2.0.106 admin API compatibility (successful test run: `91fdb193358b79e773ec3aafb40c0346270f1348`).
@@ -585,3 +585,18 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - `/setwelcome` and `/setgoodbye` accept a text template or a reply to a message containing photo, animation, video, document, audio, or voice media.
 - HTTP(S) URL buttons are preserved with bounded rows and button counts; callback-data buttons are not copied.
 - Welcome/goodbye reset commands remove only their own template/media/button fields, preserving the other configuration.
+
+
+## External validation still required
+
+The remaining seven unchecked items require access to the owner's live Telegram bot/group, VPS network, or provider credentials. They cannot be truthfully marked complete by repository-only CI:
+
+- Live moderation and TTS test in a Telegram group with the configured speech backend.
+- Log-channel posting/recovery after channel deletion or bot removal.
+- Sticker blacklist deletion permissions and MongoDB persistence in a test group.
+- Automatic warning/ban threshold and moderation log behavior in a test group.
+- Provider-specific API keys, quotas, and response formats using owner-managed credentials.
+- Nekobin availability from the owner's VPS and a real Telegram command test.
+- Final command registration/response smoke test in a Telegram chat.
+
+No tokens, API keys, or database credentials are requested or stored in this audit.
