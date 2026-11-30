@@ -68,14 +68,13 @@ HELP_PAGES = {
 /pin — Pin a replied message
 /unpin — Unpin the current message
 /invitelink — Get group invite link
-/title — Set an admin title
 /setgtitle — Change group title
 /setgpic — Set group photo (reply to photo)
 /delgpic — Remove group photo
 /setdescription — Set group description
 /title — Set a custom admin title
 /setlog channel_id — Connect moderation logs
-/log — Show the current log channel
+/logchannel — Show the current log channel
 /unsetlog — Disconnect moderation logs
 /admincache — Refresh and list current group admins""",
     "HELP_MOD": f"""<b>MODERATION</b>
@@ -91,6 +90,8 @@ HELP_PAGES = {
 /warns — Check warnings
 /resetwarns — Reset warnings
 /setwarnlimit 2-10 — Set the warning threshold
+/blackliststicker — Block a replied sticker
+/unblackliststicker — Remove sticker block
 /karma — Show karma or group leaderboard
 /del — Delete a replied message
 /purge [count] — Delete up to 100 messages from a replied message
