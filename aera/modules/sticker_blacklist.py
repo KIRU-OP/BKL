@@ -13,6 +13,17 @@ async def _admin(chat_id, user_id):
     except RPCError:
         return False
 
+
+async def _bot_can_delete(chat_id):
+    try:
+        member = await aera.get_chat_member(chat_id, aera.me.id)
+        if member.status == ChatMemberStatus.OWNER:
+            return True
+        privileges = getattr(member, "privileges", None)
+        return bool(privileges and privileges.can_delete_messages)
+    except RPCError:
+        return False
+
 @aera.on_message(filters.command("blackliststicker") & filters.group)
 async def blacklist_sticker(_, message):
     if not message.from_user or not await _admin(message.chat.id, message.from_user.id):
@@ -47,10 +58,11 @@ async def enforce_sticker_blacklist(_, message):
     found = await sticker_store.find_one(
         {"chat_id": message.chat.id, "file_unique_id": message.sticker.file_unique_id}
     )
-    if found:
-        try:
-            await message.delete()
-        except RPCError:
-            pass
+    if not found or not await _bot_can_delete(message.chat.id):
+        return
+    try:
+        await message.delete()
+    except RPCError:
+        pass
 
 __all__ = ["blacklist_sticker", "unblacklist_sticker", "enforce_sticker_blacklist"]
