@@ -87,7 +87,7 @@ HELP_PAGES = {
 /unmute — Unmute a member
 /gban user_id [reason] — Owner-only global ban
 /ungban user_id — Remove a global ban
-/gbanlist — List recent global bans (owner only)
+/gbanlist — List recent global bans (owner only)\n/ignore user_id [reason] — Owner-only global ignore\n/notice user_id — Remove a global ignore\n/ignoredlist — List ignored users (owner only)
 /newfed name — Create a federation (group owner)
 /joinfed id — Connect a group (group owner)
 /leavefed — Disconnect this group (group owner)
