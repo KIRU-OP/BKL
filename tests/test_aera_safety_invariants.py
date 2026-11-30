@@ -52,6 +52,12 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("limit(50)", source)
         self.assertIn("async def enforce_warn_filters", source)
 
+    def test_antiflood_checks_bot_restrict_permission_before_muting(self):
+        source = read_source("aera/modules/antiflood.py")
+        self.assertIn("async def _bot_can_restrict", source)
+        self.assertIn("privileges.can_restrict_members", source)
+        self.assertIn("if not await _bot_can_restrict(message.chat.id)", source)
+
     def test_approved_user_list_requires_group_admin(self):
         source = read_source("aera/modules/group_extras.py")
         handler = source.split("async def approved_list", 1)[1].split("\n@", 1)[0]
