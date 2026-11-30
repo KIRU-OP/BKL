@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 import httpx
 from pyrogram import filters
+from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 from aera import aera
@@ -51,7 +52,7 @@ async def weather_lookup(_, message: Message):
             f"💨 Wind: {html.escape(str(wind))} km/h\n\n"
             "<i>Source: wttr.in</i>"
         )
-        await status.edit_text(result)
+        await status.edit_text(result, parse_mode=ParseMode.HTML)
     except (httpx.HTTPError, ValueError, KeyError, IndexError) as exc:
         await status.edit_text(f"Weather lookup failed: {html.escape(str(exc)[:220])}")
 
