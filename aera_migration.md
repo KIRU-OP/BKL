@@ -140,33 +140,33 @@ already been ported.
 - [x] GojoRobot/truth_and_dare_string.py — unsafe prompt strings were replaced with curated age-appropriate prompts.
 - [~] GojoRobot/modules/modules.py — runtime load/unload of arbitrary modules is intentionally not ported; Aera uses a reviewed static module loader.
 - [x] GojoRobot/modules/nill/ — recursive upstream tree contains no files in this directory.
-- [ ] GojoRobot/modules/sql/afk_sql.py
-- [ ] GojoRobot/modules/sql/aihelp_sql.py
-- [ ] GojoRobot/modules/sql/antiflood_sql.py
-- [ ] GojoRobot/modules/sql/approve_sql.py
-- [ ] GojoRobot/modules/sql/blacklist_sql.py
+- [~] GojoRobot/modules/sql/afk_sql.py — mapped to `aera.database.aera.afk`; runtime and elapsed-time parity remain.
+- [~] GojoRobot/modules/sql/aihelp_sql.py — chatbot session collections mapped; legacy session-state parity remains.
+- [~] GojoRobot/modules/sql/antiflood_sql.py — mapped to `antiflood_settings` and `antiflood_events`; behavioral parity tests remain.
+- [~] GojoRobot/modules/sql/approve_sql.py — mapped to `approvals`; list and enforcement parity tests remain.
+- [~] GojoRobot/modules/sql/blacklist_sql.py — mapped to `blacklist`; command and filter parity review remains.
 - [x] GojoRobot/modules/sql/blacklistusers_sql.py — replaced by MongoDB `aera_ignored_users` and owner-only `/ignore` controls.
-- [ ] GojoRobot/modules/sql/blsticker_sql.py
-- [ ] GojoRobot/modules/sql/chatbot_sql.py
-- [ ] GojoRobot/modules/sql/cleaner_sql.py
-- [ ] GojoRobot/modules/sql/connection_sql.py
-- [ ] GojoRobot/modules/sql/cust_filters_sql.py
+- [~] GojoRobot/modules/sql/blsticker_sql.py — mapped to `blacklisted_stickers`; runtime persistence and delete-right tests remain.
+- [~] GojoRobot/modules/sql/chatbot_sql.py — MongoDB chatbot session store is active; legacy API compatibility is partial.
+- [~] GojoRobot/modules/sql/cleaner_sql.py — per-group command cleanup and ignore list mapped; global cleaner lists remain deferred.
+- [~] GojoRobot/modules/sql/connection_sql.py — mapped to `aera_connections`; remote command proxy and history are intentionally deferred.
+- [~] GojoRobot/modules/sql/cust_filters_sql.py — mapped to `custom_filters`; buttons and advanced filter modes remain.
 - [x] GojoRobot/modules/sql/disable_sql.py — replaced by `group_settings.disabled_commands` and central Pyrogram command interception.
-- [ ] GojoRobot/modules/sql/feds_sql.py
-- [ ] GojoRobot/modules/sql/global_bans_sql.py
-- [ ] GojoRobot/modules/sql/locks_sql.py
-- [ ] GojoRobot/modules/sql/log_channel_sql.py
-- [ ] GojoRobot/modules/sql/notes_sql.py
-- [ ] GojoRobot/modules/sql/reporting_sql.py
-- [ ] GojoRobot/modules/sql/rss_sql.py
-- [ ] GojoRobot/modules/sql/rules_sql.py
-- [ ] GojoRobot/modules/sql/userinfo_sql.py
-- [ ] GojoRobot/modules/sql/users_sql.py
-- [ ] GojoRobot/modules/sql/warns_sql.py
-- [ ] GojoRobot/modules/sql/welcome_sql.py
-- [ ] GojoRobot/modules/sql_extended/forceSubscribe_sql.py
-- [ ] GojoRobot/modules/sql_extended/night_mode_sql.py
-- [x] GojoRobot/modules/sql_extended/nsfw_watch_sql.py — intentionally excluded; no NSFW scanning feature is enabled.
+- [~] GojoRobot/modules/sql/feds_sql.py — mapped to `federations` and `federation_bans`; owner-transfer and runtime tests remain.
+- [~] GojoRobot/modules/sql/global_bans_sql.py — mapped to `aera_global_bans`; live enforcement tests remain.
+- [~] GojoRobot/modules/sql/locks_sql.py — mapped to `group_settings.locks`; full lock matrix parity remains.
+- [~] GojoRobot/modules/sql/log_channel_sql.py — mapped to `group_settings.log_channel`; channel-permission and removal tests remain.
+- [~] GojoRobot/modules/sql/notes_sql.py — text and media notes are ported; inline keyboard/button notes remain.
+- [~] GojoRobot/modules/sql/reporting_sql.py — mapped to `reports`; report preferences and delivery parity remain.
+- [~] GojoRobot/modules/sql/rss_sql.py — upstream persistence file exists but no RSS command module exists in the audited tree; scope decision remains.
+- [~] GojoRobot/modules/sql/rules_sql.py — mapped to `group_settings.rules`; behavioral parity tests remain.
+- [~] GojoRobot/modules/sql/userinfo_sql.py — mapped to `user_profiles`; legacy profile-field parity remains.
+- [~] GojoRobot/modules/sql/users_sql.py — basic profile/user lookup exists; full user/chat registry and broadcast are intentionally not copied.
+- [~] GojoRobot/modules/sql/warns_sql.py — warning counts/history and threshold mapped; warn filters and strength remain.
+- [~] GojoRobot/modules/sql/welcome_sql.py — text welcome/goodbye templates ported; buttons, media, and cleanup preferences remain.
+- [~] GojoRobot/modules/sql_extended/forceSubscribe_sql.py — force-subscribe remains deferred until safe restriction ownership and recovery behavior are designed.
+- [~] GojoRobot/modules/sql_extended/night_mode_sql.py — scheduled permission changes remain deferred pending a safe permission-restore design.
+- [x] GojoRobot/modules/sql_extended/nsfw_watch_sql.py — intentionally excluded; NSFW scanning is not part of the age-appropriate Aera feature set.
 - [~] helper_extra/, pyrogramee/, services/, utils/ — audited and mapped to Pyrogram-native permissions, MongoDB, chatbot, and logging; legacy couple-selection and dynamic plugin helpers are not ported.
 
 ## BKL baseline (already present; verify parity before replacing)
