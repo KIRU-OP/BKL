@@ -30,6 +30,28 @@ PNG_BTN = [
 
 BACK = [[InlineKeyboardButton(text="⦿ ʙᴀᴄᴋ ⦿", callback_data="BACK")]]
 
+ADMIN_HELP_BTN = [
+    [
+        InlineKeyboardButton(text="/promote", callback_data="ADMIN_CMD_PROMOTE"),
+        InlineKeyboardButton(text="/demote", callback_data="ADMIN_CMD_DEMOTE"),
+        InlineKeyboardButton(text="/adminlist", callback_data="ADMIN_CMD_ADMINLIST"),
+        InlineKeyboardButton(text="/admincache", callback_data="ADMIN_CMD_ADMINCACHE"),
+    ],
+    [
+        InlineKeyboardButton(text="/anonadmin", callback_data="ADMIN_CMD_ANONADMIN"),
+        InlineKeyboardButton(text="/adminerror", callback_data="ADMIN_CMD_ADMINERROR"),
+    ],
+    [
+        InlineKeyboardButton(text="⦿ Back ⦿", callback_data="BACK_HELP"),
+        InlineKeyboardButton(text="⦿ Close ⦿", callback_data="CLOSE"),
+    ],
+]
+
+ADMIN_COMMAND_BACK = [[
+    InlineKeyboardButton(text="⦿ Admin Commands ⦿", callback_data="HELP_ADMIN"),
+    InlineKeyboardButton(text="⦿ Close ⦿", callback_data="CLOSE"),
+]]
+
 HELP_BTN = [
     [
         InlineKeyboardButton(text="🛡 ᴀᴅᴍɪɴ", callback_data="HELP_ADMIN"),
