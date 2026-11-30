@@ -52,6 +52,15 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("limit(50)", source)
         self.assertIn("async def enforce_warn_filters", source)
 
+    def test_global_cleaner_controls_are_owner_only_and_mongodb_backed(self):
+        source = read_source("aera/modules/cleaner.py")
+        self.assertIn("from config import OWNER_ID", source)
+        self.assertIn("async def _is_owner", source)
+        self.assertIn('filters.command("globalignoreblue") & filters.private', source)
+        self.assertIn('filters.command("globalunignoreblue") & filters.private', source)
+        self.assertIn('filters.command("globalblue") & filters.private', source)
+        self.assertIn('global_cleaner.find_one({"_id": "settings"})', source)
+
     def test_echo_is_admin_only_plain_text_and_length_bounded(self):
         source = read_source("aera/modules/echo.py")
         self.assertIn('filters.command("echo") & filters.group', source)
