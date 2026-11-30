@@ -94,6 +94,10 @@ HELP_PAGES = {
 /fedinfo — Show federation details
 /fedpromote /feddemote — Manage federation admins
 /fedban /fedunban — Federation-wide ban management
+/connect [group_id] — Connect your account to a group
+/connection — Show your connected group
+/disconnect — Remove your connection
+/allowconnect yes|no — Allow members to connect
 /kick — Remove a member
 /warn — Warn a member
 /warns — Check warnings
