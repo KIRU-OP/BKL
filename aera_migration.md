@@ -190,7 +190,7 @@ already been ported.
 - [ ] Port required MongoDB collections and indexes.
 - [ ] Rebuild inline keyboards and callback routing in Pyrogram.
 - [ ] Validate every Help command against registered handlers (Wikipedia handler registered; full parity audit pending).
-- [x] Added `.github/workflows/aera-checks.yml`; GitHub Actions `Compile Aera package` step passed on commit `54268d14ee8387804b8d89877ffb7b79aed48f4e`.\n- [ ] Run import/compile checks and a startup smoke test.
+- [x] Added `.github/workflows/aera-checks.yml`; GitHub Actions `Compile Aera package` step passed through commit `8e6073957b3d99d0a3a44aa3b6e8ea8674b39add`.\n- [ ] Run import/compile checks and a startup smoke test.
 - [ ] Mark each feature complete only after implementation and validation.
 
 **Important:** The checklist above records scope only. Unchecked items are not
