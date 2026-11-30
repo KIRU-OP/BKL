@@ -117,7 +117,7 @@ Use the relevant command with a user reply or user ID where required.""",
 
 /antiflood on — Enable anti-flood
 /antiflood off — Disable anti-flood
-/antiflood limit 8 — Set message limit
+/antiflood limit 8 — Set message limit\n/disable command — Disable a command for non-admins\n/enable command — Re-enable a command\n/disabled — List disabled commands
 
 Flood detection helps protect groups from repeated messages.""",
     "HELP_WELCOME": f"""<b>WELCOME</b>
