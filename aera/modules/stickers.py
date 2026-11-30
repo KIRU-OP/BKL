@@ -65,6 +65,31 @@ async def sticker_info(_, message: Message):
     )
 
 
+@aera.on_message(filters.command("stickerpack"))
+async def sticker_pack_info(_, message: Message):
+    sticker = _replied_sticker(message)
+    if not sticker or not sticker.set_name:
+        return await message.reply_text(
+            "Reply to a sticker that belongs to a sticker pack with /stickerpack."
+        )
+    try:
+        pack = await aera.get_sticker_set(sticker.set_name)
+    except Exception:
+        return await message.reply_text("I couldn't retrieve this sticker pack's metadata.")
+    from html import escape
+
+    title = escape(pack.title or "Untitled sticker pack")
+    count = len(pack.stickers or [])
+    pack_type = "Animated" if getattr(pack, "is_animated", False) else "Video" if getattr(pack, "is_video", False) else "Static"
+    await message.reply_text(
+        "<b>Sticker pack information</b>\\n"
+        f"<b>Title:</b> {title}\\n"
+        f"<b>Type:</b> {pack_type}\\n"
+        f"<b>Stickers:</b> {count}",
+        parse_mode=ParseMode.HTML,
+    )
+
+
 @aera.on_message(filters.command("getsticker"))
 async def export_sticker(_, message: Message):
     sticker = _replied_sticker(message)
@@ -97,4 +122,4 @@ async def export_sticker(_, message: Message):
         shutil.rmtree(folder, ignore_errors=True)
 
 
-__all__ = ["sticker_id", "sticker_info", "export_sticker"]
+__all__ = ["sticker_id", "sticker_info", "sticker_pack_info", "export_sticker"]
