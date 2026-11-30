@@ -8,6 +8,7 @@ from pyrogram.types import ChatPermissions, Message
 
 from aera import LOGGER, aera
 from aera.database.aera import antiflood_settings as settings, antiflood_events as events
+
 DEFAULT_LIMIT = 6
 WINDOW_SECONDS = 8
 MUTE_SECONDS = 60
@@ -59,8 +60,11 @@ async def antiflood_command(_, message: Message):
     await message.reply_text("Usage: /antiflood on | off | limit 8")
 
 
-@aera.on_message(filters.group & filters.text & ~filters.command, group=5)
+@aera.on_message(filters.group & filters.text, group=5)
 async def detect_flood(_, message: Message):
+    # Commands should never count toward a user's flood-message threshold.
+    if message.text and message.text.startswith("/"):
+        return
     if not message.from_user or message.from_user.is_bot:
         return
 
