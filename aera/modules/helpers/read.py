@@ -102,7 +102,7 @@ HELP_PAGES = {
 /warn — Warn a member
 /warns — Check warnings
 /resetwarns — Reset warnings
-/setwarnlimit 2-10 — Set the warning threshold\n/warnfilter keyword [reason] — Add an automatic warning trigger\n/warnstop keyword — Remove a warning trigger\n/warnfilters — List warning triggers
+/setwarnlimit 2-10 — Set the warning threshold\n/strongwarn on|off — Ban or kick when warning limit is reached\n/warnfilter keyword [reason] — Add an automatic warning trigger\n/warnstop keyword — Remove a warning trigger\n/warnfilters — List warning triggers
 /blackliststicker — Block a replied sticker
 /unblackliststicker — Remove sticker block
 /karma — Show karma or group leaderboard
