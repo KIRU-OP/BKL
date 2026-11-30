@@ -732,3 +732,8 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - `/filter keyword` can save a reply containing text or supported Telegram media; `/filters` lists up to 100 keywords and `/stop keyword` removes one.
 - HTTP(S) URL buttons are preserved with 8×8 row/button bounds and bounded text/URL lengths; callback-data buttons are intentionally not copied.
 - Per-group filter count is capped at 100, keywords at 64 characters, and reply text at 1,000 characters.
+
+
+### Output formatting fixes
+
+- Corrected escaped newline literals in `/locks`, `/blacklist list`, and `/listblacklistedstickers` so multi-entry output renders as separate readable lines.
