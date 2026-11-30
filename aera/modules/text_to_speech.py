@@ -23,7 +23,7 @@ async def text_to_speech(_, message):
     path = None
     try:
         path = await make_voice(text)
-        await aera.send_audio(
+        await aera.send_voice(
             chat_id=message.chat.id, audio=path, title=text[:64],
             performer="Aera TTS", reply_to_message_id=message.id,
         )
