@@ -55,7 +55,7 @@ Target: migrate compatible GojoRobot features into the existing `aera` package w
 
 - [x] Inspect source repository structure, module inventory, dependencies, and license.
 - [x] Confirm target package and runtime architecture.
-- [x] Port AFK status and mention notifications to `aera/modules/afk.py` using Pyrogram 2.x and MongoDB/Motor.\n- [x] Port configurable anti-flood protection to `aera/modules/antiflood.py` with admin-only settings and temporary mutes.\n- [x] Add MongoDB-backed ban, unban, kick, mute, unmute, and warning commands in `aera/modules/moderation.py`.\n- [x] Add configurable group welcome messages in `aera/modules/welcome.py`.\n- [ ] Port remaining moderation and group-management modules (approvals, locks, notes, filters, reports, logging, night mode, federation).
+- [x] Port AFK status and mention notifications to `aera/modules/afk.py` using Pyrogram 2.x and MongoDB/Motor.\n- [x] Port configurable anti-flood protection to `aera/modules/antiflood.py` with admin-only settings and temporary mutes.\n- [x] Add MongoDB-backed ban, unban, kick, mute, unmute, and warning commands in `aera/modules/moderation.py`.\n- [x] Add configurable group welcome messages in `aera/modules/welcome.py`.\n- [x] Add MongoDB-backed group notes (`/save`, `/get`, `/clear`, `/notes`) in `aera/modules/notes.py`.\n- [ ] Port remaining moderation and group-management modules (approvals, locks, notes, filters, reports, logging, night mode, federation).
 - [ ] Port utility and information modules.
 - [ ] Port AI and speech modules.
 - [ ] Reconcile configuration and dependencies.
