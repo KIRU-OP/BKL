@@ -131,6 +131,40 @@ already been ported.
 - [ ] sql/*
 - [ ] sql_extended/*
 
+### Additional upstream package files and SQL persistence
+- [ ] GojoRobot/truth_and_dare.py
+- [ ] GojoRobot/truth_and_dare_string.py
+- [ ] GojoRobot/modules/modules.py
+- [ ] GojoRobot/modules/nill/ (inspect contents and purpose)
+- [ ] GojoRobot/modules/sql/afk_sql.py
+- [ ] GojoRobot/modules/sql/aihelp_sql.py
+- [ ] GojoRobot/modules/sql/antiflood_sql.py
+- [ ] GojoRobot/modules/sql/approve_sql.py
+- [ ] GojoRobot/modules/sql/blacklist_sql.py
+- [ ] GojoRobot/modules/sql/blacklistusers_sql.py
+- [ ] GojoRobot/modules/sql/blsticker_sql.py
+- [ ] GojoRobot/modules/sql/chatbot_sql.py
+- [ ] GojoRobot/modules/sql/cleaner_sql.py
+- [ ] GojoRobot/modules/sql/connection_sql.py
+- [ ] GojoRobot/modules/sql/cust_filters_sql.py
+- [ ] GojoRobot/modules/sql/disable_sql.py
+- [ ] GojoRobot/modules/sql/feds_sql.py
+- [ ] GojoRobot/modules/sql/global_bans_sql.py
+- [ ] GojoRobot/modules/sql/locks_sql.py
+- [ ] GojoRobot/modules/sql/log_channel_sql.py
+- [ ] GojoRobot/modules/sql/notes_sql.py
+- [ ] GojoRobot/modules/sql/reporting_sql.py
+- [ ] GojoRobot/modules/sql/rss_sql.py
+- [ ] GojoRobot/modules/sql/rules_sql.py
+- [ ] GojoRobot/modules/sql/userinfo_sql.py
+- [ ] GojoRobot/modules/sql/users_sql.py
+- [ ] GojoRobot/modules/sql/warns_sql.py
+- [ ] GojoRobot/modules/sql/welcome_sql.py
+- [ ] GojoRobot/modules/sql_extended/forceSubscribe_sql.py
+- [ ] GojoRobot/modules/sql_extended/night_mode_sql.py
+- [ ] GojoRobot/modules/sql_extended/nsfw_watch_sql.py
+- [ ] helper_extra/, pyrogramee/, services/, utils/ (audit and map to BKL equivalents)
+
 ## BKL baseline (already present; verify parity before replacing)
 - [x] AFK
 - [x] Anti-flood
@@ -156,7 +190,7 @@ already been ported.
 - [ ] Port required MongoDB collections and indexes.
 - [ ] Rebuild inline keyboards and callback routing in Pyrogram.
 - [ ] Validate every Help command against registered handlers (Wikipedia handler registered; full parity audit pending).
-- [ ] Run import/compile checks and a startup smoke test.
+- [~] Added `.github/workflows/aera-checks.yml` to compile the `aera` package on pushes and pull requests; no workflow run is visible yet.\n- [ ] Run import/compile checks and a startup smoke test.
 - [ ] Mark each feature complete only after implementation and validation.
 
 **Important:** The checklist above records scope only. Unchecked items are not
