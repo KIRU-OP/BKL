@@ -11,6 +11,8 @@ import tempfile
 from pyrogram import filters
 from pyrogram.enums import ParseMode
 from pyrogram.types import Message
+from pyrogram.raw.functions.messages import GetStickerSet
+from pyrogram.raw.types import InputStickerSetShortName
 
 from aera import aera
 
@@ -73,18 +75,21 @@ async def sticker_pack_info(_, message: Message):
             "Reply to a sticker that belongs to a sticker pack with /stickerpack."
         )
     try:
-        pack = await aera.get_sticker_set(sticker.set_name)
-    except Exception:
+        result = await aera.invoke(
+            GetStickerSet(
+                stickerset=InputStickerSetShortName(short_name=sticker.set_name),
+                hash=0,
+            )
+        )
+    except RPCError:
         return await message.reply_text("I couldn't retrieve this sticker pack's metadata.")
     from html import escape
 
-    title = escape(pack.title or "Untitled sticker pack")
-    count = len(pack.stickers or [])
-    pack_type = "Animated" if getattr(pack, "is_animated", False) else "Video" if getattr(pack, "is_video", False) else "Static"
+    title = escape(result.set.title or "Untitled sticker pack")
+    count = len(result.documents or [])
     await message.reply_text(
         "<b>Sticker pack information</b>\\n"
         f"<b>Title:</b> {title}\\n"
-        f"<b>Type:</b> {pack_type}\\n"
         f"<b>Stickers:</b> {count}",
         parse_mode=ParseMode.HTML,
     )
