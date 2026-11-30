@@ -12,6 +12,8 @@ afk = db.gojo_afk
 antiflood_settings = db.gojo_antiflood_settings
 antiflood_events = db.gojo_antiflood_events
 warnings = db.gojo_warns
+warn_filters = db.aera_warn_filters
+warn_filter_cooldowns = db.aera_warn_filter_cooldowns
 welcome = db.gojo_welcome
 notes = db.gojo_notes
 group_settings = db.gojo_group_settings
@@ -41,6 +43,8 @@ async def initialize_database():
     indexes = (
         (antiflood_events, [("chat_id", 1), ("user_id", 1)], True),
         (warnings, [("chat_id", 1), ("user_id", 1)], True),
+        (warn_filters, [("chat_id", 1), ("trigger", 1)], True),
+        (warn_filter_cooldowns, [("chat_id", 1), ("user_id", 1)], True),
         (notes, [("chat_id", 1), ("name", 1)], True),
         (custom_filters, [("chat_id", 1), ("keyword", 1)], True),
         (blacklist, [("chat_id", 1), ("kind", 1), ("value", 1)], True),
