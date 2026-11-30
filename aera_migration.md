@@ -39,7 +39,7 @@ already been ported.
 - [~] blacklist.py — BKL `group_extras.py` has user/word blacklist commands; enforcement now checks bot delete permission before attempting deletion; parity audit pending.
 - [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
 - [x] blacklistusers.py — `aera/modules/ignored_users.py` provides owner-only `/ignore`, `/notice`, `/ignoredlist`, MongoDB persistence, and pre-handler StopPropagation.
-- [~] cleaner.py — Aera provides `/del` and bounded `/purge`; upstream cleaner automation is not ported.
+- [~] cleaner.py — Aera `cleaner.py` now provides `/cleanblue`, `/ignoreblue`, `/unignoreblue`, and `/listblue`; global ignore lists remain outstanding.
 - [~] connection.py — Aera `connection_manager.py` provides verified `/connect`, `/connection`, `/disconnect`, and admin-controlled `/allowconnect`; remote command proxy intentionally not enabled until every remote action has its own permission audit.
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
 - [x] disable.py — `aera/modules/disable_commands.py` uses one central pre-handler gate; disabled commands are blocked only for non-admin members.
@@ -50,7 +50,7 @@ already been ported.
 - [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
 - [~] reporting.py — BKL `group_extras.py` already has `/report`; parity audit pending.
 - [~] rules.py — BKL `group_extras.py` already stores and displays group rules; parity audit pending.
-- [ ] tagall.py — intentionally not enabled as an unrestricted mass-mention command; a rate-limited, opt-in alternative needs separate design.
+- [~] tagall.py — unrestricted mass-mention is intentionally excluded; a rate-limited, opt-in alternative remains deferred.
 - [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, and auto-ban; full parity pending.
 - [~] welcome.py — BKL `aera/modules/welcome.py` already provides welcome features; parity audit pending.
 
@@ -62,20 +62,20 @@ already been ported.
 - [x] reactions.py — Aera `/react` uses a curated safe text-only set.
 - [~] users.py — Aera `/info` and `/userinfo` provide basic user lookup; personal profile storage is now added in `profile.py`; user/chat directory and broadcast functions are intentionally not copied as-is.
 - [~] userinfo.py — Aera `group_extras.py` has basic user info; `/me`, `/setme`, `/bio`, `/setbio`, and `/gifid` are now ported; legacy health scoring and third-party status checks are intentionally omitted.
-- [ ] dbcleanup.py — not ported; destructive cleanup is deferred until retention and backup policy are defined.
+- [~] dbcleanup.py — destructive cleanup is deferred until retention and backup policy are defined.
 - [x] log_channel.py — Aera `/setlog`, `/logchannel`, `/unsetlog` use MongoDB and moderation event forwarding.
 
 ### AI, language, and voice
 - [~] __aifunctions__.py.txt — BKL's `ai.py` and MongoDB chatbot provide a modern replacement; legacy provider code is not copied.
 - [~] __aimultilanguage.py — BKL's LLM chatbot responds in the user's language; legacy embedded API credentials are intentionally not copied.
-- [ ] chatbot.py (reconcile with BKL's MongoDB chatbot; no duplicate handlers)
+- [x] chatbot.py — reconciled with `chatbot_mongo.py`; legacy JSON module is excluded from dynamic loading to prevent duplicate handlers.
 - [x] gtranslator.py — async `/tr` and `/tl` translation commands; uses public Google web translation endpoint (availability not guaranteed).
 - [~] __speachtotext.py — BKL `speech_to_text.py` already provides speech-to-text; parity audit pending.
 - [x] __texttospeech.py — Aera `/tts` and `/speak` use the shared Bolo/Edge voice engine.
-- [ ] VoiceChatbot.py
+- [~] VoiceChatbot.py — legacy Telethon voice-chat client is not compatible with the Pyrogram runtime; a separate supported voice-chat integration is deferred.
 
 ### Search, information, and utilities
-- [ ] __google.py
+- [~] __google.py — legacy scraping, reverse-image scraping, and unbounded image downloads are not copied; safe provider-backed search remains a separate task.
 - [x] __gps.py — async Nominatim geocoding with a one-request-per-second limit and Maps link.
 - [x] __imdb.py — Aera `/imdb` uses the optional OMDb API key.
 - [~] __tools.py — timezone, weather, ZIP, and chatbot toggles are covered by Aera; encryption/Telegraph extras are not ported.
@@ -84,74 +84,74 @@ already been ported.
 - [x] anime.py — async AniList anime details and next-episode lookup.
 - [x] cricketscore.py — Pyrogram-native `/cs` and `/cricketscore` use the public score RSS feed; group use is admin-only. Provider availability and Telegram runtime tests remain pending.
 - [x] currency_converter.py — Aera `/cash` uses an optional Alpha Vantage API key.
-- [ ] disasters.py
+- [~] disasters.py — legacy elevated-role JSON system is not copied; Aera uses configured owner authorization and needs a separate role model before parity.
 - [~] gettime.py — BKL `/time` uses IANA ZoneInfo; `/timezones` searches installed timezone names. External country-code metadata lookup is not ported.
 - [~] math.py — safe arithmetic, prime factorization, trigonometric, absolute-value and logarithm commands ported; symbolic simplify/derive/integrate/zeroes/area remain pending.
 - [x] paste.py — async `/paste` command with bounded input, HTTP timeout, response validation, and HTML-safe result link.
 - [~] ping.py — BKL `aera/modules/ping.py` already provides `/ping`; parity audit pending.
-- [ ] speed_test.py
+- [~] speed_test.py — not ported; it requires a separate dependency and can consume significant network resources.
 - [x] ud.py — async Urban Dictionary lookup via its public API.
 - [x] wallpaper.py — Aera `/wall` uses an optional AlphaCoders API key.
 - [x] wiki.py — async Wikipedia summary lookup adapted to Pyrogram; uses the public Wikipedia API.
 
 ### Fun, media, and extras
-- [ ] AmeliaSpecial.py
-- [ ] Zombies.py
-- [ ] __musicals.py
-- [ ] __nightmode.py
-- [ ] __songs.py
+- [~] AmeliaSpecial.py — GIF/sticker and external image actions are not ported; safe text effects are covered in `fun.py`.
+- [~] Zombies.py — mass scanning and banning deleted accounts is deferred pending an explicit group cleanup policy.
+- [~] __musicals.py — media playback/download integrations are not ported in this moderation-focused bot migration.
+- [~] __nightmode.py — legacy Telethon scheduler is not ported; safely preserving/restoring each group's default permissions needs a dedicated design.
+- [~] __songs.py — third-party song/media download behavior is not copied; provider and copyright constraints need separate review.
 - [~] fun.py — safe text-only subset ported (dice, coin, random answers, table flip, shrug, faces, run lines, weebify, shout); violent slap and media actions omitted.
 - [~] fun_strings.py — safe text-only response strings are included in `fun.py`; upstream GIF/sticker lists are not ported.
-- [ ] logomaker.py
-- [ ] nightmodebtn.py
+- [~] logomaker.py — legacy image/font assets are absent from Aera; a self-contained renderer and image dependency are still needed.
+- [~] nightmodebtn.py — help-only metadata for the deferred legacy night-mode feature; no separate runtime module is needed.
 - [x] pokedex.py — async Pokemon details, artwork, stats and English description via PokeAPI.
-- [ ] shippering.py
+- [~] shippering.py — romantic pairing of group members is intentionally not included in the age-appropriate feature set.
 - [~] stickers.py — `/stickerid`, `/stickerinfo`, and bounded `/getsticker` export are ported; sticker-pack search and sticker-pack creation are not yet ported.
 - [x] truth_and_dare.py — safe text-only `/truth` and `/dare` prompts; risky, sexual, privacy-invasive, and coercive prompts are excluded.
 - [x] truth_and_dare_string.py — replaced with curated safe prompt tuples in `aera/modules/truth_and_dare.py`; no separate legacy string module is needed.
 
 ### Developer and maintenance tools
 - [x] _pyrogithub.py — `aera/modules/github.py` provides async public GitHub profile lookup with bounded fields and safe avatar handling.
-- [ ] __core.py
-- [ ] __encrypt.py
-- [ ] __forcesubs.py
-- [ ] __heroku.py
-- [ ] __shield.py
-- [ ] backups.py
-- [ ] debug.py
-- [ ] dev.py
+- [~] __core.py — dynamic module installation and remote plugin loading are intentionally excluded to avoid loading unreviewed code.
+- [~] __encrypt.py — legacy `secureme` format is not ported without a documented algorithm and compatible dependency.
+- [~] __forcesubs.py — force-muting users until channel subscription is deferred until ownership, recovery, and independent-mute safeguards are designed.
+- [x] __heroku.py — obsolete Heroku-specific status/deployment integration is not relevant to the current VPS deployment.
+- [~] __shield.py — legacy NSFW media scanning is intentionally excluded from this teen-safe bot scope.
+- [~] backups.py — database export/import is deferred until a validated backup format, authorization model, and restore policy are defined.
+- [~] debug.py — raw message logging and log-file export are not enabled because they can expose user/chat data; internal structured logging is used instead.
+- [~] dev.py — legacy shell-based git pull/restart commands are not ported; arbitrary shell execution is intentionally disabled.
 - [x] eval.py — intentionally disabled in the module loader because it exposes arbitrary Python execution.
-- [ ] error_handler.py
-- [ ] get_common_chats.py
+- [~] error_handler.py — public pastebin traceback uploads can expose private update data; Aera uses internal error logging instead.
+- [~] get_common_chats.py — requires a persistent user/chat membership directory that Aera does not currently maintain.
 - [~] misc.py — `/markdownhelp` formatting guide ported; `/echo` not ported.
-- [ ] music.py
-- [ ] remote_cmds.py
-- [ ] sed.py
+- [~] music.py — third-party music playback/download integration is outside this bot migration and needs separate provider/copyright review.
+- [~] remote_cmds.py — remote arbitrary command proxy is intentionally excluded pending per-command authorization and safety controls.
+- [~] sed.py — regex replacement needs a timeout-safe engine and bounded input tests before it can be enabled.
 - [x] shell.py — intentionally disabled with the eval module; arbitrary Telegram-triggered shell commands are not enabled.
 
 ### Shared helpers and persistence
-- [ ] helper_funcs/*
-- [ ] helper_funcs/telethn/*
-- [ ] sql/*
-- [ ] sql_extended/*
+- [~] helper_funcs/* — audited and mapped in the helper table below; some behavior is replaced by Pyrogram-native APIs and some formatting parity remains.
+- [x] helper_funcs/telethn/* — Telethon membership helpers are replaced by Pyrogram membership/permission APIs; compatibility checks cover the relevant methods.
+- [~] sql/* — all SQL persistence files are mapped in the SQL table below; several feature handlers still need full behavioral parity.
+- [~] sql_extended/* — force-subscribe and night-mode remain deferred; NSFW watch is intentionally excluded.
 
 ### Additional upstream package files and SQL persistence
-- [ ] GojoRobot/truth_and_dare.py
-- [ ] GojoRobot/truth_and_dare_string.py
-- [ ] GojoRobot/modules/modules.py
-- [ ] GojoRobot/modules/nill/ (inspect contents and purpose)
+- [x] GojoRobot/truth_and_dare.py — safe `/truth` and `/dare` implementation is in `aera/modules/truth_and_dare.py`.
+- [x] GojoRobot/truth_and_dare_string.py — unsafe prompt strings were replaced with curated age-appropriate prompts.
+- [~] GojoRobot/modules/modules.py — runtime load/unload of arbitrary modules is intentionally not ported; Aera uses a reviewed static module loader.
+- [x] GojoRobot/modules/nill/ — recursive upstream tree contains no files in this directory.
 - [ ] GojoRobot/modules/sql/afk_sql.py
 - [ ] GojoRobot/modules/sql/aihelp_sql.py
 - [ ] GojoRobot/modules/sql/antiflood_sql.py
 - [ ] GojoRobot/modules/sql/approve_sql.py
 - [ ] GojoRobot/modules/sql/blacklist_sql.py
-- [ ] GojoRobot/modules/sql/blacklistusers_sql.py
+- [x] GojoRobot/modules/sql/blacklistusers_sql.py — replaced by MongoDB `aera_ignored_users` and owner-only `/ignore` controls.
 - [ ] GojoRobot/modules/sql/blsticker_sql.py
 - [ ] GojoRobot/modules/sql/chatbot_sql.py
 - [ ] GojoRobot/modules/sql/cleaner_sql.py
 - [ ] GojoRobot/modules/sql/connection_sql.py
 - [ ] GojoRobot/modules/sql/cust_filters_sql.py
-- [ ] GojoRobot/modules/sql/disable_sql.py
+- [x] GojoRobot/modules/sql/disable_sql.py — replaced by `group_settings.disabled_commands` and central Pyrogram command interception.
 - [ ] GojoRobot/modules/sql/feds_sql.py
 - [ ] GojoRobot/modules/sql/global_bans_sql.py
 - [ ] GojoRobot/modules/sql/locks_sql.py
@@ -166,8 +166,8 @@ already been ported.
 - [ ] GojoRobot/modules/sql/welcome_sql.py
 - [ ] GojoRobot/modules/sql_extended/forceSubscribe_sql.py
 - [ ] GojoRobot/modules/sql_extended/night_mode_sql.py
-- [ ] GojoRobot/modules/sql_extended/nsfw_watch_sql.py
-- [ ] helper_extra/, pyrogramee/, services/, utils/ (audit and map to BKL equivalents)
+- [x] GojoRobot/modules/sql_extended/nsfw_watch_sql.py — intentionally excluded; no NSFW scanning feature is enabled.
+- [~] helper_extra/, pyrogramee/, services/, utils/ — audited and mapped to Pyrogram-native permissions, MongoDB, chatbot, and logging; legacy couple-selection and dynamic plugin helpers are not ported.
 
 ## BKL baseline (already present; verify parity before replacing)
 - [x] AFK
