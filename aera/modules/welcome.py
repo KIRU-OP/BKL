@@ -8,9 +8,8 @@ from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import RPCError
 from pyrogram.types import Message
 
-from aera import aera, db
-
-welcome_store = db.gojo_welcome
+from aera import aera
+from aera.database.gojo import welcome as welcome_store
 
 
 async def _is_admin(chat_id: int, user_id: int) -> bool:
