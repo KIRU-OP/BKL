@@ -61,44 +61,44 @@ async def cb_handler(_, query: CallbackQuery):
             reply_markup=InlineKeyboardMarkup(DEV_OP),
         )
     elif query.data == "SOURCE":
-        await query.message.edit(
+        await _edit_menu_message(query.message, 
             text=SOURCE_READ,
             reply_markup=InlineKeyboardMarkup(BACK),
             disable_web_page_preview=True,
         )
     elif query.data == "ABOUT":
-        await query.message.edit(
+        await _edit_menu_message(query.message, 
             text=ABOUT_READ,
             reply_markup=InlineKeyboardMarkup(ABOUT_BTN),
             disable_web_page_preview=True,
         )
     elif query.data == "ADMINS":
-        await query.message.edit(
+        await _edit_menu_message(query.message, 
             text=ADMIN_READ,
             reply_markup=InlineKeyboardMarkup(MUSIC_BACK_BTN),
         )
     elif query.data == "TOOLS_DATA":
-        await query.message.edit(
+        await _edit_menu_message(query.message, 
             text=TOOLS_DATA_READ,
             reply_markup=InlineKeyboardMarkup(CHATBOT_BACK),
         )
     elif query.data == "BACK_HELP":
-        await query.message.edit(
+        await _edit_menu_message(query.message, 
             text=HELP_READ,
             reply_markup=InlineKeyboardMarkup(HELP_BTN),
         )
     elif query.data == "CHATBOT_CMD":
-        await query.message.edit(
+        await _edit_menu_message(query.message, 
             text=CHATBOT_READ,
             reply_markup=InlineKeyboardMarkup(CHATBOT_BACK),
         )
     elif query.data == "CHATBOT_BACK":
-        await query.message.edit(
+        await _edit_menu_message(query.message, 
             text=HELP_READ,
             reply_markup=InlineKeyboardMarkup(HELP_BTN),
         )
     elif query.data in HELP_PAGES:
-        await query.message.edit(
+        await _edit_menu_message(query.message, 
             text=HELP_PAGES[query.data],
             reply_markup=InlineKeyboardMarkup(CHATBOT_BACK),
             disable_web_page_preview=True,
