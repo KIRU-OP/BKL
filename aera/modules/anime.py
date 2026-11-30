@@ -110,7 +110,8 @@ async def anime_airing(_, message: Message):
         airing = media.get("nextAiringEpisode")
         if not airing:
             return await status.edit_text(
-                f"<b>{html.escape(display_title)}</b>\nNo upcoming episode is listed on AniList."
+                f"<b>{html.escape(display_title)}</b>\nNo upcoming episode is listed on AniList.",
+                parse_mode=ParseMode.HTML,
             )
         seconds = max(int(airing.get("timeUntilAiring") or 0), 0)
         days, seconds = divmod(seconds, 86400)
@@ -119,7 +120,8 @@ async def anime_airing(_, message: Message):
         await status.edit_text(
             f"<b>{html.escape(display_title)}</b>\n"
             f"Next episode: <b>{html.escape(str(airing.get('episode')))}</b>\n"
-            f"Airing in: {days}d {hours}h {minutes}m"
+            f"Airing in: {days}d {hours}h {minutes}m",
+            parse_mode=ParseMode.HTML,
         )
     except (httpx.HTTPError, ValueError, TypeError, KeyError) as exc:
         await status.edit_text(f"AniList lookup failed: {html.escape(str(exc)[:220])}")
