@@ -51,3 +51,78 @@ ABOUT_READ = f"""
 **──────────────**
 **➻ ᴄʟɪᴄᴋ ᴏɴ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ɢɪᴠᴇɴ ʙᴇʟᴏᴡ ғᴏʀ ʙᴀsɪᴄ ʜᴇʟᴘ ᴀɴᴅ ɪɴғᴏ ᴀʙᴏᴜᴛ [{aera.name}](https://t.me/{aera.username})**
 """
+
+
+HELP_PAGES = {
+    "HELP_ADMIN": f"""<b>ADMIN & GROUP MANAGEMENT</b>
+
+/admins — List group admins
+/promote — Promote a member
+/demote — Demote an admin
+/pin — Pin a replied message
+/unpin — Unpin the current message
+/invitelink — Get group invite link
+/title — Set an admin title
+/setgtitle — Change group title
+/setgpic — Set group photo (reply to photo)
+/delgpic — Remove group photo
+/setdescription — Set group description
+/admincache — Refresh admin cache""",
+    "HELP_MOD": f"""<b>MODERATION</b>
+
+/ban — Ban a member
+/unban — Unban a member
+/mute — Mute a member
+/unmute — Unmute a member
+/kick — Remove a member
+/warn — Warn a member
+/warns — Check warnings
+/resetwarns — Reset warnings
+/lock — Lock a group permission
+/unlock — Unlock a group permission
+/locks — View lock settings
+
+Use the relevant command with a user reply or user ID where required.""",
+    "HELP_ANTIFLOOD": f"""<b>ANTI-FLOOD & PROTECTION</b>
+
+/antiflood on — Enable anti-flood
+/antiflood off — Disable anti-flood
+/antiflood limit 8 — Set message limit
+
+Flood detection helps protect groups from repeated messages.""",
+    "HELP_WELCOME": f"""<b>WELCOME</b>
+
+/welcome — View welcome settings
+/setwelcome — Set a welcome message
+/resetwelcome — Reset welcome message
+/goodbye — Configure goodbye message
+
+Welcome commands may require group-admin permissions.""",
+    "HELP_AFK": f"""<b>AFK</b>
+
+/afk [reason] — Set your AFK status
+/back — Remove AFK status
+
+The bot can notify others when you are away.""",
+    "HELP_NOTES": f"""<b>NOTES & FILTERS</b>
+
+/save name [text] — Save a note
+/get name — Retrieve a note
+/notes — List saved notes
+/clear name — Delete a note
+/filter keyword [reply] — Add an automatic reply
+/stop keyword — Remove a filter""",
+    "HELP_SPEECH": f"""<b>SPEECH TOOLS</b>
+
+/stt — Convert a replied voice message to text
+/tts [language] — Convert replied text to speech
+
+Reply to the relevant voice or text message.""",
+    "HELP_EXTRAS": f"""<b>GROUP EXTRAS & UTILITIES</b>
+
+/id — Show user, chat and message IDs
+/ping — Check bot response time
+/repo — Show the source repository
+
+Additional group utilities depend on the modules enabled in this bot.""",
+}
