@@ -157,7 +157,7 @@ async def unapprove_user(_, m):
 async def approved_list(_, m):
     docs = approval_store.find({"chat_id": m.chat.id}).limit(50)
     ids = [str(d["user_id"]) async for d in docs]
-    await m.reply_text("Approved users:\\n" + ("\\n".join(ids) if ids else "None"))
+    await m.reply_text("Approved users:\n" + ("\n".join(ids) if ids else "None"))
 
 @aera.on_message(filters.command("setrules") & filters.group)
 async def set_rules(_, m):
