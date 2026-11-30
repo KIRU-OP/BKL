@@ -221,7 +221,7 @@ async def set_group_photo(_, message):
     try:
         with tempfile.TemporaryDirectory(prefix="aera_group_photo_") as folder:
             path = await aera.download_media(source, file_name=folder + "/")
-            if not path:
+            if not path or not os.path.isfile(path):
                 return await message.reply_text("Could not download that photo.")
             if os.path.getsize(path) > MAX_GROUP_PHOTO_BYTES:
                 return await message.reply_text("Downloaded photo exceeds the 10 MB limit.")
