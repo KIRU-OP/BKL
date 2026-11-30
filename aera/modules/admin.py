@@ -8,7 +8,10 @@ from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
 from pyrogram.errors import RPCError
 from pyrogram.types import ChatPrivileges
 import tempfile
+import os
 from aera import aera
+
+MAX_GROUP_PHOTO_BYTES = 10 * 1024 * 1024
 
 async def _member(chat_id, user_id):
     try:
@@ -213,11 +216,15 @@ async def set_group_photo(_, message):
     source = message.reply_to_message
     if not source or not source.photo:
         return await message.reply_text("Reply to a photo with /setgpic.")
+    if source.photo.file_size and source.photo.file_size > MAX_GROUP_PHOTO_BYTES:
+        return await message.reply_text("Group photo must be 10 MB or smaller.")
     try:
         with tempfile.TemporaryDirectory(prefix="aera_group_photo_") as folder:
             path = await aera.download_media(source, file_name=folder + "/")
             if not path:
                 return await message.reply_text("Could not download that photo.")
+            if os.path.getsize(path) > MAX_GROUP_PHOTO_BYTES:
+                return await message.reply_text("Downloaded photo exceeds the 10 MB limit.")
             await aera.set_chat_photo(message.chat.id, photo=path)
         await message.reply_text("Group photo updated.")
     except RPCError as exc:
