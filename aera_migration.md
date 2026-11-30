@@ -493,3 +493,21 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 
 - Added `/github username` using the public GitHub REST API with async HTTPX, request timeouts, username validation, 404/rate-limit handling, escaped profile fields, and trusted-host avatar validation.
 - No GitHub token or private account access is required.
+
+
+### Additional helper package mapping
+
+| Upstream file | Aera equivalent / decision | Status |
+|---|---|---|
+| `helper_extra/admin_rights.py` | Permission checks in `admin.py`, `moderation.py`, `group_extras.py`, and `sticker_blacklist.py` | Partial; shared helper consolidation and live-right tests remain |
+| `helper_extra/aichat.py` | `aera.database.aera.ai_chats` and `chatbot_mongo.py` | Replaced with Motor-backed chat state |
+| `helper_extra/badmedia.py` | No NSFW media scanner | Intentionally excluded; external NSFW endpoint is not part of Aera |
+| `pyrogramee/dark.py` | Pyrogram `Message.command` parsing | Replaced by native API |
+| `pyrogramee/errors.py`, `utils/errors.py` | Module-level exception handling and Aera logging | Replaced; raw message/traceback forwarding to third-party chats is not enabled |
+| `pyrogramee/pluginshelper.py` | No dynamic plugin installer | Intentionally excluded to prevent unreviewed code installation |
+| `pyrogramee/telethonbasics.py` | Pyrogram membership and permission helpers | Replaced by native API |
+| `services/events.py` | Pyrogram handler registration and early ban gates | Replaced by native API |
+| `services/mongo.py` | `aera/__init__.py` and `aera/database/aera.py` | Replaced by Motor |
+| `utils/dbfunc.py` | `karma.py` and `aera_karma` collections | Karma mapped; couple-selection storage intentionally not ported |
+| `utils/filter_groups.py` | Explicit Pyrogram handler groups in Aera modules | Replaced by native handler groups |
+| `utils/logger.py` | Standard Python logging configured in `aera/__init__.py` | Replaced; no Loguru dependency required |
