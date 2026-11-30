@@ -158,7 +158,7 @@ Reply to the relevant voice or text message.""",
 /gifid — Get the file ID of a replied GIF
 /ping — Check bot response time\n/pingall — Owner-only external service latency checks
 /repo — Show the source repository
-/math or /calc — Safely calculate arithmetic expressions
+/math or /calc — Safely calculate arithmetic expressions\n/simplify, /derive, /integrate, /zeroes — Symbolic algebra and calculus\n/tangent, /area — Tangent line and bounded area calculations
 /factor — Prime-factor an integer
 /sin, /cos, /tan — Trigonometric functions (radians)
 /arcsin, /arccos, /arctan — Inverse trigonometric functions
