@@ -4,6 +4,7 @@ Original project: https://github.com/shreyashrangrej/GojoRobot
 License: GPL-3.0; this adapted module retains attribution.
 """
 import html
+from urllib.parse import quote
 
 import httpx
 from pyrogram import filters
@@ -25,7 +26,7 @@ async def weather_lookup(_, message: Message):
     try:
         async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
             response = await client.get(
-                "https://wttr.in/" + httpx.QueryParams({"q": location}).get("q", ""),
+                "https://wttr.in/" + quote(location, safe=""),
                 params={"format": "j1"},
                 headers={"User-Agent": "AeraTelegramBot/1.0"},
             )
