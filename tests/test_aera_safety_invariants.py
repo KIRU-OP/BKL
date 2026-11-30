@@ -139,7 +139,8 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         handler = source.split("async def sticker_pack_info", 1)[1].split("\n@", 1)[0]
         self.assertIn("_replied_sticker(message)", handler)
         self.assertIn("sticker.set_name", handler)
-        self.assertIn("aera.get_sticker_set(sticker.set_name)", handler)
+        self.assertIn("GetStickerSet(", handler)
+        self.assertIn("InputStickerSetShortName(short_name=sticker.set_name)", handler)
 
     def test_sticker_blacklist_skips_admins_and_approved_users(self):
         source = read_source("aera/modules/sticker_blacklist.py")
