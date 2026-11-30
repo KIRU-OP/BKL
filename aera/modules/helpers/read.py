@@ -174,7 +174,7 @@ Reply to the relevant voice or text message.""",
 /airing <name> — Next anime episode
 /tr <target> or /tr <source>-<target> — Translate text or a replied message
 /markdownhelp — Telegram formatting examples
-/stickerid — Get the ID of a replied sticker
+/stickerid — Get the ID of a replied sticker\n/stickerinfo — Show replied sticker metadata
 /getsticker — Export a replied sticker as a file
 /zip — Compress a replied file (20 MB max)
 /unzip — Safely extract a replied ZIP
