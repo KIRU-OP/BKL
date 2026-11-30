@@ -16,6 +16,7 @@ from pyrogram.enums import ChatAction
 from pyrogram.types import Message
 
 from aera import LOGGER, aera
+from aera.database.gojo import speech_logs
 
 STT_API_URL = os.getenv("STT_API_URL", "").strip()
 STT_API_KEY = os.getenv("STT_API_KEY", "").strip()
@@ -107,6 +108,17 @@ async def transcribe_command(client: Client, message: Message):
         filename = os.path.basename(downloaded)
         mime_type = getattr(media, "mime_type", "") or ""
         transcript = await _transcribe(downloaded, filename, mime_type)
+        await speech_logs.insert_one({
+            "user_id": message.from_user.id,
+            "chat_id": message.chat.id,
+            "source_message_id": target.id,
+            "file_name": filename[:255],
+            "model": STT_MODEL,
+            "language": STT_LANGUAGE or None,
+            "status": "success",
+            "transcript_length": len(transcript),
+            "created_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+        })
         await status.edit_text(
             "📝 **Transcription:**\n\n" + transcript,
             disable_web_page_preview=True,
