@@ -14,6 +14,15 @@ WINDOW_SECONDS = 8
 MUTE_SECONDS = 60
 
 
+async def _admin_or_unverified(chat_id: int, user_id: int) -> bool:
+    try:
+        member = await aera.get_chat_member(chat_id, user_id)
+        return member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
+    except Exception:
+        # Avoid muting a user when Telegram membership lookup is unavailable.
+        return True
+
+
 async def _bot_can_restrict(chat_id: int) -> bool:
     try:
         member = await aera.get_chat_member(chat_id, aera.me.id)
