@@ -392,7 +392,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `global_bans_sql.py` | `global_bans` / `global_bans.py` | Mapped; behavioral tests pending |
 | `locks_sql.py` | `group_settings.locks` / `group_extras.py` | Partial; complete lock/restriction matrix needed |
 | `log_channel_sql.py` | `group_settings.log_channel` / `log_channel.py` | Mapped; runtime rights tests pending |
-| `notes_sql.py` | `notes` / `notes.py` | Text and Telegram media file-ID notes ported; inline keyboard/button parity remains |
+| `notes_sql.py` | `notes` / `notes.py` | Text/media notes and safe HTTP(S) URL buttons ported; callback-data buttons remain unsupported |
 | `reporting_sql.py` | `reports` and group settings / `group_extras.py` | Partial; report preferences and notifications need audit |
 | `rss_sql.py` | No RSS command module exists in upstream tree; no Aera RSS collection | Unmapped; decide whether a new RSS reader is in scope |
 | `rules_sql.py` | `group_settings.rules` / `group_extras.py` | Mapped; parity pending |
@@ -451,7 +451,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - `/save name` now saves a replied text, photo, animation, video, document, audio, voice, video note, or sticker using its Telegram file ID.
 - `/get name` sends the saved media through the matching Pyrogram method; captions are retained where Telegram supports them.
 - Existing text-note behavior and per-group MongoDB keys are preserved.
-- Inline keyboard/button notes remain outstanding; Pyrogram media send methods are covered by compatibility checks.
+- Safe HTTP(S) URL buttons are preserved on text/media notes; callback-data buttons remain unsupported.
 
 
 ### Central command disabling
@@ -571,3 +571,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Added `/fedtransfer user_id` (or reply) restricted to the current federation owner.
 - The new owner must be the verified current owner of at least one group already connected to that federation.
 - The new owner is added to the federation-admin list; the previous owner can be removed with `/feddemote` after transfer.
+
+
+### Note URL buttons
+
+- `/save name` now preserves inline keyboard buttons that contain only HTTP(S) URLs, with row/button/text/URL length bounds.
+- Callback-data, login, and non-HTTP URL buttons are intentionally not copied because their callback handlers and authorization semantics are not migrated.
+- `/get name` restores the safe URL keyboard for text and supported media notes.
