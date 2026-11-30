@@ -1,0 +1,62 @@
+# GojoRobot Feature Port Plan
+
+Target: migrate compatible GojoRobot features into the existing `aera` package without replacing Aera's current chatbot, AI, MongoDB, or startup behavior.
+
+## Source and compatibility
+
+- Source: https://github.com/shreyashrangrej/GojoRobot
+- Source license: GNU GPL-3.0.
+- Target BKL license: GNU GPL-3.0.
+- Preserve the source attribution and GPL-3.0 notices when adapting code.
+- GojoRobot is built around python-telegram-bot 12.x handlers, with additional Pyrogram/Telethon clients and SQLAlchemy/PostgreSQL plus MongoDB.
+- Aera currently uses Pyrogram 2.x async handlers and Motor/MongoDB. Source modules cannot safely be copied as-is; handlers, permissions, callbacks, and persistence need porting.
+
+## Feature groups to migrate
+
+### Group administration and moderation
+- Admin tools: promote/demote, admin titles and permission checks.
+- AFK status and AFK mentions/replies.
+- Anti-flood controls.
+- Approvals and trusted users.
+- Ban, kick, mute, unmute, warnings, and global bans.
+- Blacklists for users, words, and stickers.
+- Locks and per-chat restrictions.
+- Welcome/goodbye messages and rules.
+- Notes, filters, custom filters, reporting, purge, cleaner, and message logging.
+- Federation management and chat connection settings.
+- Night mode and scheduled chat restrictions.
+- Tag-all and user information.
+
+### Utility and information modules
+- Anime lookup, Pokémon lookup, wallpaper/image search, Wikipedia, IMDb, translation, currency conversion, weather, time, math, speed tests, and common-chat lookup.
+- Stickers, text formatting, reactions, fun commands, and truth/dare content.
+- Paste and ZIP utilities.
+- Song/music lookup and lyrics, subject to provider/API availability.
+
+### AI, speech, and developer tools
+- Chatbot and multilingual AI helpers.
+- Speech-to-text and text-to-speech integrations.
+- Voice-chatbot integration, after replacing broken or unavailable endpoints with maintained providers.
+- Backup and database cleanup tools.
+- Debugging and diagnostics.
+
+## Porting rules
+
+1. Keep the existing Aera Pyrogram 2.x client and async startup.
+2. Keep MongoDB/Motor as the primary persistence layer; do not add PostgreSQL/SQLAlchemy solely to copy the legacy implementation.
+3. Port each module to Pyrogram filters and async handlers, with Mongo collections and indexes where persistence is required.
+4. Re-check admin rights and ownership on every privileged command; fail closed if permissions cannot be verified.
+5. Do not import legacy eval/shell/remote-command execution as unrestricted features. Any diagnostic functionality must be tightly owner-authorized, allowlisted, and audited.
+6. Preserve existing Aera chatbot/AI behavior and avoid duplicate handlers or conflicting command names.
+7. Add modules in small groups, validate imports and syntax, then run isolated tests before enabling them by default.
+8. Keep original project credits and GPL-3.0 licensing notices in the resulting distribution.
+
+## Status
+
+- [x] Inspect source repository structure, module inventory, dependencies, and license.
+- [x] Confirm target package and runtime architecture.
+- [ ] Port moderation and group-management modules.
+- [ ] Port utility and information modules.
+- [ ] Port AI and speech modules.
+- [ ] Reconcile configuration and dependencies.
+- [ ] Run import, syntax, and integration checks.
