@@ -32,6 +32,13 @@ jobs:
         run: |
           python - <<'PY'
           import importlib
+          from aera import aera
+          # Pyrogram fills these attributes after Client.start(); emulate that
+          # post-start state without making a Telegram network connection.
+          aera.id = 12345
+          aera.name = "Aera CI"
+          aera.username = "aera_ci"
+          aera.mention = "@aera_ci"
           from aera.modules import ALL_MODULES
 
           for module_name in ALL_MODULES:
