@@ -5,7 +5,9 @@ Feature inspiration: GojoRobot (GPL-3.0). Adapted for BKL/Aera.
 from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import RPCError
-from pyrogram.types import Message
+from urllib.parse import urlparse
+
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from aera import aera
 from aera.database.aera import notes as notes_store
@@ -26,6 +28,39 @@ async def _require_admin(message: Message) -> bool:
     return True
 
 
+def _extract_url_buttons(source: Message):
+    markup = source.reply_markup
+    if not markup or not getattr(markup, "inline_keyboard", None):
+        return []
+    rows = []
+    for row in markup.inline_keyboard[:8]:
+        saved = []
+        for button in row[:8]:
+            url = getattr(button, "url", None)
+            if not url or urlparse(url).scheme not in ("http", "https"):
+                continue
+            saved.append({"text": str(button.text or "Open")[:64], "url": url[:256]})
+        if saved:
+            rows.append(saved)
+    return rows
+
+
+def _build_url_keyboard(rows):
+    if not rows:
+        return None
+    keyboard = []
+    for row in rows[:8]:
+        buttons = [
+            InlineKeyboardButton(text=item["text"], url=item["url"])
+            for item in row[:8]
+            if item.get("text") and item.get("url")
+            and urlparse(item["url"]).scheme in ("http", "https")
+        ]
+        if buttons:
+            keyboard.append(buttons)
+    return InlineKeyboardMarkup(keyboard) if keyboard else None
+
+
 def _note_payload(source: Message):
     text = (source.text or source.caption or "").strip()
     for kind in (
@@ -39,9 +74,10 @@ def _note_payload(source: Message):
                 "media_kind": kind,
                 "file_id": media.file_id,
                 "file_name": getattr(media, "file_name", None),
+                "buttons": _extract_url_buttons(source),
             }
     if text:
-        return {"text": text, "media_kind": None, "file_id": None, "file_name": None}
+        return {"text": text, "media_kind": None, "file_id": None, "file_name": None, "buttons": _extract_url_buttons(source)}
     return None
 
 
@@ -69,6 +105,7 @@ async def save_note(_, message: Message):
             "media_kind": None,
             "file_id": None,
             "file_name": None,
+            "buttons": [],
         }
 
     if len(payload["text"]) > 4000:
@@ -109,11 +146,18 @@ async def get_note(_, message: Message):
         if not sender:
             return await message.reply_text("This saved note uses an unsupported media type.")
         kwargs = {"chat_id": message.chat.id, kind: file_id, "reply_to_message_id": message.id}
+        keyboard = _build_url_keyboard(note.get("buttons", []))
+        if keyboard:
+            kwargs["reply_markup"] = keyboard
         if note.get("text") and kind not in ("sticker", "video_note"):
             kwargs["caption"] = note["text"][:1024]
         return await sender(**kwargs)
 
-    await message.reply_text(note["text"], disable_web_page_preview=True)
+    await message.reply_text(
+        note["text"],
+        reply_markup=_build_url_keyboard(note.get("buttons", [])),
+        disable_web_page_preview=True,
+    )
 
 
 @aera.on_message(filters.command("clear") & filters.group)
