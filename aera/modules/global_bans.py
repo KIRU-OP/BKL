@@ -6,7 +6,7 @@ to Aera. Only the configured bot owner can add or remove global-ban records.
 from datetime import datetime, timezone
 from html import escape
 
-from pyrogram import filters
+from pyrogram import StopPropagation, filters
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import RPCError
 
@@ -98,7 +98,7 @@ async def list_global_bans(_, message):
     )
 
 
-@aera.on_message(filters.group & ~filters.service, group=1)
+@aera.on_message(filters.group & ~filters.service, group=-4)
 async def enforce_global_bans(_, message):
     user = message.from_user
     if not user or user.is_bot or user.id == OWNER_ID:
@@ -111,15 +111,16 @@ async def enforce_global_bans(_, message):
         if member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR):
             return
         bot_member = await aera.get_chat_member(message.chat.id, aera.me.id)
-        if bot_member.status != ChatMemberStatus.OWNER and not bool(
-            getattr(getattr(bot_member, "privileges", None), "can_restrict_members", False)
+        if (
+            bot_member.status == ChatMemberStatus.OWNER
+            or bool(getattr(getattr(bot_member, "privileges", None), "can_restrict_members", False))
         ):
-            return
-        await aera.ban_chat_member(message.chat.id, user.id)
+            await aera.ban_chat_member(message.chat.id, user.id)
     except RPCError:
         # Missing permissions, inaccessible chats, or an already-banned member
         # must not crash update processing in other groups.
-        return
+        pass
+    raise StopPropagation
 
 
 __all__ = ["add_global_ban", "remove_global_ban", "list_global_bans", "enforce_global_bans"]
