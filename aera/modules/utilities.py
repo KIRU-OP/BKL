@@ -34,14 +34,14 @@ def safe_math(source):
         raise ValueError("Only basic arithmetic is supported.")
     return visit(tree)
 
-@aera.on_message(filters.command("calc"))
+@aera.on_message(filters.command(["math", "calc"]))
 async def calculate(_, m):
     expression = m.text.split(None, 1)[1] if len(m.command) > 1 else ""
     try:
         result = safe_math(expression)
         if m.from_user:
             await utility_logs.insert_one({"user_id": m.from_user.id, "chat_id": m.chat.id,
-                "command": "calc", "input": expression[:200], "result": str(result)[:200],
+                "command": m.command[0].lower(), "input": expression[:200], "result": str(result)[:200],
                 "created_at": datetime.now(timezone.utc)})
         await m.reply_text(f"Result: {result}")
     except Exception as exc:
@@ -70,16 +70,6 @@ def _single_number(message):
     if not math.isfinite(value):
         raise ValueError("Please provide a finite number.")
     return value
-
-
-@aera.on_message(filters.command(["math", "calc"]))
-async def math_calculator(_, m):
-    expression = m.text.split(None, 1)[1] if len(m.command) > 1 else ""
-    try:
-        result = safe_math(expression)
-        await m.reply_text(f"**Math result:** `{result}`")
-    except Exception as exc:
-        await m.reply_text(f"Cannot calculate: {exc}")
 
 
 @aera.on_message(filters.command("factor"))
@@ -127,7 +117,7 @@ async def _math_function(_, m):
 for _command in _TRIG:
     aera.on_message(filters.command(_command))(_math_function)
 
-__all__ += ["math_calculator", "factor_number"]
+__all__ += ["factor_number"]
 
 
 @aera.on_message(filters.command(["timezones", "tzlist"]))
