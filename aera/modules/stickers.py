@@ -1,0 +1,74 @@
+"""Sticker inspection and safe file export tools for Aera.
+
+Adapted from GojoRobot's sticker utilities for Pyrogram 2.x.
+Original project: https://github.com/shreyashrangrej/GojoRobot
+License: GPL-3.0; this adaptation retains attribution.
+"""
+import os
+import shutil
+import tempfile
+
+from pyrogram import filters
+from pyrogram.enums import ParseMode
+from pyrogram.types import Message
+
+from aera import aera
+
+
+MAX_STICKER_BYTES = 10 * 1024 * 1024
+
+
+def _replied_sticker(message: Message):
+    replied = message.reply_to_message
+    if replied and replied.sticker:
+        return replied.sticker
+    return None
+
+
+@aera.on_message(filters.command("stickerid"))
+async def sticker_id(_, message: Message):
+    sticker = _replied_sticker(message)
+    if not sticker:
+        return await message.reply_text(
+            "Sticker ke message par reply karke /stickerid bhejo."
+        )
+    await message.reply_text(
+        "<b>Sticker file ID:</b>\n"
+        f"<code>{sticker.file_id}</code>\n\n"
+        "<b>Unique ID:</b>\n"
+        f"<code>{sticker.file_unique_id}</code>",
+        parse_mode=ParseMode.HTML,
+    )
+
+
+@aera.on_message(filters.command("getsticker"))
+async def export_sticker(_, message: Message):
+    sticker = _replied_sticker(message)
+    if not sticker:
+        return await message.reply_text(
+            "Sticker ke message par reply karke /getsticker bhejo."
+        )
+    if sticker.file_size and sticker.file_size > MAX_STICKER_BYTES:
+        return await message.reply_text("Sticker file 10 MB se badi hai; export nahi kar sakta.")
+
+    status = await message.reply_text("Sticker file export ho rahi hai…")
+    folder = tempfile.mkdtemp(prefix="aera_sticker_")
+    try:
+        path = await aera.download_media(message.reply_to_message, file_name=folder + "/")
+        if not path or not os.path.isfile(path):
+            raise RuntimeError("Telegram sticker download returned no file.")
+        await aera.send_document(
+            chat_id=message.chat.id,
+            document=path,
+            file_name=os.path.basename(path),
+            caption="Sticker file export",
+            reply_to_message_id=message.id,
+        )
+        await status.delete()
+    except Exception:
+        await status.edit_text("Sticker export nahi ho paya. Dobara try karo.")
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+__all__ = ["sticker_id", "export_sticker"]
