@@ -67,6 +67,9 @@ WELCOME.welcome_store = SimpleNamespace(update_one=AsyncMock())
 AFK, AFK_CLIENT = load_aera_module(
     "aera/modules/afk.py", "aera_afk_test_module", ["afk"]
 )
+NOTES, NOTES_CLIENT = load_aera_module(
+    "aera/modules/notes.py", "aera_notes_test_module", ["notes"]
+)
 
 
 class ProfileHelperTests(unittest.IsolatedAsyncioTestCase):
@@ -128,6 +131,19 @@ class ModerationAuthorizationTests(unittest.IsolatedAsyncioTestCase):
     def test_invalid_warning_threshold_falls_back_to_three(self):
         self.assertEqual(MODERATION._warn_limit({"warn_limit": "invalid"}), 3)
         self.assertEqual(MODERATION._warn_limit({"warn_limit": 99}), 10)
+
+
+class NotesButtonTests(unittest.TestCase):
+    def test_only_http_url_buttons_are_preserved(self):
+        source = SimpleNamespace(reply_markup=SimpleNamespace(inline_keyboard=[[
+            SimpleNamespace(text="Site", url="https://example.com"),
+            SimpleNamespace(text="Callback", url=None),
+            SimpleNamespace(text="Unsafe", url="javascript:alert(1)"),
+        ]]))
+        rows = NOTES._extract_url_buttons(source)
+        self.assertEqual(rows, [[{"text": "Site", "url": "https://example.com"}]])
+        keyboard = NOTES._build_url_keyboard(rows)
+        self.assertEqual(keyboard.inline_keyboard[0][0].url, "https://example.com")
 
 
 class AfkDurationTests(unittest.TestCase):
