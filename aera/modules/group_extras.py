@@ -201,6 +201,26 @@ async def approved_list(_, m):
     ids = [str(d["user_id"]) async for d in docs]
     await m.reply_text("Approved users:\n" + ("\n".join(ids) if ids else "None"))
 
+@aera.on_message(filters.command("unapproveall") & filters.group)
+async def unapprove_all(_, m):
+    if not m.from_user:
+        return await m.reply_text("Only the group owner can clear approvals.")
+    try:
+        member = await aera.get_chat_member(m.chat.id, m.from_user.id)
+    except RPCError:
+        return await m.reply_text("I couldn't verify the group owner's identity.")
+    if member.status != ChatMemberStatus.OWNER:
+        return await m.reply_text("Only the group owner can clear all approvals.")
+    if len(m.command) < 2 or m.command[1].lower() != "confirm":
+        count = await approval_store.count_documents({"chat_id": m.chat.id})
+        return await m.reply_text(
+            f"This will remove {count} approved-user entries. "
+            "To confirm, send /unapproveall confirm."
+        )
+    result = await approval_store.delete_many({"chat_id": m.chat.id})
+    await m.reply_text(f"Removed {result.deleted_count} approved-user entr(y/ies).")
+
+
 @aera.on_message(filters.command("setrules") & filters.group)
 async def set_rules(_, m):
     if not await require_admin(m): return
@@ -258,5 +278,5 @@ async def user_info(_, m):
     await m.reply_text(f"User: {user.mention}\nID: {user.id}\nUsername: {username}")
 
 __all__ = ["lock_cmd", "unlock_cmd", "add_filter", "remove_filter", "blacklist_add",
-"blacklist_remove", "approve_user", "unapprove_user", "approved_list", "approval_status", "is_approved", "set_rules",
+"blacklist_remove", "approve_user", "unapprove_user", "approved_list", "approval_status", "unapprove_all", "is_approved", "set_rules",
 "get_rules", "report_user", "user_info"]
