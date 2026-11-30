@@ -136,6 +136,22 @@ Reply to the relevant voice or text message.""",
 /abs — Absolute value
 /log — Natural logarithm
 /time [timezone] — Show time (defaults to Asia/Kolkata)
+/timezones <keyword> — Search timezone names
+/gps <place> — Find coordinates and a Google Maps link
+/wiki <query> — Search Wikipedia
+/weather or /wttr <city> — Current weather
+/ud <word> — Urban Dictionary definition
+/anime <name> — Anime information
+/airing <name> — Next anime episode
+/tr <target> or /tr <source>-<target> — Translate text or a replied message
+/markdownhelp — Telegram formatting examples
+/zip — Compress a replied file (20 MB max)
+/unzip — Safely extract a replied ZIP
+/pokedex <name> — Pokemon information and stats
+/roll, /toss — Roll a die or toss a coin
+/decide, /8ball — Random answers
+/table, /shrug, /rlg, /runs — Fun text replies
+/weebify, /shout — Text effects
 
 /math supports basic arithmetic only; code execution is not enabled.""",
 }
