@@ -7,7 +7,6 @@ Uses OpenStreetMap Nominatim with a descriptive User-Agent and a one-request-per
 import asyncio
 import html
 import time
-from urllib.parse import quote
 
 import httpx
 from pyrogram import filters
@@ -28,13 +27,13 @@ async def _geocode(query: str):
         wait = 1.0 - (time.monotonic() - _last_request)
         if wait > 0:
             await asyncio.sleep(wait)
+        _last_request = time.monotonic()
         async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
             response = await client.get(
                 NOMINATIM_URL,
                 params={"q": query, "format": "jsonv2", "limit": 1},
                 headers={"User-Agent": "AeraTelegramBot/1.0 (https://github.com/KIRU-OP/BKL)"},
             )
-            _last_request = time.monotonic()
             response.raise_for_status()
             results = response.json()
     return results[0] if results else None
