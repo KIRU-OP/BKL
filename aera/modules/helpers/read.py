@@ -104,7 +104,7 @@ HELP_PAGES = {
 /resetwarns — Reset warnings
 /setwarnlimit 2-10 — Set the warning threshold\n/strongwarn on|off — Ban or kick when warning limit is reached\n/warnfilter keyword [reason] — Add an automatic warning trigger\n/warnstop keyword — Remove a warning trigger\n/warnfilters — List warning triggers
 /blacklist [list] — List entries; add a user or word\n/unblacklist user|word value — Remove a blacklist entry\n/blackliststicker — Block a replied sticker
-/unblackliststicker — Remove sticker block
+/unblackliststicker — Remove sticker block\n/listblacklistedstickers — List this group's blocked stickers
 /karma — Show karma or group leaderboard
 /del — Delete a replied message
 /purge [count] — Delete up to 100 messages from a replied message
