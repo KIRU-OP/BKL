@@ -1,121 +1,91 @@
-### ❣️ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ᴀᴀʀᴏʜɪ ᴡᴏʀʟᴅ❣️
+# BKL / Aera Telegram Bot
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+Aera is a Telegram group-management and utility bot built with **Python, Pyrogram 2.x, and MongoDB**. This repository contains the BKL adaptation of compatible GojoRobot features, rewritten for Aera's asynchronous runtime and MongoDB storage.
 
-<h3 align="center">
-    ──「 ᴀᴀʀᴏʜɪ ✘ ᴄʜᴀᴛʙᴏᴛᵛ2 」──
-</h3>
+- Repository: https://github.com/KIRU-OP/BKL
+- License: GNU GPL-3.0 (see [LICENSE](LICENSE))
+- Migration tracker: [aera_migration.md](aera_migration.md)
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+## Features
 
-<p align="center"><a href="https://t.me/HONEY_SINGH_121"><img src="https://te.legra.ph/file/8d4d7d5dc2e7cf675d80c.jpg"></a></p>
+- Group administration and moderation: ban, mute, kick, warn, purge, locks, anti-flood, approvals, reports, and logs.
+- Group tools: notes (text and Telegram media), custom filters, rules, blacklist, sticker blacklist, welcome and goodbye messages.
+- Bot-wide moderation: owner-managed global bans and ignored users.
+- Federations and verified user-to-group connections.
+- AFK status, karma, profiles, and user information.
+- AI chat, image generation, text-to-speech, and optional speech-to-text.
+- Utilities: translation, weather, Wikipedia, anime lookup, geocoding, math, time zones, Pokémon lookup, paste, ZIP tools, sticker inspection, and more.
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+Use `/help` in Telegram for the commands available in the current build. Some integrations require optional provider configuration.
 
-<p align="center">
-<a href="https://github.com/stkeditz/aeraxCHATBOTv2/stargazers"><img src="https://img.shields.io/github/stars/stkeditz/aeraxCHATBOTv2?color=darkred&logo=github&logoColor=darkred&style=for-the-badge" alt="Stars" /></a>
-<a href="https://github.com/stkeditz/aeraxCHATBOTv2/network/members"> <img src="https://img.shields.io/github/forks/stkeditz/aeraxCHATBOTv2?color=darkred&logo=github&logoColor=darkred&style=for-the-badge" /></a>
-<a href="https://github.com/stkeditz/aeraxCHATBOTv2/blob/master/LICENSE"> <img src="https://img.shields.io/badge/License-MIT-darkred?style=for-the-badge" alt="License" /> </a>
-<a href="https://www.python.org/"> <img src="https://img.shields.io/badge/Written%20in-Python-darkred?style=for-the-badge&logo=python" alt="Python" /> </a>
-<a href="https://pypi.org/project/Pyrogram/"> <img src="https://img.shields.io/pypi/v/pyrogram?color=darkred&label=pyrogram&logo=python&logoColor=darkred&style=for-the-badge" /></a>
-<a href="https://github.com/stkeditz/aeraxCHATBOTv2/commits/stkeditz"> <img src="https://img.shields.io/github/last-commit/stkeditz/aeraxCHATBOTv2?color=darkred&logo=github&logoColor=darkred&style=for-the-badge" /></a>   
-<a href="https://GitHub.com/stkeditz"> <img src="http://ForTheBadge.com/images/badges/built-with-love.svg" alt="built-with-love"></a>
-</p>
+## Requirements
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+- Python 3.10 or newer (Python 3.12 recommended)
+- MongoDB connection string
+- Telegram API ID and API hash
+- Telegram bot token
+- FFmpeg for OGG/Opus voice-note conversion (optional but recommended)
 
-<img src="https://readme-typing-svg.herokuapp.com?color=FF0000&width=420&lines=aera+Chat+Bot+For+Telegram+Groups+Feature;Managed+by+DiL%E2%9D%A4%EF%B8%8F"> 
+## Install
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+```bash
+git clone https://github.com/KIRU-OP/BKL.git
+cd BKL
 
-<p align="center">
-  <img src="https://te.legra.ph/file/08e3fa23bfff81e9e04b1.jpg">
-</p>
+python3 -m venv .venv
+source .venv/bin/activate
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 
-<h3 align="center">
-    ─「 ❣️ᴅᴇᴩʟᴏʏ ᴏɴ ʜᴇʀᴏᴋᴜ❣️ 」─
-</h3>
+cp sample.env .env
+```
 
-<p align="center"><a href="https://dashboard.heroku.com/new?template=https://github.com/stkeditz/aeraxCHATBOTv2"> <img src="https://img.shields.io/badge/Deploy%20On%20Heroku-darkred?style=for-the-badge&logo=heroku" width="220" height="38.45"/></a></p>
-<h3 align="center">
+Edit `.env` and fill in the required values:
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+- `API_ID`
+- `API_HASH`
+- `BOT_TOKEN`
+- `OWNER_ID`
+- `MONGO_URL`
 
-    ─「 ᴅᴇᴩʟᴏʏ ᴏɴ ʟᴏᴄᴀʟ ʜᴏsᴛ/ ᴠᴘs 」─
-</h3>
+Keep `.env` private. Never commit or share Telegram tokens, API keys, or database credentials.
 
-- Get your [Necessary Variables](https://github.com/stkeditz/aeraxCHATBOTv2/blob/main/sample.env)
-- Upgrade and Update by :
-`sudo apt-get update && sudo apt-get upgrade -y`
-- Clone the repository by :
-`git clone https://github.com/stkeditz/aeraxCHATBOTv2 && cd aeraxCHATBOTv2`
-- Install requirements by :
-`pip3 install -U -r requirements.txt`
-- Fill your variables in the env by :
-`vi sample.env`<br>
-Press `I` on the keyboard for editing env<br>
-Press `Ctrl+C` when you're done with editing env and `:wq` to save the env<br>
-- Rename the env file by :
-`mv sample.env .env`
-- Install tmux to keep running your bot when you close the terminal by :
-`sudo apt install tmux && tmux`
-- Finally run the bot by :
-`bash start`
-- For getting out from tmux session : Press `Ctrl+b` and then `d`<br>
-- ɪғ ʏᴏᴜ'ʀᴇ ʜᴀᴠɪɴɢ ᴀɴʏ ɪssᴜᴇs ɪɴ ᴀɴʏ ᴏғ ᴛʜᴇsᴇ ᴄᴏᴍᴍᴀɴᴅs, ᴘʟᴇᴀsᴇ sʜᴀʀᴇ ɪᴛ ᴡɪᴛʜ ᴜs
+Optional API integrations are disabled until configured. See `sample.env` for the OMDb, Alpha Vantage, wallpaper, speech-to-text, and text-to-speech settings.
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+## Run
 
-<h3 align="center">
-    ─「 sᴜᴩᴩᴏʀᴛ [ᴅɪʟ❣️] 」─
-</h3>
+Activate the virtual environment, then start Aera in the foreground:
 
-<p align="center">
-<a href="https://t.me/LOVE_FEELINGS_WILL1"><img src="https://img.shields.io/badge/-Support%20Group-darkred.svg?style=for-the-badge&logo=Telegram"></a>
-</p>
+```bash
+source .venv/bin/activate
+python -m aera
+```
 
-<p align="center">
-<a href="https://t.me/LOVE_FEELINGS_WILL"(https://te.legra.ph/file/5d90c3bc7f0d229194a9f.jpg)"><img src="https://img.shields.io/badge/-Support%20Channel-darkred.svg?style=for-the-badge&logo=Telegram"></a>
-</p>
+You can also use the included launcher:
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+```bash
+bash start
+```
 
+Stop the bot with `Ctrl+C`. For a server deployment that must restart automatically, use your VPS service manager (for example, systemd) rather than keeping an interactive terminal session open.
 
-### aera voice notes
+## Voice setup
 
-For the licensed IISc SYSPIN Hindi female voice model and local Bolo TTS setup, see [docs/VOICE_SETUP.md](docs/VOICE_SETUP.md).
+Aera can use the licensed IISc SYSPIN Hindi female voice through the local Bolo TTS server. Setup, attribution, and configuration are documented in [docs/VOICE_SETUP.md](docs/VOICE_SETUP.md). Keep the local speech API bound to localhost; do not expose it publicly.
 
-### `Copy Pasters` : You Can Copy This But Must Give Credits To Me...
+## Security notes
 
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
+- Global bans and global ignored-user controls are restricted to the configured `OWNER_ID`.
+- Group moderation commands check actor and bot permissions before taking action.
+- ZIP extraction is size-limited and rejects unsafe paths and symbolic links.
+- Telegram-triggered arbitrary Python execution and shell commands are intentionally disabled.
+- Remote command proxying through group connections is not enabled.
 
-<h3 align="center">
-    ─「 ❣️ ᴄʀᴇᴅɪᴛs ❣️ 」─
-</h3>
+## Migration status
 
-🥺ᴛʜᴀɴᴋs ᴛᴏ ᴀʟʟ ᴏғ ʏᴏᴜ ғᴏʀ ᴜsɪɴɢ ᴀɴᴅ ᴍᴀᴋɪɴɢ ᴀᴀʀᴏʜɪ ᴄʜᴀᴛʙᴏᴛ🥺:
+The upstream file inventory, SQL-to-MongoDB mapping, helper audit, and outstanding parity work are tracked in [aera_migration.md](aera_migration.md). A green GitHub Actions run checks Python compilation and the pinned Pyrogram API surface; it does not replace live Telegram/MongoDB testing.
 
-- [Pyrogram](https://github.com/pyrogram/pyrogram)
-- [Py-Tgcalls](https://github.com/pytgcalls/pytgcalls)
+## License and attribution
 
-<a href="https://youtu.be/Wa4Mz59dGrU"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
-
-<p align="center">  
-<a href="https://www.python.org/"><img src="http://ForTheBadge.com/images/badges/made-with-python.svg" width="200""/></a>
-</p>
-
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
-
-<h3 align="center">
-    ─「❣️ ᴏᴡɴᴇʀ ❣️」─
-</h3>
-
-<p align="center">
-<a href="https://t.me/HONEY_SINGH_121"> <img src="https://img.shields.io/badge/Sagar-darkred?style=for-the-badge&logo=github" alt="Sagar" /> </a>
-</p>
-
-<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"><img src="https://user-images.githubusercontent.com/73097560/115834477-dbab4500-a447-11eb-908a-139a6edaec5c.gif"></a>
-
-- <b> ᴠᴇʀʏ sᴩᴇᴄɪᴀʟ ᴛʜᴀɴᴋs ᴛᴏ [sᴀɢᴀʀ](https://github.com/stkeditz) ғᴏʀ [ᴅɪʟ ᴍᴜsɪᴄ ʙᴏᴛ](https://github.com/stkeditz/aeraxMUSICv2) </b>
+BKL / Aera is distributed under the GNU General Public License v3.0. Compatible upstream GojoRobot-derived adaptations retain attribution in their source files. See [LICENSE](LICENSE) for the full license text.
