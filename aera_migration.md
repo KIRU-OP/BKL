@@ -106,7 +106,7 @@ already been ported.
 - [ ] nightmodebtn.py
 - [x] pokedex.py — async Pokemon details, artwork, stats and English description via PokeAPI.
 - [ ] shippering.py
-- [~] stickers.py — `/stickerid` and `/getsticker` are ported; sticker-pack search and sticker-pack creation are not yet ported.
+- [~] stickers.py — `/stickerid`, `/stickerinfo`, and bounded `/getsticker` export are ported; sticker-pack search and sticker-pack creation are not yet ported.
 - [x] truth_and_dare.py — safe text-only `/truth` and `/dare` prompts; risky, sexual, privacy-invasive, and coercive prompts are excluded.
 - [x] truth_and_dare_string.py — replaced with curated safe prompt tuples in `aera/modules/truth_and_dare.py`; no separate legacy string module is needed.
 
@@ -421,3 +421,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `telethn/chatstatus.py` | Pyrogram membership/permission checks | Replaced by native API; parity tests pending |
 | `helper_funcs/__init__.py`, `telethn/__init__.py` | Package markers only | No runtime port required |
 
+
+### Sticker moderation hardening
+
+- Sticker blacklist enforcement now checks the bot's `can_delete_messages` permission before attempting deletion.
+- `/getsticker` enforces the 10 MB limit both from Telegram metadata and after the file has been downloaded.
+- `/stickerinfo` reports sticker type, emoji, dimensions, file size, and sticker-pack name.
+- Sticker-pack scraping and `/kang` pack creation remain unported pending a safe Pyrogram Bot API implementation and dependency review.
