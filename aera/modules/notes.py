@@ -171,6 +171,26 @@ async def clear_note(_, message: Message):
     await message.reply_text("Note deleted." if result.deleted_count else "That note does not exist.")
 
 
+@aera.on_message(filters.command("removeallnotes") & filters.group)
+async def remove_all_notes(_, message: Message):
+    if not message.from_user:
+        return await message.reply_text("Only the group owner can remove all notes.")
+    try:
+        member = await aera.get_chat_member(message.chat.id, message.from_user.id)
+    except RPCError:
+        return await message.reply_text("I couldn't verify the group owner's identity.")
+    if member.status != ChatMemberStatus.OWNER:
+        return await message.reply_text("Only the group owner can remove all notes.")
+    if len(message.command) < 2 or message.command[1].lower() != "confirm":
+        count = await notes_store.count_documents({"chat_id": message.chat.id})
+        return await message.reply_text(
+            f"This will permanently remove {count} notes. "
+            "To confirm, send /removeallnotes confirm."
+        )
+    result = await notes_store.delete_many({"chat_id": message.chat.id})
+    await message.reply_text(f"Removed {result.deleted_count} notes.")
+
+
 @aera.on_message(filters.command("notes") & filters.group)
 async def list_notes(_, message: Message):
     cursor = notes_store.find({"chat_id": message.chat.id}, {"name": 1}).sort("name", 1)
