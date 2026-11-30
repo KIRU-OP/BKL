@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pyrogram import filters
 from aera import aera
-from aera.database.gojo import utility_logs
+from aera.database.aera import utility_logs
 
 OPS = {
     ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
