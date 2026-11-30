@@ -243,3 +243,8 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Add per-group MongoDB sticker blacklist with admin-only add/remove commands and automatic deletion of matching stickers.
 - [ ] Verify sticker deletion rights and blacklist persistence in a test group.
+
+## Warning policy controls
+
+- [x] Add admin-only /setwarnlimit with a safe 2–10 range; warning threshold is stored per group in MongoDB.
+- [ ] Verify automatic ban threshold behavior and moderation logs in a test group.
