@@ -38,7 +38,7 @@ already been ported.
 - [~] bans.py — Aera `moderation.py` provides ban/unban/kick and temporary bans; full upstream parity audit pending.
 - [~] blacklist.py — BKL `group_extras.py` has user/word blacklist commands; enforcement now checks bot delete permission before attempting deletion; parity audit pending.
 - [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
-- [ ] blacklistusers.py
+- [x] blacklistusers.py — `aera/modules/ignored_users.py` provides owner-only `/ignore`, `/notice`, `/ignoredlist`, MongoDB persistence, and pre-handler StopPropagation.
 - [~] cleaner.py — Aera provides `/del` and bounded `/purge`; upstream cleaner automation is not ported.
 - [~] connection.py — Aera `connection_manager.py` provides verified `/connect`, `/connection`, `/disconnect`, and admin-controlled `/allowconnect`; remote command proxy intentionally not enabled until every remote action has its own permission audit.
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
@@ -120,14 +120,14 @@ already been ported.
 - [ ] backups.py
 - [ ] debug.py
 - [ ] dev.py
-- [ ] eval.py
+- [x] eval.py — intentionally disabled in the module loader because it exposes arbitrary Python execution.
 - [ ] error_handler.py
 - [ ] get_common_chats.py
 - [~] misc.py — `/markdownhelp` formatting guide ported; `/echo` not ported.
 - [ ] music.py
 - [ ] remote_cmds.py
 - [ ] sed.py
-- [ ] shell.py
+- [x] shell.py — intentionally disabled with the eval module; arbitrary Telegram-triggered shell commands are not enabled.
 
 ### Shared helpers and persistence
 - [ ] helper_funcs/*
@@ -381,7 +381,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `antiflood_sql.py` | `antiflood_settings`, `antiflood_events` | Mapped; behavior parity pending |
 | `approve_sql.py` | `approvals` / `group_extras.py` | Mapped; behavior parity pending |
 | `blacklist_sql.py` | `blacklist` / `group_extras.py` | Mapped; behavior parity pending |
-| `blacklistusers_sql.py` | No global ignored-user command store yet | Missing; central command interception design required |
+| `blacklistusers_sql.py` | `aera_ignored_users` / `ignored_users.py` | Ported with owner-only management and pre-handler command/message blocking; runtime tests pending |
 | `blsticker_sql.py` | `blacklisted_stickers` / `sticker_blacklist.py` | Mapped; behavior parity pending |
 | `chatbot_sql.py` | `ai_chats` / `chatbot_mongo.py` | Partial; duplicate legacy session API needs reconciliation |
 | `cleaner_sql.py` | `/del`, bounded `/purge`, moderation log | Partial; automatic clean-service preferences missing |
@@ -428,3 +428,12 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - `/getsticker` enforces the 10 MB limit both from Telegram metadata and after the file has been downloaded.
 - `/stickerinfo` reports sticker type, emoji, dimensions, file size, and sticker-pack name.
 - Sticker-pack scraping and `/kang` pack creation remain unported pending a safe Pyrogram Bot API implementation and dependency review.
+
+## Global ignored users (30 Nov 2026)
+
+- Added `aera_ignored_users` MongoDB collection and an index on `created_at`.
+- Added owner-only `/ignore`, `/notice`, and `/ignoredlist` in `aera/modules/ignored_users.py`.
+- Ignored users are stopped at Pyrogram handler group `-1` with `StopPropagation`, before ordinary command/message handlers execute.
+- Bot accounts and the configured owner cannot be ignored; reasons and names are HTML-escaped in the owner list.
+- Disabled `eval.py` in the dynamic module loader because it also exposes arbitrary shell commands through `/sh`; these are intentionally not enabled.
+- CI verifies the pinned Pyrogram `StopPropagation` API. Telegram runtime behavior still requires a controlled group test.
