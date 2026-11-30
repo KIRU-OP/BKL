@@ -22,6 +22,12 @@ into [BKL](https://github.com/KIRU-OP/BKL).
 - Owner-only developer features must remain owner-restricted. Do not enable
   arbitrary code/shell execution as ordinary group commands.
 
+## Checklist status
+
+- `[x]` — implemented or intentionally replaced/excluded, with the decision recorded.
+- `[~]` — partial parity, incomplete subfeatures, or a deliberate deferral; not complete feature parity.
+- `[ ]` — external/live validation still required or implementation not yet verified.
+
 ## Recent implementation batch
 
 - [~] Connection manager added in `aera/modules/connection_manager.py` with MongoDB-backed per-user connection records. Group membership and opt-in access are revalidated; connection history and per-user history clearing are now supported; remote command execution is deliberately not proxied. Runtime Telegram testing pending.
