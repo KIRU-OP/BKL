@@ -139,7 +139,10 @@ async def enforce_warn_filters(_, message: Message):
         record = await warnings.find_one(cooldown_key) or {"count": 1}
         count = int(record.get("count", 1))
         settings = await group_settings.find_one({"_id": message.chat.id}) or {}
-        limit = max(2, min(int(settings.get("warn_limit", 3)), 10))
+        try:
+            limit = max(2, min(int(settings.get("warn_limit", 3)), 10))
+        except (TypeError, ValueError):
+            limit = 3
 
         if count >= limit and await _bot_can_restrict(message.chat.id):
             try:
