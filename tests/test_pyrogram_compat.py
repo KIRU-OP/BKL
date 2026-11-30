@@ -6,6 +6,8 @@ from builtins import StopAsyncIteration
 from pyrogram import Client, StopPropagation, filters
 from pyrogram.enums import ChatMemberStatus, ChatMembersFilter, ChatType
 from pyrogram.types import ChatPrivileges
+from pyrogram.raw.functions.messages import GetStickerSet
+from pyrogram.raw.types import InputStickerSetShortName
 
 
 class PyrogramCompatibilityTests(unittest.TestCase):
@@ -56,7 +58,6 @@ class PyrogramCompatibilityTests(unittest.TestCase):
             "send_audio",
             "send_video_note",
             "send_sticker",
-            "get_sticker_set",
             "on_callback_query",
         ):
             self.assertTrue(hasattr(Client, name), name)
@@ -68,6 +69,11 @@ class PyrogramCompatibilityTests(unittest.TestCase):
     def test_regex_filter_accepts_flags(self):
         result = filters.regex(r"^ok$", flags=0)
         self.assertIsNotNone(result)
+
+    def test_raw_sticker_set_lookup_types_exist(self):
+        self.assertTrue(callable(GetStickerSet))
+        self.assertTrue(callable(InputStickerSetShortName))
+        self.assertTrue(hasattr(Client, "invoke"))
 
     def test_connection_and_federation_api_compatibility(self):
         self.assertTrue(hasattr(ChatType, "GROUP"))
