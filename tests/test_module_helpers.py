@@ -48,6 +48,7 @@ def load_aera_module(relative_path, module_name, database_names):
 PROFILE, PROFILE_CLIENT = load_aera_module(
     "aera/modules/profile.py", "aera_profile_test_module", ["user_profiles"]
 )
+PROFILE.user_profiles = SimpleNamespace(find_one=AsyncMock())
 MODERATION, MODERATION_CLIENT = load_aera_module(
     "aera/modules/moderation.py",
     "aera_moderation_test_module",
