@@ -6,9 +6,10 @@ from pyrogram.enums import ChatType
 from pyrogram.errors import PeerIdInvalid
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
+import config
 from aera import LOGGER, aera
 from aera.database.chats import add_served_chat
-from aera.database.users import add_served_user
+from aera.database.users import add_served_user, is_served_user
 from aera.modules.helpers import (
     CLOSE_BTN,
     DEV_OP,
@@ -94,10 +95,39 @@ async def _remember(m: Message):
         LOGGER.error(f"served save failed: {e}")
 
 
+async def _log_start(m: Message):
+    """Notify the configured support/logger group whenever a user starts the bot."""
+    if m.chat.type != ChatType.PRIVATE or not m.from_user:
+        return
+
+    destination = config.SUPPORT_GRP
+    if not destination:
+        LOGGER.warning("Start notification skipped: SUPPORT_GRP is not configured")
+        return
+
+    user = m.from_user
+    try:
+        is_new = not await is_served_user(user.id)
+        username = f"@{user.username}" if user.username else "Not set"
+        status = "New user" if is_new else "Returning user"
+        message = (
+            "🚀 **Bot Started**\n\n"
+            f"👤 Name: {user.first_name}\n"
+            f"🆔 User ID: `{user.id}`\n"
+            f"🔗 Username: {username}\n"
+            f"📌 Status: {status}"
+        )
+        await aera.send_message(destination, message)
+    except Exception as e:
+        # Logger failures must never interrupt the user's /start response.
+        LOGGER.warning(f"Start notification failed for user {user.id}: {e}")
+
+
 # ---------------- COMMANDS ---------------- #
 
 @aera.on_cmd(["start", "aistart"])
 async def start(_, m: Message):
+    await _log_start(m)
     await _remember(m)
 
     if m.chat.type == ChatType.PRIVATE:
