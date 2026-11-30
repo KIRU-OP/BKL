@@ -95,7 +95,7 @@ async def detect_flood(_, message: Message):
     config = await settings.find_one({"_id": message.chat.id})
     if not config or not config.get("enabled", False):
         return
-    if await _is_admin(message.chat.id, message.from_user.id):
+    if await _admin_or_unverified(message.chat.id, message.from_user.id):
         return
     if await approval_store.find_one(
         {"chat_id": message.chat.id, "user_id": message.from_user.id},
