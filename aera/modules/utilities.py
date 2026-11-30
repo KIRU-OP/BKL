@@ -2,12 +2,79 @@
 import ast
 import operator
 import math
+import time
+import html
+from urllib.parse import quote
+
+import httpx
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pyrogram import filters
 from aera import aera
 from aera.database.aera import utility_logs
+
+NEWTON_API = "https://newton.now.sh/api/v2"
+SYMBOLIC_OPERATIONS = {
+    "simplify", "derive", "integrate", "zeroes", "tangent", "area",
+}
+SYMBOLIC_QUERY_LIMIT = 120
+_symbolic_last_request = {}
+
+
+async def _newton_result(operation: str, expression: str) -> str:
+    if operation not in SYMBOLIC_OPERATIONS:
+        raise ValueError("Unsupported symbolic operation.")
+    expression = expression.strip()
+    if not expression or len(expression) > SYMBOLIC_QUERY_LIMIT:
+        raise ValueError(f"Expression must contain 1–{SYMBOLIC_QUERY_LIMIT} characters.")
+    url = f"{NEWTON_API}/{operation}/{quote(expression, safe='')}"
+    async with httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=4.0), follow_redirects=False) as client:
+        response = await client.get(url)
+        response.raise_for_status()
+        payload = response.json()
+    result = payload.get("result") if isinstance(payload, dict) else None
+    if not isinstance(result, str) or not result.strip() or result.strip().lower() == "unable to compute":
+        raise ValueError("The math service could not compute that expression.")
+    return result.strip()
+
+
+@aera.on_message(filters.command(sorted(SYMBOLIC_OPERATIONS)))
+async def symbolic_math(_, m):
+    operation = m.command[0].lower().lstrip("/")
+    expression = m.text.split(None, 1)[1].strip() if len(m.command) > 1 else ""
+    if not expression:
+        examples = {
+            "simplify": "/simplify (x+1)^2",
+            "derive": "/derive x^2+2x",
+            "integrate": "/integrate x^2",
+            "zeroes": "/zeroes x^2-4",
+            "tangent": "/tangent 2|x^3",
+            "area": "/area 2:4|x^3",
+        }
+        return await m.reply_text(f"Usage: {examples.get(operation, '/' + operation + ' expression')}")
+    if len(expression) > SYMBOLIC_QUERY_LIMIT:
+        return await m.reply_text(f"Expression must be {SYMBOLIC_QUERY_LIMIT} characters or fewer.")
+    if m.from_user:
+        now = time.monotonic()
+        previous = _symbolic_last_request.get(m.from_user.id, 0)
+        if now - previous < 3:
+            return await m.reply_text("Please wait a few seconds before another symbolic calculation.")
+        _symbolic_last_request[m.from_user.id] = now
+    status = await m.reply_text("Calculating…")
+    try:
+        result = await _newton_result(operation, expression)
+        await status.edit_text(
+            f"<b>{operation.title()}:</b> <code>{html.escape(result)}</code>",
+            parse_mode="html",
+            disable_web_page_preview=True,
+        )
+    except (httpx.HTTPError, ValueError, TypeError):
+        await status.edit_text(
+            "The symbolic math service is unavailable or could not parse the expression. "
+            "Try a simpler expression and retry later."
+        )
+
 
 OPS = {
     ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
@@ -147,4 +214,4 @@ async def search_timezones(_, m):
     await m.reply_text(result)
 
 
-__all__ += ["search_timezones"]
+__all__ += ["search_timezones", "symbolic_math", "_newton_result"]
