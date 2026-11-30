@@ -11,6 +11,7 @@ from aera import aera
 from aera.modules.moderation import _log_action
 from aera.database.aera import (
     group_settings,
+    approvals as approval_store,
     warn_filter_cooldowns,
     warn_filters,
     warnings,
@@ -108,6 +109,11 @@ async def enforce_warn_filters(_, message: Message):
     user = message.from_user
     content = _trigger(message)
     if not user or user.is_bot or not content:
+        return
+    if await approval_store.find_one(
+        {"chat_id": message.chat.id, "user_id": user.id},
+        {"_id": 1},
+    ):
         return
     configured = await warn_filters.find({"chat_id": message.chat.id}).limit(50).to_list(length=50)
     if not configured or await _admin_or_unverified(message.chat.id, user.id):
