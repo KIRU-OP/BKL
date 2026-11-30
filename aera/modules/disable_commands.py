@@ -78,10 +78,10 @@ async def list_disabled_commands(_, message: Message):
 @aera.on_message(filters.group & filters.incoming & ~filters.service, group=-2)
 async def enforce_disabled_commands(_, message: Message):
     user = message.from_user
-    if not user or user.is_bot or await _is_admin(message.chat.id, user.id):
+    if not user or user.is_bot:
         return
     name = _command_name(message)
-    if not name:
+    if not name or await _is_admin(message.chat.id, user.id):
         return
     doc = await group_settings.find_one(
         {"_id": message.chat.id}, {"disabled_commands": 1}
