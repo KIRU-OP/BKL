@@ -5,6 +5,7 @@ from pyrogram import idle
 
 from aera import LOGGER, aera
 from aera.modules import ALL_MODULES
+from aera.database.gojo import initialize_database
 
 
 async def anony_boot():
@@ -13,6 +14,9 @@ async def anony_boot():
     except Exception:
         LOGGER.exception("Telegram client startup failed")
         raise
+
+    await initialize_database()
+    LOGGER.info("MongoDB feature collections and indexes are ready.")
 
     for module_name in ALL_MODULES:
         try:
