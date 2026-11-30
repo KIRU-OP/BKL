@@ -3,7 +3,7 @@ import inspect
 import unittest
 
 from pyrogram import Client, filters
-from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
+from pyrogram.enums import ChatMemberStatus, ChatMembersFilter, ChatType
 from pyrogram.types import ChatPrivileges
 
 
@@ -51,6 +51,20 @@ class PyrogramCompatibilityTests(unittest.TestCase):
     def test_regex_filter_accepts_flags(self):
         result = filters.regex(r"^ok$", flags=0)
         self.assertIsNotNone(result)
+
+    def test_connection_and_federation_api_compatibility(self):
+        self.assertTrue(hasattr(ChatType, "GROUP"))
+        self.assertTrue(hasattr(ChatType, "SUPERGROUP"))
+        self.assertTrue(hasattr(ChatMemberStatus, "LEFT"))
+        self.assertTrue(hasattr(ChatMemberStatus, "BANNED"))
+        for name in (
+            "get_chat",
+            "get_chat_member",
+            "get_chat_members",
+            "ban_chat_member",
+            "unban_chat_member",
+        ):
+            self.assertTrue(hasattr(Client, name), name)
 
 
 if __name__ == "__main__":
