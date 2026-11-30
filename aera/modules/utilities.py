@@ -1,6 +1,7 @@
 """Safe everyday utilities for BKL/Aera. No eval/exec or shell execution."""
 import ast
 import operator
+import math
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -60,3 +61,67 @@ async def show_time(_, m):
         await m.reply_text("Unknown timezone. Example: /time Asia/Kolkata")
 
 __all__ = ["calculate", "show_time", "safe_math"]
+
+
+def _single_number(message):
+    if len(message.command) < 2:
+        raise ValueError("Usage: /command number")
+    value = float(message.text.split(None, 1)[1])
+    if not math.isfinite(value):
+        raise ValueError("Please provide a finite number.")
+    return value
+
+
+@aera.on_message(filters.command(["math", "calc"]))
+async def math_calculator(_, m):
+    expression = m.text.split(None, 1)[1] if len(m.command) > 1 else ""
+    try:
+        result = safe_math(expression)
+        await m.reply_text(f"**Math result:** `{result}`")
+    except Exception as exc:
+        await m.reply_text(f"Cannot calculate: {exc}")
+
+
+@aera.on_message(filters.command("factor"))
+async def factor_number(_, m):
+    try:
+        number = int(_single_number(m))
+        if number == 0:
+            raise ValueError("Zero has no finite prime factorization.")
+        n = abs(number)
+        factors = []
+        divisor = 2
+        while divisor * divisor <= n and len(factors) < 128:
+            while n % divisor == 0:
+                factors.append(divisor)
+                n //= divisor
+            divisor = 3 if divisor == 2 else divisor + 2
+        if n > 1:
+            factors.append(n)
+        prefix = "-1 × " if number < 0 else ""
+        await m.reply_text(f"**Prime factors:** `{prefix}{' × '.join(map(str, factors))}`")
+    except Exception as exc:
+        await m.reply_text(f"Cannot factor: {exc}")
+
+
+_TRIG = {
+    "sin": math.sin, "cos": math.cos, "tan": math.tan,
+    "arcsin": math.asin, "arccos": math.acos, "arctan": math.atan,
+    "abs": abs, "log": math.log,
+}
+
+
+async def _math_function(_, m):
+    command = m.command[0].lower().lstrip("/")
+    try:
+        value = _single_number(m)
+        result = _TRIG[command](value)
+        await m.reply_text(f"**{command}:** `{result}`")
+    except (ValueError, TypeError, OverflowError) as exc:
+        await m.reply_text(f"Invalid input for /{command}: {exc}")
+
+
+for _command in _TRIG:
+    aera.on_message(filters.command(_command))(_math_function)
+
+__all__ += ["math_calculator", "factor_number"]
