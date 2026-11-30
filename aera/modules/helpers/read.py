@@ -167,7 +167,7 @@ Reply to the relevant voice or text message.""",
 /time [timezone] — Show time (defaults to Asia/Kolkata)
 /timezones <keyword> — Search timezone names
 /gps <place> — Find coordinates and a Google Maps link
-/wiki <query> — Search Wikipedia
+/wiki <query> — Search Wikipedia\n/github username — Show a public GitHub profile
 /weather or /wttr <city> — Current weather
 /ud <word> — Urban Dictionary definition
 /anime <name> — Anime information
