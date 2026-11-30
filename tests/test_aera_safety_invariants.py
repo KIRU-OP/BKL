@@ -1,0 +1,69 @@
+"""Repository-level safety invariants for the Aera migration.
+
+These checks complement Pyrogram API tests; they do not replace live Telegram
+or MongoDB integration tests.
+"""
+from pathlib import Path
+import re
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read_source(relative_path: str) -> str:
+    return (ROOT / relative_path).read_text(encoding="utf-8")
+
+
+class AeraSafetyInvariantTests(unittest.TestCase):
+    def test_enforcement_gates_run_before_regular_handlers(self):
+        expected = {
+            "aera/modules/global_bans.py": -4,
+            "aera/modules/federations.py": -3,
+            "aera/modules/disable_commands.py": -2,
+            "aera/modules/ignored_users.py": -1,
+        }
+        for path, group in expected.items():
+            source = read_source(path)
+            self.assertIn("StopPropagation", source, path)
+            self.assertRegex(
+                source,
+                rf"@aera\.on_message\([^\n]*group={group}\)",
+                path,
+            )
+
+    def test_unsafe_legacy_modules_are_not_loaded(self):
+        source = read_source("aera/modules/__init__.py")
+        self.assertRegex(source, r"_DISABLED_MODULES\s*=\s*\{[^}]*['\"]eval['\"]")
+        self.assertRegex(source, r"_DISABLED_MODULES\s*=\s*\{[^}]*['\"]chatbot['\"]")
+
+    def test_global_owner_controls_are_guarded(self):
+        source = read_source("aera/modules/ignored_users.py")
+        self.assertIn("from config import OWNER_ID", source)
+        self.assertIn("async def _is_owner", source)
+        self.assertIn("if not await _is_owner(message)", source)
+        self.assertIn("raise StopPropagation", source)
+
+    def test_sticker_blacklist_checks_delete_permission(self):
+        source = read_source("aera/modules/sticker_blacklist.py")
+        self.assertIn("async def _bot_can_delete", source)
+        self.assertIn("not await _bot_can_delete(message.chat.id)", source)
+
+    def test_zip_extraction_rejects_unsafe_paths_and_symlinks(self):
+        source = read_source("aera/modules/zip_tools.py")
+        self.assertIn("is_absolute()", source)
+        self.assertIn('".." in', source)
+        self.assertIn("is_symlink", source)
+
+    def test_media_notes_use_file_ids_and_bounded_captions(self):
+        source = read_source("aera/modules/notes.py")
+        for media_method in (
+            "send_photo", "send_animation", "send_video", "send_document",
+            "send_audio", "send_voice", "send_video_note", "send_sticker",
+        ):
+            self.assertIn(f'"{media_method.split("send_")[1]}"', source)
+        self.assertIn('[:1024]', source)
+
+
+if __name__ == "__main__":
+    unittest.main()
