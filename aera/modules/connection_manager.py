@@ -5,13 +5,14 @@ does not proxy arbitrary admin commands; remote command execution needs a
 separate per-command authorization audit.
 """
 from datetime import datetime, timezone
+from html import escape
 
 from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus, ChatType
 from pyrogram.errors import RPCError
 
 from aera import aera
-from aera.database.aera import connections, group_settings
+from aera.database.aera import connection_history, connections, group_settings
 
 
 def _now():
@@ -43,15 +44,23 @@ async def _can_connect(chat_id, user_id):
 
 
 async def _set_connection(user_id, chat):
+    connected_at = _now()
     await connections.update_one(
         {"user_id": user_id},
         {"$set": {
             "chat_id": chat.id,
             "chat_title": chat.title or str(chat.id),
-            "connected_at": _now(),
+            "connected_at": connected_at,
         }},
         upsert=True,
     )
+    await connection_history.insert_one({
+        "user_id": user_id,
+        "chat_id": chat.id,
+        "chat_title": chat.title or str(chat.id),
+        "action": "connect",
+        "connected_at": connected_at,
+    })
 
 
 @aera.on_message(filters.command("allowconnect") & filters.group)
@@ -122,12 +131,56 @@ async def connection_status(_, message):
     await message.reply_text(f"Connected group: <b>{chat.title}</b>\nID: <code>{chat.id}</code>")
 
 
+@aera.on_message(filters.command("connectionhistory"))
+async def connection_history_list(_, message):
+    if not message.from_user:
+        return
+    try:
+        limit = max(1, min(int(message.command[1]), 20)) if len(message.command) > 1 else 10
+    except ValueError:
+        return await message.reply_text("Usage: /connectionhistory [1-20]")
+    entries = await connection_history.find(
+        {"user_id": message.from_user.id}
+    ).sort("connected_at", -1).limit(limit).to_list(length=limit)
+    if not entries:
+        return await message.reply_text("No connection history found.")
+    lines = []
+    for item in entries:
+        title = escape(str(item.get("chat_title") or item.get("chat_id")))
+        action = escape(str(item.get("action", "connection")))
+        stamp = item.get("connected_at")
+        when = stamp.strftime("%Y-%m-%d %H:%M UTC") if stamp else "Unknown time"
+        lines.append(f"• <b>{action.title()}</b> — {title} (<code>{item.get('chat_id')}</code>)\n  {when}")
+    await message.reply_text(
+        "<b>Your connection history</b>\n" + "\n".join(lines),
+        parse_mode="html",
+        disable_web_page_preview=True,
+    )
+
+
+@aera.on_message(filters.command("clearconnectionhistory"))
+async def clear_connection_history(_, message):
+    if not message.from_user:
+        return
+    await connection_history.delete_many({"user_id": message.from_user.id})
+    await message.reply_text("Your connection history has been cleared.")
+
+
 @aera.on_message(filters.command("disconnect"))
 async def disconnect(_, message):
     if not message.from_user:
         return
+    current = await connections.find_one({"user_id": message.from_user.id})
     result = await connections.delete_one({"user_id": message.from_user.id})
+    if result.deleted_count and current:
+        await connection_history.insert_one({
+            "user_id": message.from_user.id,
+            "chat_id": current["chat_id"],
+            "chat_title": current.get("chat_title", str(current["chat_id"])),
+            "action": "disconnect",
+            "connected_at": _now(),
+        })
     await message.reply_text("Disconnected from your group." if result.deleted_count else "You are not connected.")
 
 
-__all__ = ["allow_connect", "connect", "connection_status", "disconnect"]
+__all__ = ["allow_connect", "connect", "connection_status", "disconnect", "connection_history_list", "clear_connection_history"]
