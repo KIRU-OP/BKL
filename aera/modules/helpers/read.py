@@ -73,6 +73,7 @@ HELP_PAGES = {
 /setgpic — Set group photo (reply to photo)
 /delgpic — Remove group photo
 /setdescription — Set group description
+/title — Set a custom admin title
 /admincache — Refresh admin cache""",
     "HELP_MOD": f"""<b>MODERATION</b>
 
