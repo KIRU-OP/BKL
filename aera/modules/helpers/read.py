@@ -88,6 +88,12 @@ HELP_PAGES = {
 /gban user_id [reason] — Owner-only global ban
 /ungban user_id — Remove a global ban
 /gbanlist — List recent global bans (owner only)
+/newfed name — Create a federation (group owner)
+/joinfed id — Connect a group (group owner)
+/leavefed — Disconnect this group (group owner)
+/fedinfo — Show federation details
+/fedpromote /feddemote — Manage federation admins
+/fedban /fedunban — Federation-wide ban management
 /kick — Remove a member
 /warn — Warn a member
 /warns — Check warnings
