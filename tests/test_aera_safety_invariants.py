@@ -122,6 +122,13 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("if bot_member.status == ChatMemberStatus.OWNER:", source)
         self.assertIn("privileges.can_delete_messages", source)
 
+    def test_sticker_blacklist_skips_admins_and_approved_users(self):
+        source = read_source("aera/modules/sticker_blacklist.py")
+        self.assertIn("async def _admin_or_unverified", source)
+        self.assertIn("approval_store.find_one", source)
+        self.assertIn("if not found or not await _bot_can_delete", source)
+        self.assertIn('filters.command("listblacklistedstickers")', source)
+
     def test_remove_all_notes_requires_group_owner_and_confirmation(self):
         source = read_source("aera/modules/notes.py")
         handler = source.split("async def remove_all_notes", 1)[1].split("\n@", 1)[0]
