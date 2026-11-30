@@ -220,3 +220,9 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add /tempban and /tempmute with minute-based durations, seven-day maximum, MongoDB action logging, and administrator checks.
 - [x] Harden admin-right checks for missing privilege objects and support both reply-based and user-ID-based custom admin titles.
 - [ ] Audit upstream warn configuration, auto-filters, blacklist stickers, cleaner, and federation features before adding them; do not import unsafe mass-action or remote-shell modules.
+
+## User engagement utilities
+
+- [x] Add MongoDB-backed /karma with one persistent vote per voter/target/group; repeated votes do not inflate points and voters may change their vote.
+- [x] Add /react using a curated non-violent text reaction set.
+- [ ] Run concurrent-vote and Telegram handler tests in a disposable group.
