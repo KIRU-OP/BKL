@@ -136,8 +136,8 @@ class AfkDurationTests(unittest.TestCase):
         self.assertEqual(AFK._format_duration(since), "1d 2h 3m")
 
     def test_naive_utc_datetime_and_missing_timestamp_are_safe(self):
-        since = datetime.utcnow() - timedelta(minutes=5)
-        self.assertTrue(AFK._format_duration(since).startswith("5m"))
+        since = datetime.utcnow() - timedelta(hours=1, minutes=5)
+        self.assertTrue(AFK._format_duration(since).startswith("1h"))
         self.assertEqual(AFK._format_duration(None), "an unknown time")
 
 
