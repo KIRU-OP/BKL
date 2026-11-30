@@ -71,7 +71,7 @@ You can also use the included launcher:
 bash start
 ```
 
-Stop the bot with `Ctrl+C`. For a server deployment that must restart automatically, use your VPS service manager (for example, systemd) rather than keeping an interactive terminal session open.
+Stop the bot with `Ctrl+C`. For a server deployment that must restart automatically, use your VPS service manager (for example, systemd) rather than keeping an interactive terminal session open. Before deployment, run `python -m aera.diagnostics` to verify the private configuration, MongoDB, Telegram bot login, indexes, and all active module imports without starting update polling.
 
 ## Voice setup
 
