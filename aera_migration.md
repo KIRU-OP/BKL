@@ -64,7 +64,7 @@ already been ported.
 - [~] afk.py — MongoDB AFK storage, `/afk`, `/back`, private/group auto-clear, elapsed-duration formatting, and reply/mention notifications ported; broader edge-case and live tests remain.
 - [~] chatbot.py — BKL uses `chatbot_mongo.py`; legacy JSON implementation must not be duplicated.
 - [x] karma.py — Aera `karma.py` uses MongoDB and one vote per voter/target/group.
-- [~] notes.py — MongoDB text/media notes, safe HTTP(S) URL buttons, listing, and deletion are ported; callback-data buttons remain unsupported.
+- [~] notes.py — MongoDB text/media notes, safe HTTP(S) URL buttons, listing, single-note deletion, and group-owner-confirmed `/removeallnotes confirm` are ported; callback-data buttons remain unsupported.
 - [x] reactions.py — Aera `/react` uses a curated safe text-only set.
 - [~] users.py — Aera `/info` and `/userinfo` provide basic user lookup; personal profile storage is now added in `profile.py`; user/chat directory and broadcast functions are intentionally not copied as-is.
 - [~] userinfo.py — Aera `group_extras.py` has basic user info; `/me`, `/setme`, `/bio`, `/setbio`, and `/gifid` are now ported; legacy health scoring and third-party status checks are intentionally omitted.
@@ -694,3 +694,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Added `/simplify`, `/derive`, `/integrate`, `/zeroes`, `/tangent`, and `/area` using the public Newton math API.
 - The operation is allowlisted, expressions are capped at 120 characters and URL-encoded, requests have bounded timeouts, and per-user cooldown limits repeated calls.
 - Existing `/math`, `/calc`, `/factor`, and trigonometric commands remain local and do not evaluate arbitrary Python code.
+
+
+### Notes bulk cleanup
+
+- Added `/removeallnotes confirm`, restricted to the verified group owner.
+- The first invocation reports the number of notes that would be deleted; a second explicit confirmation is required before deleting only that group's notes.
