@@ -129,7 +129,7 @@ already been ported.
 - [x] eval.py — intentionally disabled in the module loader because it exposes arbitrary Python execution.
 - [~] error_handler.py — public pastebin traceback uploads can expose private update data; Aera uses internal error logging instead.
 - [~] get_common_chats.py — requires a persistent user/chat membership directory that Aera does not currently maintain.
-- [~] misc.py — `/markdownhelp` formatting guide ported; `/echo` not ported.
+- [x] misc.py — `/markdownhelp` formatting guide and admin-only plain-text `/echo` are ported; HTML/Markdown injection is avoided by sending echo content as plain text.
 - [~] music.py — third-party music playback/download integration is outside this bot migration and needs separate provider/copyright review.
 - [~] remote_cmds.py — remote arbitrary command proxy is intentionally excluded pending per-command authorization and safety controls.
 - [~] sed.py — regex replacement needs a timeout-safe engine and bounded input tests before it can be enabled.
@@ -606,3 +606,10 @@ The remaining seven unchecked items require access to the owner's live Telegram 
 - Final command registration/response smoke test in a Telegram chat.
 
 No tokens, API keys, or database credentials are requested or stored in this audit.
+
+
+### Additional security and command parity fixes
+
+- Warning-filter administrator verification now fails closed when Telegram cannot verify membership; it no longer treats RPC errors as proof of administrator status.
+- Added regression coverage for the warning-filter fail-closed invariant.
+- Added admin-only `/echo`, with plain-text output, a 4,000-character bound, and source-command deletion only when the bot has delete permission.
