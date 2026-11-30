@@ -343,9 +343,9 @@ This inventory was generated from the recursive Git trees of the current default
 
 | Inventory | GojoRobot upstream | BKL/Aera |
 |---|---:|---:|
-| All tracked files | 175 | 71 |
-| Python files | 147 | 58 |
-| Python files under the main module package | 124 | 48 |
+| All tracked files | 175 | 79 |
+| Python files | 147 | 66 |
+| Python files under the main module package | 124 | 50 |
 | SQL/SQL-extended Python persistence files | 28 | — |
 | Shared helper Python files under `modules/helper_funcs` | 12 | — |
 
@@ -547,3 +547,12 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - `/invitelink` now uses `create_chat_invite_link` instead of exporting a new primary link that would revoke the group's previous primary invite link.
 - Promotion now grants only rights shared by the actor and bot, including `can_manage_chat` and `can_change_info`.
 - Aera cannot promote/demote itself or demote the group owner; owner targets are rejected before Telegram API calls.
+
+
+### Additional migration/test updates
+
+- Added the public `/github username` lookup and async provider handling.
+- Added automatic warning filters with per-user cooldowns and shared warning thresholds.
+- Made karma vote transitions atomic with `find_one_and_update` and a unique-index race retry; unit tests cover vote changes and duplicate votes.
+- Added startup configuration parsing tests, profile/moderation helper tests, welcome template escaping/reset tests, and an active command-duplicate registry test.
+- Added a 10 MB cap for group-photo downloads and a non-revoking invite-link creation path.
