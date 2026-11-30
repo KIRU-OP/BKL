@@ -118,6 +118,26 @@ async def _send_configured(message: Message, user, doc, goodbye=False):
     )
 
 
+async def _bot_can_delete(chat_id: int) -> bool:
+    try:
+        member = await aera.get_chat_member(chat_id, aera.me.id)
+        if member.status == ChatMemberStatus.OWNER:
+            return True
+        privileges = getattr(member, "privileges", None)
+        return bool(privileges and privileges.can_delete_messages)
+    except RPCError:
+        return False
+
+
+async def _clean_service_message(message: Message, doc):
+    if not doc.get("clean_service_messages") or not await _bot_can_delete(message.chat.id):
+        return
+    try:
+        await message.delete()
+    except RPCError:
+        pass
+
+
 async def _can_configure(message: Message) -> bool:
     if not message.from_user or not await _is_admin(message.chat.id, message.from_user.id):
         await message.reply_text("Only group admins can configure welcome messages.")
@@ -223,6 +243,28 @@ def _render_template(template: str, user, chat_title: str) -> str:
     )
 
 
+@aera.on_message(filters.command("cleanservice") & filters.group)
+async def set_clean_service(_, message: Message):
+    if not await _can_configure(message):
+        return
+    if len(message.command) < 2 or message.command[1].lower() not in ("on", "off"):
+        doc = await welcome_store.find_one({"_id": message.chat.id}) or {}
+        enabled = bool(doc.get("clean_service_messages", False))
+        return await message.reply_text(
+            f"Service-message cleanup is {'ON' if enabled else 'OFF'}. Use /cleanservice on|off."
+        )
+    enabled = message.command[1].lower() == "on"
+    await welcome_store.update_one(
+        {"_id": message.chat.id},
+        {"$set": {"clean_service_messages": enabled}},
+        upsert=True,
+    )
+    await message.reply_text(
+        "Join/leave service messages will be cleaned when I have delete permission."
+        if enabled else "Service-message cleanup disabled."
+    )
+
+
 @aera.on_message(filters.group & filters.new_chat_members, group=1)
 async def greet_new_members(_, message: Message):
     doc = await welcome_store.find_one({"_id": message.chat.id}) or {}
@@ -230,6 +272,7 @@ async def greet_new_members(_, message: Message):
         if user.is_bot:
             continue
         await _send_configured(message, user, doc, goodbye=False)
+    await _clean_service_message(message, doc)
 
 
 @aera.on_message(filters.group & filters.left_chat_member, group=1)
@@ -238,12 +281,12 @@ async def goodbye_member(_, message: Message):
     if not user or user.is_bot:
         return
     doc = await welcome_store.find_one({"_id": message.chat.id}) or {}
-    if not doc.get("goodbye_text") and not doc.get("goodbye_media_file_id"):
-        return
-    await _send_configured(message, user, doc, goodbye=True)
+    if doc.get("goodbye_text") or doc.get("goodbye_media_file_id"):
+        await _send_configured(message, user, doc, goodbye=True)
+    await _clean_service_message(message, doc)
 
 
 __all__ = [
     "set_welcome", "delete_welcome", "show_welcome", "greet_new_members",
-    "set_goodbye", "delete_goodbye", "show_goodbye", "goodbye_member",
+    "set_goodbye", "delete_goodbye", "show_goodbye", "goodbye_member", "set_clean_service",
 ]
