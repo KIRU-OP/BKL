@@ -47,7 +47,7 @@ class PyrogramCompatibilityTests(unittest.TestCase):
             "set_chat_description",
             "set_chat_photo",
             "delete_chat_photo",
-            "export_chat_invite_link",
+            "create_chat_invite_link",
             "send_voice",
             "send_photo",
             "send_animation",
