@@ -14,23 +14,23 @@ Take your time, explore around, and make yourself comfortable. ♡
 """
 
 HELP_READ = f"""
-<b>ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ {aera.name} ʜᴇʟᴘ</b>
+✨ **ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ {aera.name} ʜᴇʟᴘ** ✨
 
-Select a category below to view its commands.
+ʏᴏᴜʀ ᴄᴏᴍᴘʟᴇᴛᴇ ʜᴇʟᴘ ᴄᴇɴᴛᴇʀ! ♡
 
-<b>Available categories</b>
-🛡 Admin and group management
-⚙️ Moderation and protection
-👋 Welcome and goodbye
-💤 AFK
-📝 Notes and filters
-🤖 Chatbot
-🎙 Speech tools
-🧰 Tools and utilities
-🎉 Fun and extras
+ᴄʜᴏᴏsᴇ ᴀ ᴄᴀᴛᴇɢᴏʀʏ ʙᴇʟᴏᴡ ᴛᴏ ᴇxᴘʟᴏʀᴇ ɪᴛs ᴄᴏᴍᴍᴀɴᴅs ᴀɴᴅ ᴜsᴀɢᴇ.
 
-Use the buttons below to open a category.
-<b>©️ @{OWNER_USERNAME or 'Aera'}</b>
+🛡️ ᴀᴅᴍɪɴ
+⚙️ ᴍᴏᴅᴇʀᴀᴛɪᴏɴ
+👋 ᴡᴇʟᴄᴏᴍᴇ
+💤 ᴀғᴋ
+📝 ɴᴏᴛᴇs & ғɪʟᴛᴇʀs
+🤖 ᴄʜᴀᴛʙᴏᴛ
+🎙️ sᴘᴇᴇᴄʜ
+🧰 ᴛᴏᴏʟs
+🎉 ғᴜɴ & ᴇxᴛʀᴀs
+
+♡ **ᴇɴᴊᴏʏ ᴜsɪɴɢ {aera.name}!**
 """
 
 TOOLS_DATA_READ = f"""
