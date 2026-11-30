@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 import httpx
 from pyrogram import filters
+from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 from aera import aera
@@ -67,7 +68,7 @@ async def wikipedia_lookup(_, message: Message):
             f"<b>{safe_title}</b>\n\n{safe_extract}\n\n"
             f'<a href="{page_url}">Read more on Wikipedia</a>'
         )
-        await status.edit_text(result, disable_web_page_preview=True)
+        await status.edit_text(result, parse_mode=ParseMode.HTML, disable_web_page_preview=True)
     except (httpx.HTTPError, ValueError, KeyError) as exc:
         await status.edit_text(f"Wikipedia lookup failed: {html.escape(str(exc)[:250])}")
 
