@@ -272,3 +272,19 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Harden moderation authorization: the invoking admin and the bot must both hold Telegram's required `can_restrict_members` permission for ban, unban, kick, mute, unmute, temporary ban, and temporary mute.
 - [x] Require both the invoking admin and bot to hold `can_delete_messages` for delete and purge commands.
 - [ ] Continue checking every admin command against its exact Telegram permission and test in a real group; this targeted permission fix is not a complete moderation parity sign-off.
+
+
+## Startup and data-safety hardening (30 Nov 2026)
+
+- [x] Check required Telegram and MongoDB settings before connecting the bot; missing values now produce a direct configuration error.
+- [x] Ping MongoDB before starting the Telegram client so database outages fail early instead of leaving a partially started bot.
+- [x] Check `can_restrict_members` again before the warning-threshold auto-ban; a warning can still be recorded when the bot/admin lacks the ban permission.
+- [ ] Add isolated startup tests with mocked Telegram and MongoDB clients, then verify startup against the owner's configured VPS environment.
+- [ ] Complete the upstream command/feature parity matrix and port remaining compatible modules in batches.
+
+## MongoDB collection naming and SQL migration safety
+
+- [x] Audit current collection bindings in `aera/database/aera.py`.
+- [ ] Existing collections with the historical `gojo_*` prefix are intentionally retained for now so existing group settings, warnings, notes, approvals, and logs are not silently abandoned.
+- [ ] Before renaming any collection to an `aera_*` name, implement an idempotent migration that checks source and destination counts, preserves indexes, handles duplicate keys, and only retires the legacy collection after explicit verification.
+- [ ] Map every upstream SQL module to either an existing MongoDB collection/handler, a new MongoDB implementation, or a documented intentional exclusion. No SQLite/PostgreSQL dependency should be introduced for migrated features.
