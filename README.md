@@ -24,7 +24,7 @@ Use `/help` in Telegram for the commands available in the current build. Some in
 - MongoDB connection string
 - Telegram API ID and API hash
 - Telegram bot token
-- FFmpeg for OGG/Opus voice-note conversion (optional but recommended)
+- FFmpeg system binary for OGG/Opus voice-note conversion (optional but recommended)
 
 ## Install
 
@@ -39,6 +39,9 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 
 cp sample.env .env
+
+# Optional: install the FFmpeg system binary on Debian/Ubuntu
+sudo apt-get update && sudo apt-get install -y ffmpeg
 ```
 
 Edit `.env` and fill in the required values:
