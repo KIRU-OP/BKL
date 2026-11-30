@@ -480,3 +480,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Replaced the inherited, outdated README with BKL/Aera setup instructions, current repository links, venv commands, MongoDB requirements, optional integrations, security notes, and GPL-3.0 attribution.
 - Removed the unused PyPI `asyncio` and `ffmpeg` entries; FFmpeg is an optional system binary used by the TTS conversion path.
 - Removed old README deployment instructions that depended on tmux and obsolete repository URLs.
+
+
+### Moderation gate ordering
+
+- Global-ban enforcement now runs before ordinary command handlers and stops further Aera processing for a globally banned non-admin user, even when Telegram permissions prevent the actual ban action.
+- Federation-ban enforcement also runs before command handlers, exempts federation admins and local group admins, and stops further Aera processing when a matching federation ban exists.
+- This prevents banned users from invoking bot commands during the update that triggers enforcement; Telegram-side ban application remains permission-dependent.
