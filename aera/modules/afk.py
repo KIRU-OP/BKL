@@ -27,6 +27,27 @@ async def _get_afk(user_id: int):
     return await afk_store.find_one({"_id": user_id})
 
 
+def _format_duration(since) -> str:
+    if not isinstance(since, datetime):
+        return "an unknown time"
+    if since.tzinfo is None:
+        since = since.replace(tzinfo=timezone.utc)
+    seconds = max(0, int((datetime.now(timezone.utc) - since).total_seconds()))
+    days, seconds = divmod(seconds, 86400)
+    hours, seconds = divmod(seconds, 3600)
+    minutes, seconds = divmod(seconds, 60)
+    parts = []
+    if days:
+        parts.append(f"{days}d")
+    if hours:
+        parts.append(f"{hours}h")
+    if minutes:
+        parts.append(f"{minutes}m")
+    if not parts or seconds:
+        parts.append(f"{seconds}s")
+    return " ".join(parts[:3])
+
+
 @aera.on_message(filters.command("afk"))
 async def set_afk(_, message: Message):
     if not message.from_user:
@@ -44,7 +65,7 @@ async def back_from_afk(_, message: Message):
         return
     previous = await _clear_afk(message.from_user.id)
     if previous:
-        await message.reply_text(f"Welcome back, {message.from_user.first_name}! AFK status cleared.", parse_mode=ParseMode.DISABLED)
+        await message.reply_text(f"Welcome back, {message.from_user.first_name}! You were AFK for {_format_duration(previous.get('since'))}.", parse_mode=ParseMode.DISABLED)
     else:
         await message.reply_text("You are not marked as AFK.")
 
@@ -61,7 +82,7 @@ async def afk_activity(_, message: Message):
     # Any normal incoming message clears their AFK status in private or group chats.
     previous = await _clear_afk(message.from_user.id)
     if previous:
-        await message.reply_text(f"Welcome back, {message.from_user.mention}! AFK status cleared.")
+        await message.reply_text(f"Welcome back, {message.from_user.first_name}! You were AFK for {_format_duration(previous.get('since'))}.", parse_mode=ParseMode.DISABLED)
 
     # Notify when a message replies to an AFK user or mentions them.
     targets = set()
