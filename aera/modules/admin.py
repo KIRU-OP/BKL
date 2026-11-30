@@ -22,14 +22,14 @@ async def _require_right(message, right):
     if not actor or actor.status not in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR):
         await message.reply_text("Only group admins can use this command.")
         return False
-    if actor.status != ChatMemberStatus.OWNER and not bool(getattr(actor.privileges, right, False)):
+    if actor.status != ChatMemberStatus.OWNER and not bool(getattr(getattr(actor, "privileges", None), right, False)):
         await message.reply_text(f"You need the {right.replace(chr(95), chr(32))} permission.")
         return False
     bot = await _member(message.chat.id, aera.me.id)
     if not bot or bot.status not in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR):
         await message.reply_text("I need administrator rights in this group.")
         return False
-    if bot.status != ChatMemberStatus.OWNER and not bool(getattr(bot.privileges, right, False)):
+    if bot.status != ChatMemberStatus.OWNER and not bool(getattr(getattr(bot, "privileges", None), right, False)):
         await message.reply_text(f"I need the {right.replace(chr(95), chr(32))} permission.")
         return False
     return True
@@ -161,8 +161,12 @@ async def set_admin_title(_, message):
     if not await _require_right(message, "can_promote_members"):
         return
     user = await _target(message)
-    args = message.text.split(None, 2)
-    custom_title = args[2].strip() if len(args) > 2 else ""
+    if message.reply_to_message:
+        parts = message.text.split(None, 1)
+        custom_title = parts[1].strip() if len(parts) > 1 else ""
+    else:
+        args = message.text.split(None, 2)
+        custom_title = args[2].strip() if len(args) > 2 else ""
     if not user or not custom_title:
         return await message.reply_text("Reply to an admin: /title Custom title")
     try:
