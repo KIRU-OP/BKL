@@ -17,6 +17,8 @@ def validate_startup_config():
         missing.append("API_HASH")
     if not config.BOT_TOKEN:
         missing.append("BOT_TOKEN")
+    if not config.OWNER_ID:
+        missing.append("OWNER_ID")
     if not config.MONGO_URL:
         missing.append("MONGO_URL")
     if missing:
