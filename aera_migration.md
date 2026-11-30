@@ -53,7 +53,7 @@ already been ported.
 - [x] global_bans.py — owner-only `/gban`, `/ungban`, and `/gbanlist` with MongoDB persistence and automatic group enforcement when Aera has restrict-members permission.
 - [~] locks.py — Group lock/unlock, active-lock listing, approved-user exemptions, and bot delete-right checks are ported; upstream lock-type matrix and live tests remain.
 - [~] muting.py — Mute/unmute and temporary mute with `m/h/d` durations are ported; live Telegram permission checks remain.
-- [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
+- [x] purge.py — `/del` and `/purge` are implemented with permission checks and a 100-message per-command cap.
 - [x] reporting.py — Reasoned `/report` and MongoDB per-group/per-admin notification preferences are ported; interactive kick/ban/delete callbacks are intentionally excluded.
 - [x] rules.py — `/setrules`, `/rules`, and admin-only `/clearrules` are implemented; the legacy private-chat deep-link shortcut is not required for core group rules.
 - [x] tagall.py — unrestricted mass-mention is intentionally excluded; no mass-notification command is enabled.
