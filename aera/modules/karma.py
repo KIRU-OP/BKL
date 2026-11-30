@@ -3,6 +3,8 @@ import re
 from datetime import datetime, timezone
 from pyrogram import filters
 from pyrogram.errors import RPCError
+from pymongo import ReturnDocument
+from pymongo.errors import DuplicateKeyError
 from aera import aera
 from aera.database.aera import karma as karma_store, karma_votes
 
@@ -17,15 +19,21 @@ async def _apply_vote(message, value):
     if voter.id == target.id or target.is_bot:
         return
     key = {"chat_id": message.chat.id, "voter_id": voter.id, "target_id": target.id}
-    previous = await karma_votes.find_one(key)
-    if previous and int(previous.get("vote", 0)) == value:
+    update = {"$set": {"vote": value, "updated_at": datetime.now(timezone.utc)}}
+    try:
+        previous = await karma_votes.find_one_and_update(
+            key, update, upsert=True, return_document=ReturnDocument.BEFORE
+        )
+    except DuplicateKeyError:
+        # Concurrent first votes can race on the unique voter/target index.
+        # Retry as an update after the winning insert has completed.
+        previous = await karma_votes.find_one_and_update(
+            key, update, upsert=False, return_document=ReturnDocument.BEFORE
+        )
+    previous_vote = int(previous.get("vote", 0)) if previous else 0
+    delta = value - previous_vote
+    if delta == 0:
         return await message.reply_text("Your vote is already recorded.")
-    delta = value - int(previous.get("vote", 0)) if previous else value
-    await karma_votes.update_one(
-        key,
-        {"$set": {"vote": value, "updated_at": datetime.now(timezone.utc)}},
-        upsert=True,
-    )
     await karma_store.update_one(
         {"chat_id": message.chat.id, "user_id": target.id},
         {"$inc": {"points": delta}, "$set": {"updated_at": datetime.now(timezone.utc)}},
