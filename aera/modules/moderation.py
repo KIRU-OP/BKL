@@ -224,11 +224,7 @@ async def warn_user(_, message: Message):
         # A warning is still recorded without restrict-members permission,
         # but the automatic ban must never be attempted without both rights.
         if not await _authorized(message, "can_restrict_members"):
-            return await message.reply_text(
-                f"Warning {count}/{limit} recorded for {target.mention}. "
-                "The warning limit was reached, but automatic ban needs "
-                "the admin and bot to have Restrict Members permission."
-            )
+            return
         try:
             await aera.ban_chat_member(message.chat.id, target.id)
             await warn_store.delete_one(key)
