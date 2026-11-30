@@ -78,6 +78,17 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("privileges.can_restrict_members", source)
         self.assertIn("if not await _bot_can_restrict(message.chat.id)", source)
 
+    def test_reporting_preferences_are_persisted_and_report_reason_is_required(self):
+        preferences = read_source("aera/modules/reporting.py")
+        self.assertIn("report_user_settings.update_one", preferences)
+        self.assertIn("report_chat_settings.update_one", preferences)
+        self.assertIn('filters.command("reporting")', preferences)
+        group_source = read_source("aera/modules/group_extras.py")
+        self.assertIn("group_reports_enabled(m.chat.id)", group_source)
+        self.assertIn("admin_wants_reports(admin.user.id)", group_source)
+        self.assertIn("Please include a reason", group_source)
+        self.assertIn("You cannot report your own message", group_source)
+
     def test_unapprove_all_requires_group_owner_and_confirmation(self):
         source = read_source("aera/modules/group_extras.py")
         handler = source.split("async def unapprove_all", 1)[1].split("\n@", 1)[0]
