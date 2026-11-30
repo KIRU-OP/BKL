@@ -261,3 +261,8 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Confirm `promote_chat_member` requires a `ChatPrivileges` object in Pyrogram 2.0.106; update promote/demote to use that exact signature and only grant the intersection of the caller's and bot's rights.
 - [ ] Continue method-signature review for all admin and media handlers; compile checks do not catch incorrect runtime method arguments.
+
+## Command collision audit
+
+- [x] Rename the log-channel status command to /logchannel so it does not collide with the existing /log natural-logarithm command.
+- [ ] Continue checking every registered command name for duplicate handlers across modules.
