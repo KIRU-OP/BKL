@@ -68,24 +68,54 @@ For help, visit the [support group](https://t.me/{SUPPORT_GRP}).
 
 **©️ @{OWNER_USERNAME or 'Aera'}**"""
 
-ADMIN_READ = f"""<b>ADMIN & GROUP MANAGEMENT</b>
+ADMIN_COMMANDS = {
+    "PROMOTE": """<b>/promote</b> <code>&lt;reply/username/mention/userid&gt;</code>
 
-/admins — List group administrators
-/promote user — Promote a group member
-/demote user — Remove an administrator
-/pin — Pin a replied message
-/unpin — Unpin the current or replied message
-/invitelink — Create a group invite link
-/setgtitle text — Change the group title
-/setdescription text — Change the group description
-/setgpic — Set the group photo (reply to a photo)
-/delgpic — Remove the group photo
-/title text — Set a custom administrator title
-/setlog channel_id — Connect moderation logs
-/logchannel — Check the configured log channel
-/unsetlog — Disconnect moderation logs
+Promote a user to group administrator.
 
-Use these commands only when you have the required group permissions."""
+<b>Usage:</b> Reply to a user's message or provide their username, mention, or user ID.
+<b>Permission:</b> You must have permission to add administrators.""",
+    "DEMOTE": """<b>/demote</b> <code>&lt;reply/username/mention/userid&gt;</code>
+
+Demote a group administrator.
+
+<b>Usage:</b> Reply to the administrator's message or provide their username, mention, or user ID.
+<b>Permission:</b> You must have permission to add administrators.""",
+    "ADMINLIST": """<b>/adminlist</b>
+
+List the administrators in the current chat.""",
+    "ADMINCACHE": """<b>/admincache</b>
+
+Refresh the local administrator cache so newly changed admin status and permissions are checked again.""",
+    "ANONADMIN": """<b>/anonadmin</b> <code>&lt;yes/no/on/off&gt;</code>
+
+Allow or disallow anonymous administrators to use commands without the usual permission check.
+
+<b>Note:</b> Enabling this is not recommended.""",
+    "ADMINERROR": """<b>/adminerror</b> <code>&lt;yes/no/on/off&gt;</code>
+
+Control whether error messages are sent when regular users try to use administrator commands.
+
+<b>Default:</b> on.""",
+}
+
+ADMIN_READ = f\"\"\"<b>ADMIN</b>
+
+Make it easy to promote and demote users with the admin module.
+
+Select a command button below to view its usage and details.
+
+<b>Admin commands:</b>
+/promote — Promote a user.
+/demote — Demote a user.
+/adminlist — List the admins in the current chat.
+/admincache — Refresh the admin cache.
+/anonadmin yes|no|on|off — Configure anonymous admin access.
+/adminerror yes|no|on|off — Configure admin command error messages.
+
+Admin status is cached locally to reduce unnecessary Telegram requests. After manually promoting or demoting an administrator, use /admincache to refresh the cache immediately.
+
+Use admin commands only if you have the required Telegram permissions.\"\"\"
 
 ABOUT_READ = f"""
 **➻ {aera.name} ɪs ᴀɴ ᴀɪ ʙᴀsᴇᴅ ᴄʜᴀᴛ-ʙᴏᴛ.**
@@ -230,3 +260,4 @@ Reply to the relevant voice or text message.""",
 
 Arithmetic and symbolic math use bounded operations; arbitrary code execution is disabled.""",
 }
+\n\nADMIN_COMMAND_PAGES = {\n    "ADMIN_CMD_PROMOTE": ADMIN_COMMANDS["PROMOTE"],\n    "ADMIN_CMD_DEMOTE": ADMIN_COMMANDS["DEMOTE"],\n    "ADMIN_CMD_ADMINLIST": ADMIN_COMMANDS["ADMINLIST"],\n    "ADMIN_CMD_ADMINCACHE": ADMIN_COMMANDS["ADMINCACHE"],\n    "ADMIN_CMD_ANONADMIN": ADMIN_COMMANDS["ANONADMIN"],\n    "ADMIN_CMD_ADMINERROR": ADMIN_COMMANDS["ADMINERROR"],\n}\n
