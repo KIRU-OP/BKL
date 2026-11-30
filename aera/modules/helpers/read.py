@@ -156,7 +156,7 @@ Reply to the relevant voice or text message.""",
 /setbio text — Save your personal bio
 /bio [user] — View a bio
 /gifid — Get the file ID of a replied GIF
-/ping — Check bot response time
+/ping — Check bot response time\n/pingall — Owner-only external service latency checks
 /repo — Show the source repository
 /math or /calc — Safely calculate arithmetic expressions
 /factor — Prime-factor an integer
