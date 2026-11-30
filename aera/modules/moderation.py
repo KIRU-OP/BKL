@@ -44,6 +44,18 @@ async def _admin(chat_id: int, user_id: int) -> bool:
         return False
 
 
+def _warn_strength(settings) -> str:
+    return "soft" if settings.get("warn_strength") == "soft" else "strong"
+
+
+async def _apply_warn_limit(chat_id: int, target_id: int, settings) -> str:
+    await aera.ban_chat_member(chat_id, target_id)
+    if _warn_strength(settings) == "soft":
+        await aera.unban_chat_member(chat_id, target_id)
+        return "kick"
+    return "ban"
+
+
 def _warn_limit(settings) -> int:
     try:
         return max(2, min(int(settings.get("warn_limit", 3)), 10))
@@ -233,11 +245,20 @@ async def warn_user(_, message: Message):
         if not await _authorized(message, "can_restrict_members"):
             return
         try:
-            await aera.ban_chat_member(message.chat.id, target.id)
+            action = await _apply_warn_limit(message.chat.id, target.id, settings)
             await warn_store.delete_one(key)
-            return await message.reply_text(f"{target.mention} reached {limit} warnings and was banned.")
+            await _log_action(message, f"warn_{action}", target.id, f"Reached {limit} warnings")
+            if action == "kick":
+                return await message.reply_text(
+                    f"{target.mention} reached {limit} warnings and was kicked; they may rejoin."
+                )
+            return await message.reply_text(
+                f"{target.mention} reached {limit} warnings and was banned."
+            )
         except RPCError as exc:
-            return await message.reply_text(f"Warning {count}/{limit} recorded; automatic ban failed: {exc}")
+            return await message.reply_text(
+                f"Warning {count}/{limit} recorded; automatic action failed: {exc}"
+            )
     await message.reply_text(f"Warning {count}/{limit} for {target.mention}. Reason: {reason[:300]}")
 
 
@@ -321,6 +342,34 @@ async def purge_replied_messages(_, message: Message):
 
 
 
+@aera.on_message(filters.command(["strongwarn", "warnstrength"]) & filters.group)
+async def set_warn_strength(_, message: Message):
+    if not await _authorized(message):
+        return
+    if len(message.command) < 2:
+        settings = await group_settings.find_one({"_id": message.chat.id}) or {}
+        strength = _warn_strength(settings)
+        return await message.reply_text(
+            f"Warning strength: {'BAN' if strength == 'strong' else 'KICK'}. "
+            "Use /strongwarn on|off."
+        )
+    value = message.command[1].lower()
+    if value not in ("on", "yes", "off", "no"):
+        return await message.reply_text("Usage: /strongwarn on|off")
+    strength = "strong" if value in ("on", "yes") else "soft"
+    await group_settings.update_one(
+        {"_id": message.chat.id},
+        {"$set": {"warn_strength": strength}},
+        upsert=True,
+    )
+    await _log_action(message, "warn_strength", 0, strength)
+    await message.reply_text(
+        "Warnings at the limit will ban users."
+        if strength == "strong"
+        else "Warnings at the limit will kick users; they can rejoin."
+    )
+
+
 @aera.on_message(filters.command("setwarnlimit") & filters.group)
 async def set_warn_limit(_, message: Message):
     if not await _authorized(message):
@@ -388,5 +437,5 @@ async def temp_mute_user(_, message: Message):
 __all__ = [
     "ban_user", "unban_user", "kick_user", "mute_user", "unmute_user",
     "warn_user", "manage_warns", "delete_replied_message", "purge_replied_messages",
-    "temp_ban_user", "temp_mute_user", "set_warn_limit",
+    "temp_ban_user", "temp_mute_user", "set_warn_limit", "set_warn_strength",
 ]
