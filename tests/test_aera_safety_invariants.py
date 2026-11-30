@@ -42,6 +42,7 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("async def _is_owner", source)
         self.assertIn("if not await _is_owner(message)", source)
         self.assertIn("raise StopPropagation", source)
+        self.assertIn("async def stop_ignored_callbacks", source)
 
     def test_sticker_blacklist_checks_delete_permission(self):
         source = read_source("aera/modules/sticker_blacklist.py")
