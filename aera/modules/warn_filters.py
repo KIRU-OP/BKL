@@ -92,7 +92,7 @@ async def list_warn_filters(_, message: Message):
     )
 
 
-@aera.on_message(filters.group & filters.incoming & ~filters.service, group=4)
+@aera.on_message(filters.group & filters.incoming & ~filters.service, group=6)
 async def enforce_warn_filters(_, message: Message):
     user = message.from_user
     content = _trigger(message)
