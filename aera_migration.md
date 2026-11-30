@@ -41,7 +41,7 @@ already been ported.
 ### Group administration and moderation
 - [x] admin.py — Aera `admin.py` provides permission-checked admin listing, promote/demote, pin/unpin, admin title, group title/description/photo, and non-revoking invite-link creation; self/owner promotion or demotion is blocked.
 - [x] approve.py — `/approve`, `/unapprove`, `/approved`, `/approval`, and owner-confirmed `/unapproveall confirm` are implemented; approved members are exempt from locks, blacklist, anti-flood, and automatic warning filters.
-- [~] bans.py — Aera `moderation.py` provides ban/unban/kick and temporary bans; full upstream parity audit pending.
+- [~] bans.py — Ban/unban/kick, temporary bans with `m/h/d` durations, and `/sban` are ported; legacy self-unban/punch aliases remain intentionally omitted.
 - [~] blacklist.py — User/word blacklist add, remove, list, approved-user exemptions, bounded enforcement scans, and bot delete-right checks are ported; full trigger/strength parity remains.
 - [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
 - [x] blacklistusers.py — `aera/modules/ignored_users.py` provides owner-only `/ignore`, `/notice`, `/ignoredlist`, MongoDB persistence, and pre-handler StopPropagation.
@@ -52,7 +52,7 @@ already been ported.
 - [~] feds.py — Aera `federations.py` adds owner-controlled federation creation, group linking, federation admins, MongoDB federation bans, and permission-checked cross-group enforcement; parity and runtime tests pending.
 - [x] global_bans.py — owner-only `/gban`, `/ungban`, and `/gbanlist` with MongoDB persistence and automatic group enforcement when Aera has restrict-members permission.
 - [~] locks.py — Group lock/unlock, active-lock listing, approved-user exemptions, and bot delete-right checks are ported; upstream lock-type matrix and live tests remain.
-- [~] muting.py — Aera provides mute/unmute and temporary mute; remaining upstream options pending.
+- [~] muting.py — Mute/unmute and temporary mute with `m/h/d` durations are ported; live Telegram permission checks remain.
 - [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
 - [~] reporting.py — `/report` supports reasoned reports and MongoDB per-group/per-admin notification preferences; upstream interactive kick/ban/delete report buttons remain intentionally unported.
 - [x] rules.py — `/setrules`, `/rules`, and admin-only `/clearrules` are implemented; the legacy private-chat deep-link shortcut is not required for core group rules.
@@ -673,3 +673,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 - Added admin-only `/locks` to display active lock categories.
 - `/blacklist` and `/blacklist list` now display up to 100 current user/word blacklist entries; `/unblacklist` removes a selected entry.
+
+
+### Ban and mute aliases/durations
+
+- Added `/sban` with bot delete-right checks and accurate fallback messaging if message cleanup fails.
+- Added `/tban` and `/tmute` aliases.
+- Temporary mute/ban and `/mute` now accept minutes, hours, days, or combined values (for example `30m`, `2h`, `1d2h`) with a seven-day maximum.
