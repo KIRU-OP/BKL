@@ -55,7 +55,7 @@ already been ported.
 - [~] welcome.py — BKL `aera/modules/welcome.py` already provides welcome features; parity audit pending.
 
 ### User, chat, and database features
-- [~] afk.py — BKL `aera/modules/afk.py` already has MongoDB-backed AFK; parity audit pending.
+- [~] afk.py — MongoDB AFK storage, `/afk`, `/back`, private/group auto-clear, and reply/mention notifications ported; elapsed-time formatting and broader edge-case tests remain.
 - [~] chatbot.py — BKL uses `chatbot_mongo.py`; legacy JSON implementation must not be duplicated.
 - [x] karma.py — Aera `karma.py` uses MongoDB and one vote per voter/target/group.
 - [~] notes.py — BKL `aera/modules/notes.py` already provides MongoDB notes; parity audit pending.
@@ -459,3 +459,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Added `/disable command`, `/enable command`, and `/disabled` with group-admin authorization.
 - A central handler at group `-2` checks incoming group commands before command handlers run; only commands in the group's MongoDB `disabled_commands` list are stopped.
 - Group admins bypass the gate, preventing command lockout. Ordinary messages do not trigger admin membership lookups.
+
+
+### AFK behavior update
+
+- `/back` is now an explicit command and `/afk` no longer clears itself immediately after setting status.
+- AFK status clears on normal incoming messages in private chats and groups; `/afk` and `/back` are excluded from automatic clearing.
+- Reply and text/caption mention notifications are handled without Markdown parsing of user-provided reasons.
