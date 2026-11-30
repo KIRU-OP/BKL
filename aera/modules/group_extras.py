@@ -141,6 +141,10 @@ async def run_filters(_, m):
     if item: await m.reply_text(item["answer"], disable_web_page_preview=True)
 
 @aera.on_message(filters.command("blacklist") & filters.group)
+MAX_BLACKLIST_ENTRIES = 100
+MAX_BLACKLIST_WORD_LENGTH = 64
+
+
 async def blacklist_add(_, m):
     if not await require_admin(m): return
     if len(m.command) < 2 or m.command[1].lower() in ("list", "copy"):
@@ -160,7 +164,15 @@ async def blacklist_add(_, m):
         if len(m.command) < 3: return await m.reply_text("Usage: /blacklist word <word>")
         value = " ".join(m.command[2:]).lower().strip()
     else: return await m.reply_text("Use user or word.")
-    await blacklist_store.update_one({"chat_id": m.chat.id, "kind": kind, "value": value},
+    if kind == "word" and len(value) > MAX_BLACKLIST_WORD_LENGTH:
+        return await m.reply_text(f"Blacklist words must be {MAX_BLACKLIST_WORD_LENGTH} characters or fewer.")
+    key = {"chat_id": m.chat.id, "kind": kind, "value": value}
+    exists = await blacklist_store.find_one(key, {"_id": 1})
+    if not exists:
+        count = await blacklist_store.count_documents({"chat_id": m.chat.id, "kind": kind})
+        if count >= MAX_BLACKLIST_ENTRIES:
+            return await m.reply_text(f"This group can have at most {MAX_BLACKLIST_ENTRIES} {kind} blacklist entries.")
+    await blacklist_store.update_one(key,
         {"$set": {"by": m.from_user.id, "at": datetime.now(timezone.utc)}}, upsert=True)
     await m.reply_text(f"Blacklisted {kind}: {value}")
 
