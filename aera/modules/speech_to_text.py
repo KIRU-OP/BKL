@@ -30,11 +30,11 @@ COOLDOWN_SECONDS = 8
 def _audio_message(message: Message):
     if not message:
         return None
-    media = message.voice or message.audio or message.video or message.document
+    media = message.voice or message.audio or message.document
     if not media:
         return None
     mime = getattr(media, "mime_type", "") or ""
-    if message.voice or message.audio or message.video or mime.startswith("audio/"):
+    if message.voice or message.audio or mime.startswith("audio/"):
         return message
     return None
 
@@ -89,7 +89,7 @@ async def transcribe_command(client: Client, message: Message):
         return await message.reply_text("Thoda ruk kar dobara try karo.")
     _user_last_request[message.from_user.id] = now
 
-    media = target.voice or target.audio or target.video or target.document
+    media = target.voice or target.audio or target.document
     size = getattr(media, "file_size", 0) or 0
     if size > STT_MAX_FILE_MB * 1024 * 1024:
         return await message.reply_text(
