@@ -75,7 +75,7 @@ already been ported.
 - [ ] __gps.py
 - [ ] __imdb.py
 - [ ] __tools.py
-- [ ] __weather.py
+- [x] __weather.py — `/weather` and `/wttr` text lookup using wttr.in; image-mode variant not ported.
 - [ ] __zip.py
 - [ ] anime.py
 - [ ] cricketscore.py
@@ -86,7 +86,7 @@ already been ported.
 - [ ] paste.py
 - [ ] ping.py
 - [ ] speed_test.py
-- [ ] ud.py
+- [x] ud.py — async Urban Dictionary lookup via its public API.
 - [ ] wallpaper.py
 - [x] wiki.py — async Wikipedia summary lookup adapted to Pyrogram; uses the public Wikipedia API.
 
@@ -152,7 +152,7 @@ already been ported.
 - [x] Identified the framework and persistence mismatch.
 - [ ] Build a command/handler parity map for every upstream module.
 - [x] First utility batch: add safe `/math` and `/calc`, `/factor`, `/sin`, `/cos`, `/tan`, `/arcsin`, `/arccos`, `/arctan`, `/abs`, and `/log` handlers; document them in Help.
-- [~] Port missing features in dependency-safe batches — first added the Wikipedia lookup; remaining modules are still pending.
+- [~] Port missing features in dependency-safe batches — initial ports: Wikipedia, text weather, and Urban Dictionary; most upstream modules remain pending.
 - [ ] Port required MongoDB collections and indexes.
 - [ ] Rebuild inline keyboards and callback routing in Pyrogram.
 - [ ] Validate every Help command against registered handlers (Wikipedia handler registered; full parity audit pending).
