@@ -123,6 +123,13 @@ Reply to the relevant voice or text message.""",
 /id — Show user, chat and message IDs
 /ping — Check bot response time
 /repo — Show the source repository
+/math or /calc — Safely calculate arithmetic expressions
+/factor — Prime-factor an integer
+/sin, /cos, /tan — Trigonometric functions (radians)
+/arcsin, /arccos, /arctan — Inverse trigonometric functions
+/abs — Absolute value
+/log — Natural logarithm
+/time [timezone] — Show time (defaults to Asia/Kolkata)
 
-Additional group utilities depend on the modules enabled in this bot.""",
+/math supports basic arithmetic only; code execution is not enabled.""",
 }
