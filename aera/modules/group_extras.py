@@ -4,12 +4,16 @@ from datetime import datetime, timezone
 from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
 from pyrogram.errors import RPCError
-from aera import aera, db
-
-settings = db.gojo_group_settings
-filters_store = db.gojo_custom_filters
-blacklist_store = db.gojo_blacklist
-approval_store = db.gojo_approvals
+from aera import aera
+from aera.database.gojo import (
+    group_settings as settings,
+    custom_filters as filters_store,
+    blacklist as blacklist_store,
+    approvals as approval_store,
+    reports as reports_store,
+    user_profiles as user_profiles_store,
+    action_logs as action_logs_store,
+)
 
 async def is_admin(chat_id, user_id):
     try:
