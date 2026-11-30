@@ -31,6 +31,8 @@ async def require_admin(m):
 async def bot_can_delete(chat_id):
     try:
         bot_member = await aera.get_chat_member(chat_id, aera.me.id)
+        if bot_member.status == ChatMemberStatus.OWNER:
+            return True
         privileges = getattr(bot_member, "privileges", None)
         return bool(privileges and privileges.can_delete_messages)
     except RPCError:
