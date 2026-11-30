@@ -218,6 +218,19 @@ class WelcomeTemplateTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("goodbye_text", update["$unset"])
 
 
+class ModerationDurationTests(unittest.TestCase):
+    def test_duration_parser_accepts_minutes_hours_days_and_combinations(self):
+        self.assertEqual(MODERATION._duration_minutes("30m"), 30)
+        self.assertEqual(MODERATION._duration_minutes("2h"), 120)
+        self.assertEqual(MODERATION._duration_minutes("1d2h30m"), 1590)
+        self.assertEqual(MODERATION._duration_minutes("45"), 45)
+
+    def test_duration_parser_rejects_invalid_or_over_seven_days(self):
+        self.assertIsNone(MODERATION._duration_minutes("2weeks"))
+        self.assertIsNone(MODERATION._duration_minutes("0m"))
+        self.assertIsNone(MODERATION._duration_minutes("8d"))
+
+
 class WarnStrengthTests(unittest.IsolatedAsyncioTestCase):
     async def test_soft_strength_kicks_and_allows_rejoin(self):
         MODERATION_CLIENT.ban_chat_member = AsyncMock()
