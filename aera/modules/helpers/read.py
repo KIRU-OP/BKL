@@ -177,6 +177,7 @@ Reply to the relevant voice or text message.""",
 /zip — Compress a replied file (20 MB max)
 /unzip — Safely extract a replied ZIP
 /pokedex <name> — Pokemon information and stats
+/paste <text> — Create a shareable text paste (30,000 characters max)
 /imdb <name> — Movie and series details (OMDb key)
 /cash amount FROM TO — Currency conversion (Alpha Vantage key)
 /wall <query> — Search wallpapers (AlphaCoders key)
