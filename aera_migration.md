@@ -266,3 +266,9 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Rename the log-channel status command to /logchannel so it does not collide with the existing /log natural-logarithm command.
 - [ ] Continue checking every registered command name for duplicate handlers across modules.
+
+## Moderation permission audit (30 Nov 2026)
+
+- [x] Harden moderation authorization: the invoking admin and the bot must both hold Telegram's required `can_restrict_members` permission for ban, unban, kick, mute, unmute, temporary ban, and temporary mute.
+- [x] Require both the invoking admin and bot to hold `can_delete_messages` for delete and purge commands.
+- [ ] Continue checking every admin command against its exact Telegram permission and test in a real group; this targeted permission fix is not a complete moderation parity sign-off.
