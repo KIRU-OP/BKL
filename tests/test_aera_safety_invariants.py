@@ -108,6 +108,12 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn('m.command[1].lower() != "confirm"', handler)
         self.assertIn("approval_store.delete_many", handler)
 
+    def test_custom_filters_ignore_bot_messages_and_command_keywords(self):
+        source = read_source("aera/modules/group_extras.py")
+        self.assertIn("or key.startswith(\"/\")", source)
+        self.assertIn("if not m.from_user or m.from_user.is_bot", source)
+        self.assertIn("body.startswith(\"/\")", source)
+
     def test_blacklist_entry_count_and_word_length_are_bounded(self):
         source = read_source("aera/modules/group_extras.py")
         self.assertIn("MAX_BLACKLIST_ENTRIES = 100", source)
