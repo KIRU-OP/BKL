@@ -112,7 +112,7 @@ already been ported.
 - [x] nightmodebtn.py — legacy help metadata only; no runtime feature exists in the upstream file, and no separate Aera module is needed.
 - [x] pokedex.py — async Pokemon details, artwork, stats and English description via PokeAPI.
 - [x] shippering.py — romantic pairing of group members is intentionally excluded from the age-appropriate feature set.
-- [~] stickers.py — `/stickerid`, `/stickerinfo`, and bounded `/getsticker` export are ported; sticker-pack search and sticker-pack creation are not yet ported.
+- [~] stickers.py — `/stickerid`, `/stickerinfo`, and bounded `/getsticker` export are ported; sticker-pack search/creation remain unsupported.
 - [x] truth_and_dare.py — safe text-only `/truth` and `/dare` prompts; risky, sexual, privacy-invasive, and coercive prompts are excluded.
 - [x] truth_and_dare_string.py — replaced with curated safe prompt tuples in `aera/modules/truth_and_dare.py`; no separate legacy string module is needed.
 
@@ -152,7 +152,7 @@ already been ported.
 - [~] GojoRobot/modules/sql/approve_sql.py — mapped to `approvals`; `/approve`, `/unapprove`, `/approved`, `/approval`, and owner-confirmed bulk removal are ported; live group tests remain.
 - [~] GojoRobot/modules/sql/blacklist_sql.py — mapped to `blacklist`; command and filter parity review remains.
 - [x] GojoRobot/modules/sql/blacklistusers_sql.py — replaced by MongoDB `aera_ignored_users` and owner-only `/ignore` controls.
-- [~] GojoRobot/modules/sql/blsticker_sql.py — mapped to `blacklisted_stickers`; runtime persistence and delete-right tests remain.
+- [~] GojoRobot/modules/sql/blsticker_sql.py — mapped to `blacklisted_stickers`; add/remove/list, approved-user bypass, fail-safe admin lookup, and bot delete-right checks are ported; live group persistence tests remain.
 - [~] GojoRobot/modules/sql/chatbot_sql.py — MongoDB chatbot session store is active; legacy API compatibility is partial.
 - [x] GojoRobot/modules/sql/cleaner_sql.py — per-group cleanup and owner-only global command exemptions are backed by MongoDB.
 - [~] GojoRobot/modules/sql/connection_sql.py — `aera_connections` and `aera_connection_history` are mapped; remote command proxy intentionally deferred.
@@ -700,3 +700,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 - Added `/removeallnotes confirm`, restricted to the verified group owner.
 - The first invocation reports the number of notes that would be deleted; a second explicit confirmation is required before deleting only that group's notes.
+
+
+### Sticker blacklist safeguards
+
+- Added admin-only `/listblacklistedstickers` with a 100-entry display cap.
+- Automatic sticker deletion now skips approved members and skips enforcement when Telegram cannot verify whether the sender is an admin.
+- Deletion is attempted only when the bot's delete-message permission is verified.
