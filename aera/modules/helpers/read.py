@@ -181,6 +181,8 @@ Reply to the relevant voice or text message.""",
 /imdb <name> — Movie and series details (OMDb key)
 /cash amount FROM TO — Currency conversion (Alpha Vantage key)
 /wall <query> — Search wallpapers (AlphaCoders key)
+/truth — Get a family-friendly truth prompt
+/dare — Get a harmless text-only dare
 /roll, /toss — Roll a die or toss a coin
 /decide, /8ball — Random answers
 /table, /shrug, /rlg, /runs — Fun text replies
