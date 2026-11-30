@@ -22,11 +22,11 @@ async def diagnostics():
             + ". Set these values in the private .env file."
         )
 
-    await verify_mongo_connection(mongo)
-    LOGGER.info("PASS: MongoDB connection")
-
     started = False
     try:
+        await verify_mongo_connection(mongo)
+        LOGGER.info("PASS: MongoDB connection")
+
         await aera.start()
         started = True
         LOGGER.info("PASS: Telegram bot authentication (@%s)", aera.username)
