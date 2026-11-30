@@ -271,7 +271,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 ## Command collision audit
 
 - [x] Rename the log-channel status command to /logchannel so it does not collide with the existing /log natural-logarithm command.
-- [ ] Continue checking every registered command name for duplicate handlers across modules.
+- [x] Check every registered command name for duplicate handlers across active modules — `tests/test_command_registry.py` scans both `filters.command` and `aera.on_cmd`; disabled legacy chatbot/eval modules are excluded.
 
 ## Moderation permission audit (30 Nov 2026)
 
@@ -518,3 +518,9 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Extracted pure required-setting checks and MongoDB ping verification into `aera/startup_checks.py`.
 - Added unit tests for missing-setting names, complete configuration, successful MongoDB ping, and safe error reporting when MongoDB is unavailable.
 - These tests do not start Telegram or connect to the owner's live MongoDB; VPS startup validation remains pending.
+
+
+### Command registry audit
+
+- Added `tests/test_command_registry.py` to parse active module decorators and detect duplicate command names across `filters.command` and `aera.on_cmd` registrations.
+- Legacy `chatbot.py` and `eval.py` are excluded because the former is intentionally replaced by `chatbot_mongo.py` and the latter is disabled for safety.
