@@ -131,6 +131,14 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn('filters.command("globalblue") & filters.private', source)
         self.assertIn('global_cleaner.find_one({"_id": "settings"})', source)
 
+    def test_google_search_uses_fixed_api_and_bounded_query(self):
+        source = read_source("aera/modules/google_search.py")
+        self.assertIn('GOOGLE_SEARCH_API = "https://www.googleapis.com/customsearch/v1"', source)
+        self.assertIn("MAX_QUERY_LENGTH = 160", source)
+        self.assertIn("MAX_RESULTS = 5", source)
+        self.assertIn('parsed.scheme not in ("http", "https")', source)
+        self.assertIn("httpx.Timeout(10.0, connect=4.0)", source)
+
     def test_pingall_is_owner_only_and_uses_bounded_fixed_endpoints(self):
         source = read_source("aera/modules/ping.py")
         self.assertIn('from config import OWNER_ID, OWNER_USERNAME', source)
