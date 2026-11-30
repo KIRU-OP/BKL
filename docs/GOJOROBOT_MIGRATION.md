@@ -84,3 +84,34 @@ STT_TIMEOUT=180
 `STT_API_URL` is required. The endpoint must accept the standard OpenAI Whisper
 transcriptions request and return JSON containing a `text` field. Keep API keys private.
 The module is committed but has not yet been tested against a live transcription provider.
+
+
+## Central MongoDB database layout
+
+All Gojo-style feature collections are registered in `aera/database/gojo.py`.
+The bot creates their indexes at startup before importing message handlers.
+Existing MongoDB data is kept in place; this change does not rename or drop
+collections.
+
+| Collection | Stored data |
+| --- | --- |
+| `gojo_afk` | User AFK reason and start time |
+| `gojo_antiflood_settings` | Per-group flood protection configuration |
+| `gojo_antiflood_events` | Recent message timestamps used by flood detection |
+| `gojo_warns` | Per-group warning count and warning history |
+| `gojo_welcome` | Per-group welcome template |
+| `gojo_notes` | Named group notes and creator IDs |
+| `gojo_group_settings` | Locks and group rules |
+| `gojo_custom_filters` | Group keyword/reply filters |
+| `gojo_blacklist` | Blocked users and words |
+| `gojo_approvals` | Per-group approved user IDs |
+| `ai_chats` | Chatbot enabled state, model selection, and conversation memory |
+| `gojo_reports` | Reports, reporter/target IDs, reason, and notification result |
+| `gojo_user_profiles` | User profile snapshots from info commands |
+| `gojo_action_logs` | Reserved audit trail for moderation/configuration actions |
+| `gojo_speech_logs` | Speech-to-text request metadata (not transcript contents) |
+| `gojo_utility_logs` | Reserved usage history for utility commands |
+
+The bot uses the existing `MONGO_URL` and `Anonymous` Motor database. No new
+database credentials are needed. Speech history deliberately stores metadata
+only, not recognized speech text. Existing feature collections are not wiped.
