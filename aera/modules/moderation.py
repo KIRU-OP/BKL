@@ -1,0 +1,197 @@
+"""Group moderation commands adapted for Aera's Pyrogram 2.x + MongoDB runtime.
+
+Feature inspiration: GojoRobot (GPL-3.0). Adapted for BKL/Aera.
+"""
+from datetime import datetime, timedelta, timezone
+
+from pyrogram import filters
+from pyrogram.enums import ChatMemberStatus
+from pyrogram.errors import RPCError
+from pyrogram.types import ChatPermissions, Message
+
+from aera import aera, db
+
+warn_store = db.gojo_warns
+
+
+async def _admin(chat_id: int, user_id: int) -> bool:
+    try:
+        member = await aera.get_chat_member(chat_id, user_id)
+        return member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
+    except RPCError:
+        return False
+
+
+async def _target(message: Message):
+    if message.reply_to_message and message.reply_to_message.from_user:
+        return message.reply_to_message.from_user
+    if len(message.command) > 1:
+        raw = message.command[1].strip()
+        try:
+            return await aera.get_users(int(raw))
+        except (ValueError, RPCError):
+            try:
+                return await aera.get_users(raw)
+            except RPCError:
+                return None
+    return None
+
+
+async def _authorized(message: Message) -> bool:
+    if not message.from_user or not await _admin(message.chat.id, message.from_user.id):
+        await message.reply_text("Only group admins can use this command.")
+        return False
+    try:
+        bot_member = await aera.get_chat_member(message.chat.id, aera.me.id)
+        if bot_member.status not in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR):
+            await message.reply_text("I need administrator rights to do that.")
+            return False
+    except RPCError:
+        await message.reply_text("I couldn't verify my administrator permissions.")
+        return False
+    return True
+
+
+async def _valid_target(message: Message, target):
+    if not target:
+        await message.reply_text("Reply to a user's message or provide their numeric user ID.")
+        return False
+    if target.is_bot and target.id == aera.me.id:
+        await message.reply_text("I can't moderate myself.")
+        return False
+    if await _admin(message.chat.id, target.id):
+        await message.reply_text("I can't moderate a group administrator.")
+        return False
+    return True
+
+
+@aera.on_message(filters.command("ban") & filters.group)
+async def ban_user(_, message: Message):
+    if not await _authorized(message):
+        return
+    target = await _target(message)
+    if not await _valid_target(message, target):
+        return
+    try:
+        await aera.ban_chat_member(message.chat.id, target.id)
+        await message.reply_text(f"Banned {target.mention}.")
+    except RPCError as exc:
+        await message.reply_text(f"Ban failed: {exc}")
+
+
+@aera.on_message(filters.command("unban") & filters.group)
+async def unban_user(_, message: Message):
+    if not await _authorized(message):
+        return
+    target = await _target(message)
+    if not target:
+        return await message.reply_text("Provide a user ID: /unban 123456")
+    try:
+        await aera.unban_chat_member(message.chat.id, target.id, only_if_banned=True)
+        await message.reply_text(f"Unbanned {target.mention}.")
+    except RPCError as exc:
+        await message.reply_text(f"Unban failed: {exc}")
+
+
+@aera.on_message(filters.command("kick") & filters.group)
+async def kick_user(_, message: Message):
+    if not await _authorized(message):
+        return
+    target = await _target(message)
+    if not await _valid_target(message, target):
+        return
+    try:
+        await aera.ban_chat_member(message.chat.id, target.id)
+        await aera.unban_chat_member(message.chat.id, target.id)
+        await message.reply_text(f"Kicked {target.mention}.")
+    except RPCError as exc:
+        await message.reply_text(f"Kick failed: {exc}")
+
+
+@aera.on_message(filters.command("mute") & filters.group)
+async def mute_user(_, message: Message):
+    if not await _authorized(message):
+        return
+    target = await _target(message)
+    if not await _valid_target(message, target):
+        return
+    duration = 60
+    if len(message.command) > 2:
+        try:
+            duration = max(1, min(int(message.command[2]), 10080))
+        except ValueError:
+            return await message.reply_text("Usage: /mute [user_id] [minutes]")
+    try:
+        await aera.restrict_chat_member(
+            message.chat.id, target.id,
+            permissions=ChatPermissions(can_send_messages=False),
+            until_date=datetime.now(timezone.utc) + timedelta(minutes=duration),
+        )
+        await message.reply_text(f"Muted {target.mention} for {duration} minute(s).")
+    except RPCError as exc:
+        await message.reply_text(f"Mute failed: {exc}")
+
+
+@aera.on_message(filters.command("unmute") & filters.group)
+async def unmute_user(_, message: Message):
+    if not await _authorized(message):
+        return
+    target = await _target(message)
+    if not await _valid_target(message, target):
+        return
+    try:
+        await aera.restrict_chat_member(
+            message.chat.id, target.id,
+            permissions=ChatPermissions(can_send_messages=True, can_send_media_messages=True,
+                                         can_send_other_messages=True, can_add_web_page_previews=True),
+        )
+        await message.reply_text(f"Unmuted {target.mention}.")
+    except RPCError as exc:
+        await message.reply_text(f"Unmute failed: {exc}")
+
+
+@aera.on_message(filters.command("warn") & filters.group)
+async def warn_user(_, message: Message):
+    if not await _authorized(message):
+        return
+    target = await _target(message)
+    if not await _valid_target(message, target):
+        return
+    reason = " ".join(message.command[2:]) if len(message.command) > 2 else "No reason provided"
+    key = {"chat_id": message.chat.id, "user_id": target.id}
+    await warn_store.update_one(
+        key,
+        {"$inc": {"count": 1}, "$push": {"history": {
+            "reason": reason[:300], "by": message.from_user.id,
+            "at": datetime.now(timezone.utc),
+        }}},
+        upsert=True,
+    )
+    record = await warn_store.find_one(key) or {"count": 1}
+    count = int(record.get("count", 1))
+    if count >= 3:
+        try:
+            await aera.ban_chat_member(message.chat.id, target.id)
+            await warn_store.delete_one(key)
+            return await message.reply_text(f"{target.mention} reached 3 warnings and was banned.")
+        except RPCError as exc:
+            return await message.reply_text(f"Warning {count}/3 recorded; automatic ban failed: {exc}")
+    await message.reply_text(f"Warning {count}/3 for {target.mention}. Reason: {reason[:300]}")
+
+
+@aera.on_message(filters.command(["warns", "resetwarns"]) & filters.group)
+async def manage_warns(_, message: Message):
+    if not await _authorized(message):
+        return
+    target = await _target(message)
+    if not target:
+        return await message.reply_text("Reply to a user or provide a numeric user ID.")
+    key = {"chat_id": message.chat.id, "user_id": target.id}
+    if message.command[0].lower() == "resetwarns":
+        await warn_store.delete_one(key)
+        return await message.reply_text(f"Warnings reset for {target.mention}.")
+    record = await warn_store.find_one(key) or {}
+    await message.reply_text(f"{target.mention} has {int(record.get('count', 0))}/3 warnings.")
+
+
+__all__ = ["ban_user", "unban_user", "kick_user", "mute_user", "unmute_user", "warn_user", "manage_warns"]
