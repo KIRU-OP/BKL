@@ -56,7 +56,7 @@ async def list_blacklisted_stickers(_, message):
     async for item in sticker_store.find({"chat_id": message.chat.id}).sort("created_at", -1).limit(100):
         entries.append(f"• {item.get('file_unique_id', 'unknown')}")
     await message.reply_text(
-        "Blacklisted stickers:\\n" + ("\\n".join(entries) if entries else "None")
+        "Blacklisted stickers:\n" + ("\n".join(entries) if entries else "None")
     )
 
 
