@@ -1,11 +1,12 @@
 """Safe everyday utilities for BKL/Aera. No eval/exec or shell execution."""
 import ast
 import operator
-from datetime import datetime
+from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pyrogram import filters
 from aera import aera
+from aera.database.gojo import utility_logs
 
 OPS = {
     ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
@@ -37,6 +38,10 @@ async def calculate(_, m):
     expression = m.text.split(None, 1)[1] if len(m.command) > 1 else ""
     try:
         result = safe_math(expression)
+        if m.from_user:
+            await utility_logs.insert_one({"user_id": m.from_user.id, "chat_id": m.chat.id,
+                "command": "calc", "input": expression[:200], "result": str(result)[:200],
+                "created_at": datetime.now(timezone.utc)})
         await m.reply_text(f"Result: {result}")
     except Exception as exc:
         await m.reply_text(f"Cannot calculate: {exc}")
@@ -46,6 +51,10 @@ async def show_time(_, m):
     zone = m.command[1] if len(m.command) > 1 else "Asia/Kolkata"
     try:
         now = datetime.now(ZoneInfo(zone))
+        if m.from_user:
+            await utility_logs.insert_one({"user_id": m.from_user.id, "chat_id": m.chat.id,
+                "command": "time", "timezone": zone[:100],
+                "created_at": datetime.now(timezone.utc)})
         await m.reply_text(f"Time in {zone}: {now:%d %b %Y, %I:%M:%S %p}")
     except (ZoneInfoNotFoundError, ValueError):
         await m.reply_text("Unknown timezone. Example: /time Asia/Kolkata")
