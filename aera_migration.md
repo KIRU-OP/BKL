@@ -51,7 +51,7 @@ already been ported.
 - [~] reporting.py — BKL `group_extras.py` already has `/report`; parity audit pending.
 - [~] rules.py — BKL `group_extras.py` already stores and displays group rules; parity audit pending.
 - [~] tagall.py — unrestricted mass-mention is intentionally excluded; a rate-limited, opt-in alternative remains deferred.
-- [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, and auto-ban; full parity pending.
+- [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, auto-ban, and cooldown-protected `/warnfilter` triggers; advanced filter strength and runtime tests remain.
 - [~] welcome.py — BKL `aera/modules/welcome.py` already provides welcome features; parity audit pending.
 
 ### User, chat, and database features
@@ -398,7 +398,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `rules_sql.py` | `group_settings.rules` / `group_extras.py` | Mapped; parity pending |
 | `userinfo_sql.py` | `user_profiles` / `profile.py` and `group_extras.py` | Partial; profile field parity incomplete |
 | `users_sql.py` | Basic user lookup and profile collections | Partial; user/chat registry and broadcast intentionally not copied as-is |
-| `warns_sql.py` | `warnings` / `moderation.py` | Mapped; warn filters/strength need parity review |
+| `warns_sql.py` | `warnings`, `aera_warn_filters`, and cooldown collection / `moderation.py`, `warn_filters.py` | Warning filters and cooldown-based automatic warnings ported; legacy strength modes and runtime tests remain |
 | `welcome_sql.py` | `welcome` / `welcome.py` | Partial; plain-text welcome/goodbye templates ported; legacy buttons, media and cleanup preferences remain |
 | `forceSubscribe_sql.py` | No Aera force-subscribe feature | Missing; optional feature requires channel-ownership and join-check design |
 | `night_mode_sql.py` | No Aera scheduled night-mode feature | Missing; schedule/timezone behavior requires a separate port |
@@ -524,3 +524,12 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 
 - Added `tests/test_command_registry.py` to parse active module decorators and detect duplicate command names across `filters.command` and `aera.on_cmd` registrations.
 - Legacy `chatbot.py` and `eval.py` are excluded because the former is intentionally replaced by `chatbot_mongo.py` and the latter is disabled for safety.
+
+
+### Automatic warning filters
+
+- Added `aera_warn_filters` and `aera_warn_filter_cooldowns` MongoDB collections with unique per-group indexes.
+- Added `/warnfilter keyword [reason]`, `/warnstop keyword`, and `/warnfilters`.
+- Incoming group text/captions are checked against up to 50 configured triggers; admins and bots are exempt.
+- Per-user cooldown limits automatic filter warnings to one per minute; warnings share the existing 2–10 threshold and auto-ban logic.
+- Advanced upstream warn-strength modes and live group validation remain pending.
