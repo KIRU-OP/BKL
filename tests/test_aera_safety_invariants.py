@@ -4,7 +4,6 @@ These checks complement Pyrogram API tests; they do not replace live Telegram
 or MongoDB integration tests.
 """
 from pathlib import Path
-import re
 import unittest
 
 
@@ -53,7 +52,7 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         source = read_source("aera/modules/zip_tools.py")
         self.assertIn("is_absolute()", source)
         self.assertIn('".." in', source)
-        self.assertIn("is_symlink", source)
+        self.assertIn("stat.S_ISLNK", source)
 
     def test_media_notes_use_file_ids_and_bounded_captions(self):
         source = read_source("aera/modules/notes.py")
