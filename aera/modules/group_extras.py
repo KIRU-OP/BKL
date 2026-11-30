@@ -184,13 +184,30 @@ async def report_user(_, m):
                 f"Reported: {reported.mention}\nReason: {reason[:500]}")
             sent += 1
         except RPCError: pass
-    await m.reply_text("Report sent to group admins." if sent else "No admin could be notified privately.")
+    await reports_store.insert_one({
+        "chat_id": m.chat.id,
+        "chat_title": m.chat.title or "",
+        "reporter_id": m.from_user.id if m.from_user else 0,
+        "reported_user_id": reported.id,
+        "reported_message_id": m.reply_to_message.id,
+        "reason": reason[:500],
+        "admins_notified": sent,
+        "created_at": datetime.now(timezone.utc),
+    })
+    await m.reply_text("Report saved and sent to group admins." if sent else "Report saved; no admin could be notified privately.")
 
 @aera.on_message(filters.command(["info", "userinfo"]))
 async def user_info(_, m):
     user = await target_user(m) if len(m.command) > 1 or m.reply_to_message else m.from_user
     if not user: return await m.reply_text("Reply to a user or use /info <user_id>.")
     username = f"@{user.username}" if user.username else "None"
+    await user_profiles_store.update_one(
+        {"_id": user.id},
+        {"$set": {"user_id": user.id, "first_name": user.first_name or "",
+                  "last_name": user.last_name or "", "username": user.username,
+                  "last_seen_at": datetime.now(timezone.utc)}},
+        upsert=True,
+    )
     await m.reply_text(f"User: {user.mention}\nID: {user.id}\nUsername: {username}")
 
 __all__ = ["lock_cmd", "unlock_cmd", "add_filter", "remove_filter", "blacklist_add",
