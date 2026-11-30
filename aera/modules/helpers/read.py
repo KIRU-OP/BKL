@@ -136,7 +136,7 @@ Welcome commands may require group-admin permissions.""",
 The bot can notify others when you are away.""",
     "HELP_NOTES": f"""<b>NOTES & FILTERS</b>
 
-/save name [text] — Save a text note or reply to media/text to save it
+/save name [text] — Save text/media notes and safe URL buttons
 /get name — Retrieve a note
 /notes — List saved notes
 /clear name — Delete a note
