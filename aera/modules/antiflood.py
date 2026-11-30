@@ -7,7 +7,7 @@ from pyrogram.enums import ChatMemberStatus
 from pyrogram.types import ChatPermissions, Message
 
 from aera import LOGGER, aera
-from aera.database.aera import antiflood_settings as settings, antiflood_events as events
+from aera.database.aera import antiflood_settings as settings, antiflood_events as events, approvals as approval_store
 
 DEFAULT_LIMIT = 6
 WINDOW_SECONDS = 8
@@ -87,6 +87,11 @@ async def detect_flood(_, message: Message):
     if not config or not config.get("enabled", False):
         return
     if await _is_admin(message.chat.id, message.from_user.id):
+        return
+    if await approval_store.find_one(
+        {"chat_id": message.chat.id, "user_id": message.from_user.id},
+        {"_id": 1},
+    ):
         return
 
     now = datetime.now(timezone.utc)
