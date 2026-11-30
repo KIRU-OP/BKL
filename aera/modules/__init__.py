@@ -6,7 +6,11 @@ from os.path import basename, dirname, isfile
 # Loading chatbot.py and chatbot_mongo.py together registers duplicate
 # handlers for the same commands and messages. The legacy JSON module is
 # intentionally excluded; chatbot_mongo.py is the canonical implementation.
-_DISABLED_MODULES = {"chatbot"}
+#
+# The legacy eval module exposes arbitrary Python execution and shell commands
+# through Telegram messages. Keep it disabled rather than loading a remote
+# command-execution surface into the bot.
+_DISABLED_MODULES = {"chatbot", "eval"}
 
 
 def __list_all_modules():
