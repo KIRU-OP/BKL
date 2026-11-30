@@ -120,9 +120,9 @@ async def start(_, m: Message):
 
         # Keep the private /start welcome consistent with the shared START text.
         # DEV_OP is intentionally arranged in exactly three button rows.
-        await reply_photo_safe(m, caption=START, rows=DEV_OP)
+        await m.reply_text(text=START, reply_markup=safe_kb(DEV_OP))
     else:
-        await reply_photo_safe(m, caption=START, rows=HELP_START)
+        await m.reply_text(text=START, reply_markup=safe_kb(HELP_START))
 
 
 @aera.on_cmd("help")
