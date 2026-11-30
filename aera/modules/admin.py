@@ -6,6 +6,7 @@ for BKL's Pyrogram + MongoDB runtime.
 from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
 from pyrogram.errors import RPCError
+import tempfile
 from aera import aera
 
 async def _member(chat_id, user_id):
@@ -175,8 +176,35 @@ async def set_admin_title(_, message):
     except RPCError as exc:
         await message.reply_text(f"Title update failed: {exc}")
 
+
+@aera.on_message(filters.command("setgpic") & filters.group)
+async def set_group_photo(_, message):
+    if not await _require_right(message, "can_change_info"):
+        return
+    source = message.reply_to_message
+    if not source or not source.photo:
+        return await message.reply_text("Reply to a photo with /setgpic.")
+    try:
+        with tempfile.TemporaryDirectory(prefix="aera_group_photo_") as folder:
+            path = await aera.download_media(source, file_name=folder + "/")
+            if not path:
+                return await message.reply_text("Could not download that photo.")
+            await aera.set_chat_photo(message.chat.id, photo=path)
+        await message.reply_text("Group photo updated.")
+    except RPCError as exc:
+        await message.reply_text(f"Photo update failed: {exc}")
+
+@aera.on_message(filters.command("delgpic") & filters.group)
+async def delete_group_photo(_, message):
+    if not await _require_right(message, "can_change_info"):
+        return
+    try:
+        await aera.delete_chat_photo(message.chat.id)
+        await message.reply_text("Group photo removed.")
+    except RPCError as exc:
+        await message.reply_text(f"Could not remove group photo: {exc}")
 __all__ = [
     "list_admins", "promote_member", "demote_member", "pin_replied",
     "unpin_replied", "set_group_title", "set_group_description",
-    "invite_link", "set_admin_title",
+    "invite_link", "set_admin_title", "set_group_photo", "delete_group_photo",
 ]
