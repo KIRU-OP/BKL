@@ -58,7 +58,7 @@ already been ported.
 - [~] rules.py — BKL `group_extras.py` already stores and displays group rules; parity audit pending.
 - [~] tagall.py — unrestricted mass-mention is intentionally excluded; a rate-limited, opt-in alternative remains deferred.
 - [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, auto-ban, and cooldown-protected `/warnfilter` triggers; advanced filter strength and runtime tests remain.
-- [~] welcome.py — Text, media (including stickers/video notes), safe URL buttons, and independent welcome/goodbye resets are ported; callback buttons and service-message cleanup preferences remain.
+- [~] welcome.py — Text/media (including stickers/video notes), safe URL buttons, independent resets, and permission-checked `/cleanservice` are ported; callback-data buttons remain unsupported.
 
 ### User, chat, and database features
 - [~] afk.py — MongoDB AFK storage, `/afk`, `/back`, private/group auto-clear, elapsed-duration formatting, and reply/mention notifications ported; broader edge-case and live tests remain.
@@ -619,3 +619,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 - Added `aera_global_cleaner` MongoDB storage and owner-only private commands `/globalignoreblue`, `/globalunignoreblue`, and `/globalblue`.
 - Exemptions are checked before per-group cleanup; they do not disable command handlers or alter group permissions.
+
+
+### Welcome service-message cleanup
+
+- Added group-admin `/cleanservice on|off` preference.
+- Join/leave service messages are deleted only when the setting is enabled and Telegram confirms the bot has delete-message permission.
+- Cleanup still runs if no custom goodbye template is configured; failed permission checks leave the service message intact.
