@@ -88,14 +88,14 @@ async def ignored_list(_, message: Message):
     if not await _is_owner(message):
         return
     entries = []
-    async for item in ignored_users.find({}).sort("created_at", -1).limit(50):
+    async for item in ignored_users.find({}).sort("created_at", -1).limit(15):
         user_id = int(item.get("user_id", item.get("_id")))
         name = escape(str(item.get("first_name") or "Unknown")[:80])
         username = f" (@{escape(str(item['username']))})" if item.get("username") else ""
         reason = escape(str(item.get("reason") or "No reason provided")[:100])
         entries.append(f"• <code>{user_id}</code> — {name}{username}\n  {reason}")
     await message.reply_text(
-        "<b>Ignored users (latest 50)</b>\n" + ("\n".join(entries) if entries else "No ignored users."),
+        "<b>Ignored users (latest 15)</b>\n" + ("\n".join(entries) if entries else "No ignored users."),
         parse_mode="html",
         disable_web_page_preview=True,
     )
