@@ -152,7 +152,7 @@ already been ported.
 - [~] GojoRobot/modules/sql/connection_sql.py — mapped to `aera_connections`; remote command proxy and history are intentionally deferred.
 - [~] GojoRobot/modules/sql/cust_filters_sql.py — mapped to `custom_filters`; buttons and advanced filter modes remain.
 - [x] GojoRobot/modules/sql/disable_sql.py — replaced by `group_settings.disabled_commands` and central Pyrogram command interception.
-- [~] GojoRobot/modules/sql/feds_sql.py — mapped to `federations` and `federation_bans`; owner-transfer and runtime tests remain.
+- [~] GojoRobot/modules/sql/feds_sql.py — mapped to `federations` and `federation_bans`; ownership transfer now requires the new owner to own at least one connected group; runtime tests remain.
 - [~] GojoRobot/modules/sql/global_bans_sql.py — mapped to `aera_global_bans`; live enforcement tests remain.
 - [~] GojoRobot/modules/sql/locks_sql.py — mapped to `group_settings.locks`; full lock matrix parity remains.
 - [~] GojoRobot/modules/sql/log_channel_sql.py — mapped to `group_settings.log_channel`; channel-permission and removal tests remain.
@@ -564,3 +564,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - `/connect` records a connection event; `/disconnect` records a disconnection event.
 - `/connectionhistory [1-20]` shows only the requesting user's latest events; `/clearconnectionhistory` deletes only that user's history.
 - Remote command proxying remains intentionally disabled.
+
+
+### Federation ownership transfer
+
+- Added `/fedtransfer user_id` (or reply) restricted to the current federation owner.
+- The new owner must be the verified current owner of at least one group already connected to that federation.
+- The new owner is added to the federation-admin list; the previous owner can be removed with `/feddemote` after transfer.
