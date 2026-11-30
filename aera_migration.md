@@ -256,3 +256,8 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add environment-only configuration for OMDb, Alpha Vantage, and AlphaCoders; no provider credentials are committed.
 - [x] Add async /imdb, /cash, and /wall commands with clear messages when their API keys are not configured.
 - [ ] Verify each provider key, quota, and response format with user-owned credentials before enabling in production.
+
+## Pyrogram 2.0.106 compatibility audit
+
+- [x] Confirm `promote_chat_member` requires a `ChatPrivileges` object in Pyrogram 2.0.106; update promote/demote to use that exact signature and only grant the intersection of the caller's and bot's rights.
+- [ ] Continue method-signature review for all admin and media handlers; compile checks do not catch incorrect runtime method arguments.
