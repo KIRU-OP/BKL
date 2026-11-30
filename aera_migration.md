@@ -433,7 +433,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 
 - Added `aera_ignored_users` MongoDB collection and an index on `created_at`.
 - Added owner-only `/ignore`, `/notice`, and `/ignoredlist` in `aera/modules/ignored_users.py`.
-- Ignored users are stopped at Pyrogram handler group `-1` with `StopPropagation`, before ordinary command/message handlers execute.
+- Ignored users are stopped at Pyrogram handler group `-1` with `StopPropagation`, before ordinary command/message handlers execute; callback queries are also blocked.
 - Bot accounts and the configured owner cannot be ignored; reasons and names are HTML-escaped in the owner list.
 - Disabled `eval.py` in the dynamic module loader because it also exposes arbitrary shell commands through `/sh`; these are intentionally not enabled.
 - CI verifies the pinned Pyrogram `StopPropagation` API. Telegram runtime behavior still requires a controlled group test.
