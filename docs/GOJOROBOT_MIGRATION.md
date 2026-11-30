@@ -55,7 +55,7 @@ Target: migrate compatible GojoRobot features into the existing `aera` package w
 
 - [x] Inspect source repository structure, module inventory, dependencies, and license.
 - [x] Confirm target package and runtime architecture.
-- [x] Port AFK status and mention notifications to `aera/modules/afk.py` using Pyrogram 2.x and MongoDB/Motor.\n- [ ] Port remaining moderation and group-management modules.
+- [x] Port AFK status and mention notifications to `aera/modules/afk.py` using Pyrogram 2.x and MongoDB/Motor.\n- [x] Port configurable anti-flood protection to `aera/modules/antiflood.py` with admin-only settings and temporary mutes.\n- [ ] Port remaining moderation and group-management modules.
 - [ ] Port utility and information modules.
 - [ ] Port AI and speech modules.
 - [ ] Reconcile configuration and dependencies.
