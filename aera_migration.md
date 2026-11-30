@@ -343,16 +343,16 @@ This inventory was generated from the recursive Git trees of the current default
 
 | Inventory | GojoRobot upstream | BKL/Aera |
 |---|---:|---:|
-| All tracked files | 175 | 68 |
-| Python files | 147 | 55 |
-| Python files under the main module package | 124 | 45 |
+| All tracked files | 175 | 71 |
+| Python files | 147 | 58 |
+| Python files under the main module package | 124 | 48 |
 | SQL/SQL-extended Python persistence files | 28 | — |
 | Shared helper Python files under `modules/helper_funcs` | 12 | — |
 
 Audit notes:
 
 - The upstream module tree contains 124 Python files; BKL currently contains 45 Python files under `aera/modules/` (including helper subpackage files). BKL has 55 Python files total.
-- Only 22 upstream module/helper Python basenames have an exact filename match in Aera. This is a filename comparison only: many features are implemented under consolidated or renamed Aera modules, so the remaining 102 names are not automatically 102 missing features.
+- Only 21 upstream module/helper Python basenames have an exact filename match in Aera. This is a filename comparison only: many features are implemented under consolidated or renamed Aera modules, so the remaining 103 names are not automatically 103 missing features.
 - Upstream persistence contains 28 SQL/SQL-extended Python files. These must each be mapped to an Aera MongoDB collection/handler, an intentional exclusion, or a new MongoDB implementation. No SQL backend is to be introduced.
 - Existing consolidated Aera coverage includes admin, moderation, group extras, federation/global bans, connection manager, profiles, AI chatbot, speech tools, media APIs, utilities, and help/callback routing. These still need per-command parity and runtime review where marked partial.
 - The upstream `connection.py` is present in the actual Git tree and is represented by Aera's `connection_manager.py`; remote command proxying remains intentionally excluded pending a separate authorization design.
@@ -473,3 +473,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Added per-group `/cleanblue on|off`, `/ignoreblue`, `/unignoreblue`, and `/listblue`.
 - The cleaner runs after normal command handlers, checks bot delete permission, and respects per-group exceptions.
 - Core help/management commands are protected from cleanup; global cleaner ignore lists are not yet ported.
+
+
+### Documentation and dependency cleanup
+
+- Replaced the inherited, outdated README with BKL/Aera setup instructions, current repository links, venv commands, MongoDB requirements, optional integrations, security notes, and GPL-3.0 attribution.
+- Removed the unused PyPI `asyncio` and `ffmpeg` entries; FFmpeg is an optional system binary used by the TTS conversion path.
+- Removed old README deployment instructions that depended on tmux and obsolete repository URLs.
