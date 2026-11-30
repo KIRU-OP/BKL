@@ -74,6 +74,9 @@ HELP_PAGES = {
 /delgpic — Remove group photo
 /setdescription — Set group description
 /title — Set a custom admin title
+/setlog channel_id — Connect moderation logs
+/log — Show the current log channel
+/unsetlog — Disconnect moderation logs
 /admincache — Refresh admin cache""",
     "HELP_MOD": f"""<b>MODERATION</b>
 
