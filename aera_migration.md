@@ -94,7 +94,7 @@ already been ported.
 - [~] gettime.py — BKL `/time` uses IANA ZoneInfo; `/timezones` searches installed timezone names. External country-code metadata lookup is not ported.
 - [~] math.py — safe arithmetic, prime factorization, trigonometric, absolute-value and logarithm commands ported; symbolic simplify/derive/integrate/zeroes/area remain pending.
 - [x] paste.py — async `/paste` command with bounded input, HTTP timeout, response validation, and HTML-safe result link.
-- [~] ping.py — BKL `aera/modules/ping.py` already provides `/ping`; parity audit pending.
+- [x] ping.py — `/ping` and owner-only `/pingall` are ported; external checks use a fixed allowlist, async requests, and bounded timeouts.
 - [~] speed_test.py — not ported; it requires a separate dependency and can consume significant network resources.
 - [x] ud.py — async Urban Dictionary lookup via its public API.
 - [x] wallpaper.py — Aera `/wall` uses an optional AlphaCoders API key.
@@ -640,3 +640,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Added `/approval` status lookup for group admins.
 - Approved users now bypass automatic lock enforcement, user/word blacklist enforcement, anti-flood counting, and automatic warning filters.
 - Group administrators cannot be redundantly added to the approval list; approved-user listing is admin-only.
+
+
+### Ping diagnostics
+
+- `/ping` now measures latency with a monotonic high-resolution timer.
+- Added owner-only `/pingall` checks for Telegram Bot API, GitHub API, and Jikan API; arbitrary URLs are not accepted and each request has a bounded timeout.
