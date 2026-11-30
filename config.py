@@ -27,3 +27,5 @@ if AI_MODEL.lower() == "gpt-5.6-luna":
 OMDB_API_KEY = getenv("OMDB_API_KEY", "").strip()
 ALPHAVANTAGE_API_KEY = getenv("ALPHAVANTAGE_API_KEY", "").strip()
 WALLPAPER_API_KEY = getenv("WALLPAPER_API_KEY", "").strip()
+GOOGLE_API_KEY = getenv("GOOGLE_API_KEY", "").strip()
+GOOGLE_CSE_ID = getenv("GOOGLE_CSE_ID", "").strip()
