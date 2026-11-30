@@ -39,7 +39,7 @@ already been ported.
 - [ ] connection.py
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
 - [ ] disable.py
-- [ ] feds.py
+- [~] feds.py — Aera `federations.py` adds owner-controlled federation creation, group linking, federation admins, MongoDB federation bans, and permission-checked cross-group enforcement; parity and runtime tests pending.
 - [x] global_bans.py — owner-only `/gban`, `/ungban`, and `/gbanlist` with MongoDB persistence and automatic group enforcement when Aera has restrict-members permission.
 - [~] locks.py — BKL `group_extras.py` already has group locks; parity audit pending.
 - [~] muting.py — Aera provides mute/unmute and temporary mute; remaining upstream options pending.
@@ -181,6 +181,8 @@ already been ported.
 - [x] Welcome (current subset)
 
 ## Migration status
+
+- [~] Federation feature batch added in `aera/modules/federations.py`; MongoDB collections and indexes are registered in `aera/database/aera.py`. Commands: `/newfed`, `/joinfed`, `/leavefed`, `/fedinfo`, `/fedpromote`, `/feddemote`, `/fedban`, `/fedunban`. Federation ban enforcement requires bot restrict-members rights in each group; runtime Telegram tests and edge-case parity audit remain pending.
 
 - [x] Compared the upstream and BKL package trees.
 - [x] Identified the framework and persistence mismatch.
