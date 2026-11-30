@@ -2,15 +2,15 @@ from config import OWNER_USERNAME, SUPPORT_GRP
 from aera import aera
 
 START = f"""
-✨ **Welcome to {aera.name}!**
+✨ **ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ .🝐꯭𐏓꯭꯭ ⃪⧉⃞꯭ ×𐏓⍣⃟🦋⃟ \\_𓆩᪵𝗥𝗢𝗬𝗔𝗟🖤𝆺𝅥⃝⃝⃝꯭🆀⃞꯭꯭꯭꯭𝐔꯭𝐄⃪꯭꯭꯭꯭𝐄⃪꯭꯭꯭꯭𝐍꯭𓆪᭄̥ !** ✨
 
-A little space for good conversations, interesting moments, and endless fun.
+♡ ʏᴏᴜʀ ᴀʟʟ-ɪɴ-ᴏɴᴇ ʙᴏᴛ ғᴏʀ ɢʀᴏᴜᴘ ᴍᴀɴᴀɢᴇᴍᴇɴᴛ, ᴄʜᴀᴛᴛɪɴɢ & ғᴜɴ!
 
-Take your time, explore around, and make yourself comfortable. ♡
+🌷 ɢʟᴀᴅ ᴛᴏ ʜᴀᴠᴇ ʏᴏᴜ ʜᴇʀᴇ!
 
-🌷 Glad to have you here!
+💬 ᴛᴀᴘ **ʜᴇʟᴘ** ᴛᴏ ᴇxᴘʟᴏʀᴇ ᴍʏ ғᴇᴀᴛᴜʀᴇs.
 
-💬 Tap the HELP button to explore commands.
+🖤 ᴇɴᴊᴏʏ ʏᴏᴜʀ sᴛᴀʏ! ♡
 """
 
 HELP_READ = f"""
