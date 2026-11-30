@@ -4,9 +4,11 @@ Original project: https://github.com/shreyashrangrej/GojoRobot
 License: GPL-3.0; this adapted module retains attribution.
 Violent slap/sanitize actions and media-ID dependencies are intentionally omitted.
 """
+import html
 import random
 
 from pyrogram import filters
+from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 from aera import aera
@@ -99,7 +101,7 @@ async def shout(_, message: Message):
     for index, char in enumerate(source[1:]):
         lines.append(char + " " + "  " * index + char)
     result = "\n".join(lines)
-    await message.reply_text(f"<pre>{result}</pre>")
+    await message.reply_text(f"<pre>{html.escape(result)}</pre>", parse_mode=ParseMode.HTML)
 
 
 __all__ = [
