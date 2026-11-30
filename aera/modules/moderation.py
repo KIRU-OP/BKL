@@ -164,7 +164,12 @@ async def ban_user(_, message: Message):
             ids = [message.id]
             if message.reply_to_message:
                 ids.append(message.reply_to_message.id)
-            await aera.delete_messages(message.chat.id, ids)
+            try:
+                await aera.delete_messages(message.chat.id, ids)
+            except RPCError:
+                return await message.reply_text(
+                    f"Banned {target.mention}, but I couldn't delete the command/replied message."
+                )
             return
         await message.reply_text(f"Banned {target.mention}.")
     except RPCError as exc:
