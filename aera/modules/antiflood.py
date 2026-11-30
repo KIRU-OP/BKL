@@ -14,6 +14,21 @@ WINDOW_SECONDS = 8
 MUTE_SECONDS = 60
 
 
+async def _bot_can_restrict(chat_id: int) -> bool:
+    try:
+        member = await aera.get_chat_member(chat_id, aera.me.id)
+        if member.status == ChatMemberStatus.OWNER:
+            return True
+        privileges = getattr(member, "privileges", None)
+        return bool(
+            member.status == ChatMemberStatus.ADMINISTRATOR
+            and privileges
+            and privileges.can_restrict_members
+        )
+    except Exception:
+        return False
+
+
 async def _is_admin(chat_id: int, user_id: int) -> bool:
     try:
         member = await aera.get_chat_member(chat_id, user_id)
@@ -89,6 +104,10 @@ async def detect_flood(_, message: Message):
 
     limit = int(config.get("limit", DEFAULT_LIMIT))
     if len(recent) < limit:
+        return
+    if not await _bot_can_restrict(message.chat.id):
+        LOGGER.warning("Anti-flood is enabled in %s but the bot lacks restrict-members permission", message.chat.id)
+        await events.delete_one(key)
         return
 
     try:
