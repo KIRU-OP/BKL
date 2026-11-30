@@ -48,7 +48,24 @@ CHATBOT_READ = f"""
 
 SOURCE_READ = f"**ʜᴇʏ, ᴛʜᴇ sᴏᴜʀᴄᴇ ᴄᴏᴅᴇ ᴏғ [{aera.name}](https://github.com/KIRU-OP/BKL) ɪs ɢɪᴠᴇɴ ʙᴇʟᴏᴡ.**\\n**ᴘʟᴇᴀsᴇ ғᴏʀᴋ ᴛʜᴇ ʀᴇᴘᴏ & ɢɪᴠᴇ ᴛʜᴇ sᴛᴀʀ ✯**\\n**──────────────────**\\n**ʜᴇʀᴇ ɪs ᴛʜᴇ [sᴏᴜʀᴄᴇ ᴄᴏᴅᴇ](https://github.com/KIRU-OP/BKL)**\\n**──────────────────**\\n**ɪғ ʏᴏᴜ ғᴀᴄᴇ ᴀɴʏ ᴘʀᴏʙʟᴇᴍ ᴛʜᴇɴ ᴄᴏɴᴛᴀᴄᴛ ᴛʜᴇ sᴜᴘᴘᴏʀᴛ ɢʀᴏᴜᴘ.\\n<b>||©️ @{OWNER_USERNAME}||</b>"
 
-ADMIN_READ = f"soon"
+ADMIN_READ = f"""<b>ADMIN & GROUP MANAGEMENT</b>
+
+/admins — List group administrators
+/promote user — Promote a group member
+/demote user — Remove an administrator
+/pin — Pin a replied message
+/unpin — Unpin the current or replied message
+/invitelink — Create a group invite link
+/setgtitle text — Change the group title
+/setdescription text — Change the group description
+/setgpic — Set the group photo (reply to a photo)
+/delgpic — Remove the group photo
+/title text — Set a custom administrator title
+/setlog channel_id — Connect moderation logs
+/logchannel — Check the configured log channel
+/unsetlog — Disconnect moderation logs
+
+Use these commands only when you have the required group permissions."""
 
 ABOUT_READ = f"""
 **➻ {aera.name} ɪs ᴀɴ ᴀɪ ʙᴀsᴇᴅ ᴄʜᴀᴛ-ʙᴏᴛ.**
@@ -191,5 +208,5 @@ Reply to the relevant voice or text message.""",
 /react — Send a random text reaction
 /weebify, /shout — Text effects
 
-/math supports basic arithmetic only; code execution is not enabled.""",
+Arithmetic and symbolic math use bounded operations; arbitrary code execution is disabled.""",
 }
