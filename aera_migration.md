@@ -42,7 +42,7 @@ already been ported.
 - [x] admin.py — Aera `admin.py` provides permission-checked admin listing, promote/demote, pin/unpin, admin title, group title/description/photo, and non-revoking invite-link creation; self/owner promotion or demotion is blocked.
 - [x] approve.py — `/approve`, `/unapprove`, `/approved`, `/approval`, and owner-confirmed `/unapproveall confirm` are implemented; approved members are exempt from locks, blacklist, anti-flood, and automatic warning filters.
 - [~] bans.py — Aera `moderation.py` provides ban/unban/kick and temporary bans; full upstream parity audit pending.
-- [~] blacklist.py — BKL `group_extras.py` has user/word blacklist commands; enforcement now checks bot delete permission before attempting deletion; parity audit pending.
+- [~] blacklist.py — User/word blacklist add, remove, list, approved-user exemptions, bounded enforcement scans, and bot delete-right checks are ported; full trigger/strength parity remains.
 - [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
 - [x] blacklistusers.py — `aera/modules/ignored_users.py` provides owner-only `/ignore`, `/notice`, `/ignoredlist`, MongoDB persistence, and pre-handler StopPropagation.
 - [x] cleaner.py — Aera provides per-group `/cleanblue`, `/ignoreblue`, `/unignoreblue`, `/listblue`, plus owner-only MongoDB-backed `/globalignoreblue`, `/globalunignoreblue`, and `/globalblue` exemptions.
@@ -51,7 +51,7 @@ already been ported.
 - [x] disable.py — `aera/modules/disable_commands.py` uses one central pre-handler gate; disabled commands are blocked only for non-admin members.
 - [~] feds.py — Aera `federations.py` adds owner-controlled federation creation, group linking, federation admins, MongoDB federation bans, and permission-checked cross-group enforcement; parity and runtime tests pending.
 - [x] global_bans.py — owner-only `/gban`, `/ungban`, and `/gbanlist` with MongoDB persistence and automatic group enforcement when Aera has restrict-members permission.
-- [~] locks.py — BKL `group_extras.py` has group locks; enforcement now checks bot delete permission before attempting deletion; full upstream parity and runtime audit pending.
+- [~] locks.py — Group lock/unlock, active-lock listing, approved-user exemptions, and bot delete-right checks are ported; upstream lock-type matrix and live tests remain.
 - [~] muting.py — Aera provides mute/unmute and temporary mute; remaining upstream options pending.
 - [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
 - [~] reporting.py — `/report` supports reasoned reports and MongoDB per-group/per-admin notification preferences; upstream interactive kick/ban/delete report buttons remain intentionally unported.
@@ -667,3 +667,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Added `/strongwarn on|off` (alias `/warnstrength`): `on` keeps the permanent-ban behavior; `off` bans then immediately unbans so the member is kicked and may rejoin.
 - Both manual warnings and automatic warning filters use the same configured action at the threshold.
 - The default remains strong/permanent ban to preserve existing behavior; unit tests cover both actions.
+
+
+### Group lock and blacklist listings
+
+- Added admin-only `/locks` to display active lock categories.
+- `/blacklist` and `/blacklist list` now display up to 100 current user/word blacklist entries; `/unblacklist` removes a selected entry.
