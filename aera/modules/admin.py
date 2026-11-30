@@ -50,7 +50,7 @@ async def _target(message):
                 return None
     return None
 
-@aera.on_message(filters.command("admins") & filters.group)
+@aera.on_message(filters.command(["admins", "admincache"]) & filters.group)
 async def list_admins(_, message):
     if not await _require_right(message, "can_manage_chat"):
         return
