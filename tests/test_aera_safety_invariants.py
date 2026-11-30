@@ -105,6 +105,15 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn('filters.command("globalblue") & filters.private', source)
         self.assertIn('global_cleaner.find_one({"_id": "settings"})', source)
 
+    def test_pingall_is_owner_only_and_uses_bounded_fixed_endpoints(self):
+        source = read_source("aera/modules/ping.py")
+        self.assertIn('from config import OWNER_ID, OWNER_USERNAME', source)
+        self.assertIn('@aera.on_cmd("pingall")', source)
+        self.assertIn("httpx.Timeout(5.0, connect=3.0)", source)
+        self.assertIn("asyncio.gather", source)
+        self.assertIn('"https://api.telegram.org"', source)
+        self.assertIn('"https://api.github.com"', source)
+
     def test_echo_is_admin_only_plain_text_and_length_bounded(self):
         source = read_source("aera/modules/echo.py")
         self.assertIn('filters.command("echo") & filters.group', source)
