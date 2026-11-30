@@ -51,7 +51,9 @@ async def set_welcome(_, message: Message):
 async def delete_welcome(_, message: Message):
     if not await _can_configure(message):
         return
-    await welcome_store.delete_one({"_id": message.chat.id})
+    await welcome_store.update_one(
+        {"_id": message.chat.id}, {"$unset": {"text": ""}}
+    )
     await message.reply_text("Welcome message disabled.")
 
 
