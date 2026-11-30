@@ -86,8 +86,11 @@ async def remove_filter(_, m):
     result = await filters_store.delete_one({"chat_id": m.chat.id, "keyword": m.command[1].lower()})
     await m.reply_text("Filter removed." if result.deleted_count else "Filter not found.")
 
-@aera.on_message(filters.group & filters.text & ~filters.command, group=5)
+@aera.on_message(filters.group & filters.text, group=5)
 async def run_filters(_, m):
+    # Ignore bot commands; Pyrogram filters.command is a function, not a filter object.
+    if not m.text or m.text.startswith("/"):
+        return
     item = await filters_store.find_one({"chat_id": m.chat.id, "keyword": m.text.lower().strip()})
     if item: await m.reply_text(item["answer"], disable_web_page_preview=True)
 
@@ -154,7 +157,7 @@ async def unapprove_user(_, m):
 async def approved_list(_, m):
     docs = approval_store.find({"chat_id": m.chat.id}).limit(50)
     ids = [str(d["user_id"]) async for d in docs]
-    await m.reply_text("Approved users:\n" + ("\n".join(ids) if ids else "None"))
+    await m.reply_text("Approved users:\\n" + ("\\n".join(ids) if ids else "None"))
 
 @aera.on_message(filters.command("setrules") & filters.group)
 async def set_rules(_, m):
