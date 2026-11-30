@@ -384,7 +384,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `blacklistusers_sql.py` | `aera_ignored_users` / `ignored_users.py` | Ported with owner-only management and pre-handler command/message blocking; runtime tests pending |
 | `blsticker_sql.py` | `blacklisted_stickers` / `sticker_blacklist.py` | Mapped; behavior parity pending |
 | `chatbot_sql.py` | `ai_chats` / `chatbot_mongo.py` | Partial; duplicate legacy session API needs reconciliation |
-| `cleaner_sql.py` | `/del`, bounded `/purge`, moderation log | Partial; automatic clean-service preferences missing |
+| `cleaner_sql.py` | `group_settings.clean_blue_enabled` and `clean_blue_ignored` / `cleaner.py` | Per-group command-message cleanup and ignore list ported; global cleaner ignore lists remain |
 | `connection_sql.py` | `connections` / `connection_manager.py` | Partial; history and remote command proxy not ported |
 | `cust_filters_sql.py` | `custom_filters` / `group_extras.py` | Mapped; note buttons and filter modes need parity review |
 | `disable_sql.py` | `group_settings.disabled_commands` / `disable_commands.py` | Ported with central Pyrogram StopPropagation gate; admins retain access |
@@ -466,3 +466,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - `/back` is now an explicit command and `/afk` no longer clears itself immediately after setting status.
 - AFK status clears on normal incoming messages in private chats and groups; `/afk` and `/back` are excluded from automatic clearing.
 - Reply and text/caption mention notifications are handled without Markdown parsing of user-provided reasons.
+
+
+### Command-message cleaner
+
+- Added per-group `/cleanblue on|off`, `/ignoreblue`, `/unignoreblue`, and `/listblue`.
+- The cleaner runs after normal command handlers, checks bot delete permission, and respects per-group exceptions.
+- Core help/management commands are protected from cleanup; global cleaner ignore lists are not yet ported.
