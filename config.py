@@ -22,3 +22,8 @@ AI_MODEL = getenv("AI_MODEL", "auto").strip() or "auto"
 # Ignore the old Elite-only model name if it remains in an existing .env file.
 if AI_MODEL.lower() == "gpt-5.6-luna":
     AI_MODEL = "auto"
+
+# Optional API integrations (leave empty to disable the command).
+OMDB_API_KEY = getenv("OMDB_API_KEY", "").strip()
+ALPHAVANTAGE_API_KEY = getenv("ALPHAVANTAGE_API_KEY", "").strip()
+WALLPAPER_API_KEY = getenv("WALLPAPER_API_KEY", "").strip()
