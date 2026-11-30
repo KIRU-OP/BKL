@@ -72,10 +72,19 @@ async def cb_handler(_, query: CallbackQuery):
             reply_markup=InlineKeyboardMarkup(ABOUT_BTN),
             disable_web_page_preview=True,
         )
-    elif query.data == "ADMINS":
-        await _edit_menu_message(query.message, 
+    elif query.data == "HELP_ADMIN":
+        await _edit_menu_message(
+            query.message,
             text=ADMIN_READ,
-            reply_markup=InlineKeyboardMarkup(MUSIC_BACK_BTN),
+            reply_markup=InlineKeyboardMarkup(ADMIN_HELP_BTN),
+            disable_web_page_preview=True,
+        )
+    elif query.data in ADMIN_COMMAND_PAGES:
+        await _edit_menu_message(
+            query.message,
+            text=ADMIN_COMMAND_PAGES[query.data],
+            reply_markup=InlineKeyboardMarkup(ADMIN_COMMAND_BACK),
+            disable_web_page_preview=True,
         )
     elif query.data == "TOOLS_DATA":
         await _edit_menu_message(query.message, 
