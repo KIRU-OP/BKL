@@ -5,6 +5,7 @@ from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
 from pyrogram.errors import RPCError
 from aera import aera
+from aera.modules.reporting import admin_wants_reports, group_reports_enabled
 from aera.database.aera import (
     group_settings as settings,
     custom_filters as filters_store,
@@ -249,13 +250,21 @@ async def get_rules(_, m):
 async def report_user(_, m):
     if not m.from_user:
         return await m.reply_text("A Telegram user account is required to submit a report.")
+    if not await group_reports_enabled(m.chat.id):
+        return await m.reply_text("Reporting is disabled in this group.")
     if not m.reply_to_message or not m.reply_to_message.from_user:
-        return await m.reply_text("Reply to the message to report: /report [reason]")
-    reason = " ".join(m.command[1:]) or "No reason provided"
+        return await m.reply_text("Reply to the message to report: /report reason")
+    reason = " ".join(m.command[1:]).strip()
+    if not reason:
+        return await m.reply_text("Please include a reason: /report reason")
     reported = m.reply_to_message.from_user
+    if reported.id == m.from_user.id:
+        return await m.reply_text("You cannot report your own message.")
+    if reported.id == aera.me.id:
+        return await m.reply_text("The bot itself cannot be reported.")
     sent = 0
     async for admin in aera.get_chat_members(m.chat.id, filter=ChatMembersFilter.ADMINISTRATORS):
-        if admin.user.is_bot: continue
+        if admin.user.is_bot or not await admin_wants_reports(admin.user.id): continue
         try:
             await aera.send_message(admin.user.id,
                 f"Report in {m.chat.title or m.chat.id}\nReporter: {m.from_user.mention}\n"
