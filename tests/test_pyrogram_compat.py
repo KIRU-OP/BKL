@@ -1,0 +1,57 @@
+"""Regression checks for the Pyrogram version pinned by BKL."""
+import inspect
+import unittest
+
+from pyrogram import Client, filters
+from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
+from pyrogram.types import ChatPrivileges
+
+
+class PyrogramCompatibilityTests(unittest.TestCase):
+    def test_promote_chat_member_uses_privileges_object(self):
+        parameters = inspect.signature(Client.promote_chat_member).parameters
+        self.assertIn("privileges", parameters)
+        self.assertNotIn("can_delete_messages", parameters)
+
+    def test_chat_privileges_supports_expected_rights(self):
+        parameters = inspect.signature(ChatPrivileges).parameters
+        for name in (
+            "can_manage_chat",
+            "can_delete_messages",
+            "can_manage_video_chats",
+            "can_restrict_members",
+            "can_promote_members",
+            "can_change_info",
+            "can_invite_users",
+            "can_pin_messages",
+            "is_anonymous",
+        ):
+            self.assertIn(name, parameters)
+
+    def test_admin_enums_exist(self):
+        self.assertTrue(hasattr(ChatMemberStatus, "OWNER"))
+        self.assertTrue(hasattr(ChatMemberStatus, "ADMINISTRATOR"))
+        self.assertTrue(hasattr(ChatMembersFilter, "ADMINISTRATORS"))
+
+    def test_handlers_use_available_client_methods(self):
+        for name in (
+            "promote_chat_member",
+            "set_administrator_title",
+            "pin_chat_message",
+            "unpin_chat_message",
+            "set_chat_title",
+            "set_chat_description",
+            "set_chat_photo",
+            "delete_chat_photo",
+            "export_chat_invite_link",
+            "send_voice",
+        ):
+            self.assertTrue(hasattr(Client, name), name)
+
+    def test_regex_filter_accepts_flags(self):
+        result = filters.regex(r"^ok$", flags=0)
+        self.assertIsNotNone(result)
+
+
+if __name__ == "__main__":
+    unittest.main()
