@@ -9,9 +9,8 @@ from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import RPCError
 from pyrogram.types import ChatPermissions, Message
 
-from aera import aera, db
-
-warn_store = db.gojo_warns
+from aera import aera
+from aera.database.gojo import warnings as warn_store
 
 
 async def _admin(chat_id: int, user_id: int) -> bool:
