@@ -46,7 +46,7 @@ already been ported.
 - [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
 - [x] blacklistusers.py — `aera/modules/ignored_users.py` provides owner-only `/ignore`, `/notice`, `/ignoredlist`, MongoDB persistence, and pre-handler StopPropagation.
 - [x] cleaner.py — Aera provides per-group `/cleanblue`, `/ignoreblue`, `/unignoreblue`, `/listblue`, plus owner-only MongoDB-backed `/globalignoreblue`, `/globalunignoreblue`, and `/globalblue` exemptions.
-- [~] connection.py — Aera `connection_manager.py` provides verified `/connect`, `/connection`, `/disconnect`, and admin-controlled `/allowconnect`; remote command proxy intentionally not enabled until every remote action has its own permission audit.
+- [~] connection.py — Aera `connection_manager.py` provides verified `/connect`, `/connection`, `/disconnect`, admin-controlled `/allowconnect`, and per-user `/connectionhistory`/`/clearconnectionhistory`; remote command proxy remains intentionally disabled.
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
 - [x] disable.py — `aera/modules/disable_commands.py` uses one central pre-handler gate; disabled commands are blocked only for non-admin members.
 - [~] feds.py — Aera `federations.py` adds owner-controlled federation creation, group linking, federation admins, MongoDB federation bans, and permission-checked cross-group enforcement; parity and runtime tests pending.
@@ -58,7 +58,7 @@ already been ported.
 - [~] rules.py — BKL `group_extras.py` already stores and displays group rules; parity audit pending.
 - [~] tagall.py — unrestricted mass-mention is intentionally excluded; a rate-limited, opt-in alternative remains deferred.
 - [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, auto-ban, and cooldown-protected `/warnfilter` triggers; advanced filter strength and runtime tests remain.
-- [~] welcome.py — BKL `aera/modules/welcome.py` already provides welcome features; parity audit pending.
+- [~] welcome.py — Text, media (including stickers/video notes), safe URL buttons, and independent welcome/goodbye resets are ported; callback buttons and service-message cleanup preferences remain.
 
 ### User, chat, and database features
 - [~] afk.py — MongoDB AFK storage, `/afk`, `/back`, private/group auto-clear, elapsed-duration formatting, and reply/mention notifications ported; broader edge-case and live tests remain.
@@ -154,22 +154,22 @@ already been ported.
 - [x] GojoRobot/modules/sql/blacklistusers_sql.py — replaced by MongoDB `aera_ignored_users` and owner-only `/ignore` controls.
 - [~] GojoRobot/modules/sql/blsticker_sql.py — mapped to `blacklisted_stickers`; runtime persistence and delete-right tests remain.
 - [~] GojoRobot/modules/sql/chatbot_sql.py — MongoDB chatbot session store is active; legacy API compatibility is partial.
-- [~] GojoRobot/modules/sql/cleaner_sql.py — per-group command cleanup and ignore list mapped; global cleaner lists remain deferred.
-- [~] GojoRobot/modules/sql/connection_sql.py — mapped to `aera_connections`; remote command proxy and history are intentionally deferred.
+- [x] GojoRobot/modules/sql/cleaner_sql.py — per-group cleanup and owner-only global command exemptions are backed by MongoDB.
+- [~] GojoRobot/modules/sql/connection_sql.py — `aera_connections` and `aera_connection_history` are mapped; remote command proxy intentionally deferred.
 - [~] GojoRobot/modules/sql/cust_filters_sql.py — mapped to `custom_filters`; buttons and advanced filter modes remain.
 - [x] GojoRobot/modules/sql/disable_sql.py — replaced by `group_settings.disabled_commands` and central Pyrogram command interception.
 - [~] GojoRobot/modules/sql/feds_sql.py — mapped to `federations` and `federation_bans`; ownership transfer now requires the new owner to own at least one connected group; runtime tests remain.
 - [~] GojoRobot/modules/sql/global_bans_sql.py — mapped to `aera_global_bans`; live enforcement tests remain.
 - [~] GojoRobot/modules/sql/locks_sql.py — mapped to `group_settings.locks`; full lock matrix parity remains.
 - [~] GojoRobot/modules/sql/log_channel_sql.py — mapped to `group_settings.log_channel`; channel-permission and removal tests remain.
-- [~] GojoRobot/modules/sql/notes_sql.py — text and media notes are ported; inline keyboard/button notes remain.
+- [~] GojoRobot/modules/sql/notes_sql.py — text/media notes and safe HTTP(S) URL buttons are ported; callback-data buttons remain unsupported.
 - [~] GojoRobot/modules/sql/reporting_sql.py — mapped to `reports`; report preferences and delivery parity remain.
 - [~] GojoRobot/modules/sql/rss_sql.py — upstream persistence file exists but no RSS command module exists in the audited tree; scope decision remains.
 - [~] GojoRobot/modules/sql/rules_sql.py — mapped to `group_settings.rules`; behavioral parity tests remain.
 - [~] GojoRobot/modules/sql/userinfo_sql.py — mapped to `user_profiles`; legacy profile-field parity remains.
 - [~] GojoRobot/modules/sql/users_sql.py — basic profile/user lookup exists; full user/chat registry and broadcast are intentionally not copied.
 - [~] GojoRobot/modules/sql/warns_sql.py — warning counts/history and threshold mapped; warn filters and strength remain.
-- [~] GojoRobot/modules/sql/welcome_sql.py — text welcome/goodbye templates ported; buttons, media, and cleanup preferences remain.
+- [~] GojoRobot/modules/sql/welcome_sql.py — text/media welcome/goodbye templates and safe HTTP(S) URL buttons are ported; callback-data buttons and service-message cleanup preferences remain.
 - [~] GojoRobot/modules/sql_extended/forceSubscribe_sql.py — force-subscribe remains deferred until safe restriction ownership and recovery behavior are designed.
 - [~] GojoRobot/modules/sql_extended/night_mode_sql.py — scheduled permission changes remain deferred pending a safe permission-restore design.
 - [x] GojoRobot/modules/sql_extended/nsfw_watch_sql.py — intentionally excluded; NSFW scanning is not part of the age-appropriate Aera feature set.
@@ -390,7 +390,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `blacklistusers_sql.py` | `aera_ignored_users` / `ignored_users.py` | Ported with owner-only management and pre-handler command/message blocking; runtime tests pending |
 | `blsticker_sql.py` | `blacklisted_stickers` / `sticker_blacklist.py` | Mapped; behavior parity pending |
 | `chatbot_sql.py` | `ai_chats` / `chatbot_mongo.py` | Partial; duplicate legacy session API needs reconciliation |
-| `cleaner_sql.py` | `group_settings.clean_blue_enabled` and `clean_blue_ignored` / `cleaner.py` | Per-group command-message cleanup and ignore list ported; global cleaner ignore lists remain |
+| `cleaner_sql.py` | `group_settings` and `aera_global_cleaner` / `cleaner.py` | Per-group cleanup plus owner-only global command exemptions ported |
 | `connection_sql.py` | `aera_connections` and `aera_connection_history` / `connection_manager.py` | Connection history ported; remote command proxy intentionally deferred |
 | `cust_filters_sql.py` | `custom_filters` / `group_extras.py` | Mapped; note buttons and filter modes need parity review |
 | `disable_sql.py` | `group_settings.disabled_commands` / `disable_commands.py` | Ported with central Pyrogram StopPropagation gate; admins retain access |
