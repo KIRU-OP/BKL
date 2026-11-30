@@ -750,3 +750,8 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - `/logchannel` checks that Telegram can resolve the saved channel and whether Aera currently has posting rights.
 - Moderation logging automatically clears a saved destination only for known permanent access errors (forbidden/private/invalid peer/admin-required); transient RPC failures retain the configured destination.
 - Live channel-removal/deletion tests still require a disposable Telegram channel.
+
+
+### Help menu completion
+
+- Replaced the legacy `ADMIN_READ = "soon"` placeholder with a usable administrator command guide and corrected the math help text to reflect the bounded symbolic operations that are available. The command registry CI continues to verify documented help-page commands against registered handlers.
