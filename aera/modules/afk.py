@@ -7,7 +7,7 @@ from pyrogram.enums import ChatType
 from pyrogram.types import Message
 
 from aera import aera
-from aera.database.gojo import afk as afk_store
+from aera.database.aera import afk as afk_store
 MAX_REASON_LENGTH = 180
 
 
