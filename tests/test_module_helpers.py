@@ -58,7 +58,7 @@ MODERATION, MODERATION_CLIENT = load_aera_module(
 GROUP_EXTRAS, GROUP_CLIENT = load_aera_module(
     "aera/modules/group_extras.py",
     "aera_group_extras_test_module",
-    ["group_settings", "custom_filters", "blacklist", "approvals", "reports", "user_profiles", "action_logs"],
+    ["group_settings", "custom_filters", "blacklist", "approvals", "reports", "user_profiles", "action_logs", "report_user_settings", "report_chat_settings"],
 )
 WELCOME, WELCOME_CLIENT = load_aera_module(
     "aera/modules/welcome.py", "aera_welcome_test_module", ["welcome"]
