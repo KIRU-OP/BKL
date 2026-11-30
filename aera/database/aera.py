@@ -35,6 +35,7 @@ global_bans = db.aera_global_bans
 federations = db.aera_federations
 federation_bans = db.aera_federation_bans
 connections = db.aera_connections
+connection_history = db.aera_connection_history
 ignored_users = db.aera_ignored_users
 
 
@@ -60,6 +61,7 @@ async def initialize_database():
         (federations, [("chats", 1)], True),
         (federation_bans, [("fed_id", 1), ("user_id", 1)], True),
         (connections, [("user_id", 1)], True),
+        (connection_history, [("user_id", 1), ("connected_at", -1)], False),
         (ignored_users, [("created_at", -1)], False),
     )
     for collection, keys, unique in indexes:
