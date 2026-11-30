@@ -24,7 +24,7 @@ into [BKL](https://github.com/KIRU-OP/BKL).
 
 ## Recent implementation batch
 
-- [~] Connection manager added in `aera/modules/connection_manager.py` with MongoDB-backed per-user connection records. Group membership and opt-in access are revalidated; remote command execution is deliberately not proxied. Runtime Telegram testing pending.
+- [~] Connection manager added in `aera/modules/connection_manager.py` with MongoDB-backed per-user connection records. Group membership and opt-in access are revalidated; connection history and per-user history clearing are now supported; remote command execution is deliberately not proxied. Runtime Telegram testing pending.
 
 ## Source inventory
 
@@ -385,7 +385,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `blsticker_sql.py` | `blacklisted_stickers` / `sticker_blacklist.py` | Mapped; behavior parity pending |
 | `chatbot_sql.py` | `ai_chats` / `chatbot_mongo.py` | Partial; duplicate legacy session API needs reconciliation |
 | `cleaner_sql.py` | `group_settings.clean_blue_enabled` and `clean_blue_ignored` / `cleaner.py` | Per-group command-message cleanup and ignore list ported; global cleaner ignore lists remain |
-| `connection_sql.py` | `connections` / `connection_manager.py` | Partial; history and remote command proxy not ported |
+| `connection_sql.py` | `aera_connections` and `aera_connection_history` / `connection_manager.py` | Connection history ported; remote command proxy intentionally deferred |
 | `cust_filters_sql.py` | `custom_filters` / `group_extras.py` | Mapped; note buttons and filter modes need parity review |
 | `disable_sql.py` | `group_settings.disabled_commands` / `disable_commands.py` | Ported with central Pyrogram StopPropagation gate; admins retain access |
 | `feds_sql.py` | `federations`, `federation_bans` / `federations.py` | Partial; owner transfer and parity tests remain |
@@ -556,3 +556,11 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Made karma vote transitions atomic with `find_one_and_update` and a unique-index race retry; unit tests cover vote changes and duplicate votes.
 - Added startup configuration parsing tests, profile/moderation helper tests, welcome template escaping/reset tests, and an active command-duplicate registry test.
 - Added a 10 MB cap for group-photo downloads and a non-revoking invite-link creation path.
+
+
+### Connection history
+
+- Added `aera_connection_history` with a `(user_id, connected_at)` index.
+- `/connect` records a connection event; `/disconnect` records a disconnection event.
+- `/connectionhistory [1-20]` shows only the requesting user's latest events; `/clearconnectionhistory` deletes only that user's history.
+- Remote command proxying remains intentionally disabled.
