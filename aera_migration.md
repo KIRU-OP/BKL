@@ -206,3 +206,11 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add configurable /tts and /speak handlers using Bolo's OpenAI-compatible speech endpoint, with optional Edge TTS fallback.
 - [ ] Live-test moderation and TTS against a real Telegram group and configured speech backend; GitHub compilation alone does not verify Telegram permissions or provider availability.
 - [ ] Continue parity review for remaining upstream administration, AI, voice-chat, media, and database features.
+
+## Administration, AI, and speech audit
+
+- [x] Add Pyrogram-native admin commands: /admins, /promote, /demote, /pin, /unpin, /setgtitle, /setdescription, /invitelink, and /title.
+- [x] Reuse the existing MongoDB-backed chatbot and LLM4Free integration; its group toggle, memory, model selection, image generation, and voice replies already cover the upstream AI-chat use case.
+- [x] Reuse the shared Aera voice engine for the new /tts command so Bolo/Edge configuration remains consistent.
+- [ ] Verify every Telegram admin-rights field against the installed Pyrogram version and test in a disposable group before production use.
+- [ ] Continue remaining upstream parity audit: federations, global bans, blacklist stickers, cleaner, connection manager, RSS, media utilities, user profiles, and voice-chat integration.
