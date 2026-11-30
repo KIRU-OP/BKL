@@ -125,7 +125,7 @@ Flood detection helps protect groups from repeated messages.""",
 /welcome — View welcome settings
 /setwelcome — Set a welcome message
 /resetwelcome — Reset welcome message
-/goodbye — Configure goodbye message
+/goodbye — View goodbye message\n/setgoodbye text — Configure goodbye message\n/delgoodbye — Disable goodbye message
 
 Welcome commands may require group-admin permissions.""",
     "HELP_AFK": f"""<b>AFK</b>
