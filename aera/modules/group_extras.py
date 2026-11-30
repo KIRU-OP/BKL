@@ -5,7 +5,6 @@ from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
 from pyrogram.errors import RPCError
 from aera import aera
-from aera.modules.reporting import admin_wants_reports, group_reports_enabled
 from aera.database.aera import (
     group_settings as settings,
     custom_filters as filters_store,
@@ -14,6 +13,8 @@ from aera.database.aera import (
     reports as reports_store,
     user_profiles as user_profiles_store,
     action_logs as action_logs_store,
+    report_user_settings,
+    report_chat_settings,
 )
 
 async def is_admin(chat_id, user_id):
@@ -22,6 +23,16 @@ async def is_admin(chat_id, user_id):
         return member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
     except RPCError:
         return False
+
+async def group_reports_enabled(chat_id):
+    doc = await report_chat_settings.find_one({"chat_id": chat_id}) or {}
+    return bool(doc.get("should_report", True))
+
+
+async def admin_wants_reports(user_id):
+    doc = await report_user_settings.find_one({"user_id": user_id}) or {}
+    return bool(doc.get("should_report", True))
+
 
 async def is_approved(chat_id, user_id):
     return bool(await approval_store.find_one({"chat_id": chat_id, "user_id": user_id}))
