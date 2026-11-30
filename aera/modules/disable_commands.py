@@ -25,6 +25,15 @@ async def _is_admin(chat_id: int, user_id: int) -> bool:
         return False
 
 
+async def _admin_or_unverified(chat_id: int, user_id: int) -> bool:
+    try:
+        member = await aera.get_chat_member(chat_id, user_id)
+        return member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
+    except RPCError:
+        # Do not suppress a command when the sender's admin status is unknown.
+        return True
+
+
 def _command_name(message: Message):
     content = message.text or message.caption or ""
     match = COMMAND_RE.match(content)
@@ -81,7 +90,7 @@ async def enforce_disabled_commands(_, message: Message):
     if not user or user.is_bot:
         return
     name = _command_name(message)
-    if not name or await _is_admin(message.chat.id, user.id):
+    if not name or await _admin_or_unverified(message.chat.id, user.id):
         return
     doc = await group_settings.find_one(
         {"_id": message.chat.id}, {"disabled_commands": 1}
