@@ -190,8 +190,8 @@ already been ported.
 - [~] Port required MongoDB collections and indexes — core moderation, notes, filters, approvals, reports, logs, speech, karma, and sticker blacklist collections are in `aera/database/aera.py`; remaining features pending.
 - [ ] Rebuild inline keyboards and callback routing in Pyrogram.
 - [~] Validate Help commands against registered handlers — newly added admin, moderation, TTS, karma, sticker, and API commands are documented; full audit pending.
-- [x] Added `.github/workflows/aera-checks.yml`; GitHub Actions `Compile Aera package` step passed through commit `c0ad83d49122836553529f5f9fe13b601d958f3d`.
-- [ ] Run import/compile checks and a startup smoke test.
+- [x] Added `.github/workflows/aera-checks.yml`; GitHub Actions compiles the package and tests Pyrogram 2.0.106 admin API compatibility (successful test run: `91fdb193358b79e773ec3aafb40c0346270f1348`).
+- [~] CI compile and Pyrogram API compatibility checks pass; full module import and live Telegram/VPS startup smoke test remain pending.
 - [ ] Mark each feature complete only after implementation and validation.
 
 **Intentionally excluded or deferred:** mass-tagging commands, remote shell/code execution, destructive database cleanup, and obsolete or broken voice-chat endpoints are not copied as-is. Provider-specific commands remain disabled until the owner supplies their own API keys.
