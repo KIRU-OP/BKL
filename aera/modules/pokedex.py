@@ -3,7 +3,6 @@
 Original project: https://github.com/shreyashrangrej/GojoRobot
 License: GPL-3.0; this adapted module retains attribution.
 """
-import asyncio
 import html
 import re
 
@@ -45,7 +44,7 @@ async def pokedex_lookup(_, message: Message):
 
         description = next(
             (
-                entry["flavor_text"].replace("\\n", " ").replace("\\f", " ")
+                entry["flavor_text"].replace("\n", " ").replace("\f", " ")
                 for entry in species.get("flavor_text_entries", [])
                 if entry.get("language", {}).get("name") == "en"
             ),
