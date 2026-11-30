@@ -98,10 +98,11 @@ async def enforce_warn_filters(_, message: Message):
     content = _trigger(message)
     if not user or user.is_bot or not content:
         return
-    if await _is_admin(message.chat.id, user.id):
+    configured = await warn_filters.find({"chat_id": message.chat.id}).limit(50).to_list(length=50)
+    if not configured or await _is_admin(message.chat.id, user.id):
         return
 
-    async for item in warn_filters.find({"chat_id": message.chat.id}).limit(50):
+    for item in configured:
         trigger = str(item.get("trigger", "")).casefold()
         if not trigger or trigger not in content:
             continue
