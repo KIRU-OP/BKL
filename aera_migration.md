@@ -309,3 +309,10 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Document global-ban commands in Help; no legacy SQL or embedded credentials were copied.
 - [ ] Add unit tests for owner authorization, target parsing, and enforcement permission failures; verify behavior in a disposable Telegram group.
 - [ ] Federation support remains a separate feature; a global-ban list is not a federation implementation.
+
+
+## Compatibility and output cleanup (30 Nov 2026)
+
+- [x] Fix the approved-user list output to render actual line breaks instead of literal escaped newline text.
+- [x] Simplify the `/setme` handler filter so the command is consistently registered in supported chat types.
+- [ ] Add behavioral tests for group-extras formatting and profile command parsing.
