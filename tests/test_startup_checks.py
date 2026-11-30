@@ -39,9 +39,21 @@ class StartupChecksTests(unittest.TestCase):
 
     def test_bounded_integer_settings_use_defaults_and_clamp(self):
         self.assertEqual(STARTUP.bounded_int_setting("invalid", 20, 1, 100), 20)
+        self.assertEqual(STARTUP.bounded_int_setting("", 20, 1, 100), 20)
         self.assertEqual(STARTUP.bounded_int_setting("0", 20, 1, 100), 1)
         self.assertEqual(STARTUP.bounded_int_setting("500", 20, 1, 100), 100)
         self.assertEqual(STARTUP.bounded_int_setting("45", 20, 1, 100), 45)
+        self.assertEqual(STARTUP.bounded_int_setting("2.5", 20, 1, 100), 20)
+
+    def test_bounded_integer_default_is_also_clamped(self):
+        self.assertEqual(STARTUP.bounded_int_setting(None, 0, 1, 100), 1)
+        self.assertEqual(STARTUP.bounded_int_setting(None, 500, 1, 100), 100)
+
+    def test_bounded_integer_rejects_invalid_bounds(self):
+        with self.assertRaises(ValueError):
+            STARTUP.bounded_int_setting("10", 5, 20, 1)
+        with self.assertRaises(TypeError):
+            STARTUP.bounded_int_setting("10", "5", 1, 20)
 
     def test_mongo_ping_success(self):
         client = SimpleNamespace(
