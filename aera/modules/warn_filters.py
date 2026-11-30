@@ -37,9 +37,10 @@ async def _bot_can_restrict(chat_id: int) -> bool:
 
 
 def _trigger(message: Message):
-    if message.text and message.text.startswith("/"):
+    raw = message.text or message.caption or ""
+    if raw.startswith("/"):
         return None
-    content = (message.text or message.caption or "").casefold()
+    content = raw.casefold()
     return content if content else None
 
 
