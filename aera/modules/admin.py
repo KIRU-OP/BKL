@@ -79,6 +79,8 @@ async def promote_member(_, message):
     try:
         actor = await _member(message.chat.id, message.from_user.id)
         bot = await _member(message.chat.id, aera.me.id)
+        if not actor or not bot:
+            return await message.reply_text("Administrator permissions changed; try again.")
         actor_priv = getattr(actor, "privileges", None)
         bot_priv = getattr(bot, "privileges", None)
         def allowed(right):
