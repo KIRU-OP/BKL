@@ -55,7 +55,7 @@ already been ported.
 - [~] muting.py — Aera provides mute/unmute and temporary mute; remaining upstream options pending.
 - [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
 - [~] reporting.py — BKL `group_extras.py` already has `/report`; parity audit pending.
-- [~] rules.py — BKL `group_extras.py` already stores and displays group rules; parity audit pending.
+- [x] rules.py — `/setrules`, `/rules`, and admin-only `/clearrules` are implemented; the legacy private-chat deep-link shortcut is not required for core group rules.
 - [~] tagall.py — unrestricted mass-mention is intentionally excluded; a rate-limited, opt-in alternative remains deferred.
 - [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, auto-ban, and cooldown-protected `/warnfilter` triggers; advanced filter strength and runtime tests remain.
 - [~] welcome.py — Text/media (including stickers/video notes), safe URL buttons, independent resets, and permission-checked `/cleanservice` are ported; callback-data buttons remain unsupported.
@@ -646,3 +646,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 - `/ping` now measures latency with a monotonic high-resolution timer.
 - Added owner-only `/pingall` checks for Telegram Bot API, GitHub API, and Jikan API; arbitrary URLs are not accepted and each request has a bounded timeout.
+
+
+### Group rules commands
+
+- Added admin-only `/clearrules`; `/setrules` and `/rules` remain the create/view commands.
+- Updated the moderation Help page to list all three commands.
