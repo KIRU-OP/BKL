@@ -141,9 +141,10 @@ async def mute_user(_, message: Message):
     if not await _valid_target(message, target):
         return
     duration = 60
-    if len(message.command) > 2:
+    duration_arg = message.command[1] if message.reply_to_message and len(message.command) > 1 else (message.command[2] if len(message.command) > 2 else "")
+    if duration_arg:
         try:
-            duration = max(1, min(int(message.command[2]), 10080))
+            duration = max(1, min(int(duration_arg), 10080))
         except ValueError:
             return await message.reply_text("Usage: /mute [user_id] [minutes]")
     try:
@@ -184,7 +185,7 @@ async def warn_user(_, message: Message):
     target = await _target(message)
     if not await _valid_target(message, target):
         return
-    reason = " ".join(message.command[2:]) if len(message.command) > 2 else "No reason provided"
+    reason = (" ".join(message.command[1:]) if message.reply_to_message else " ".join(message.command[2:])) or "No reason provided"
     key = {"chat_id": message.chat.id, "user_id": target.id}
     await warn_store.update_one(
         key,
@@ -222,10 +223,9 @@ async def manage_warns(_, message: Message):
         await _log_action(message, "resetwarns", target.id)
         return await message.reply_text(f"Warnings reset for {target.mention}.")
     record = await warn_store.find_one(key) or {}
-    await message.reply_text(f"{target.mention} has {int(record.get('count', 0))}/3 warnings.")
-
-
-__all__ = ["ban_user", "unban_user", "kick_user", "mute_user", "unmute_user", "warn_user", "manage_warns"]
+    settings = await group_settings.find_one({"_id": message.chat.id}) or {}
+    limit = max(2, min(int(settings.get("warn_limit", 3)), 10))
+    await message.reply_text(f"{target.mention} has {int(record.get('count', 0))}/{limit} warnings.")
 
 
 async def _can_delete(message: Message) -> bool:
@@ -305,12 +305,6 @@ async def set_warn_limit(_, message: Message):
     await group_settings.update_one({"_id": message.chat.id}, {"$set": {"warn_limit": limit}}, upsert=True)
     await _log_action(message, "setwarnlimit", 0, str(limit))
     await message.reply_text(f"Warning limit set to {limit}. Reaching this limit triggers a ban.")
-__all__ = [
-    "ban_user", "unban_user", "kick_user", "mute_user", "unmute_user",
-    "warn_user", "manage_warns", "delete_replied_message",
-    "purge_replied_messages", "temp_ban_user", "temp_mute_user", "set_warn_limit",
-]
-
 @aera.on_message(filters.command("tempban") & filters.group)
 async def temp_ban_user(_, message: Message):
     if not await _authorized(message):
@@ -359,3 +353,9 @@ async def temp_mute_user(_, message: Message):
         await message.reply_text(f"Temporarily muted {target.mention} for {duration} minute(s).")
     except RPCError as exc:
         await message.reply_text(f"Temporary mute failed: {exc}")
+
+__all__ = [
+    "ban_user", "unban_user", "kick_user", "mute_user", "unmute_user",
+    "warn_user", "manage_warns", "delete_replied_message", "purge_replied_messages",
+    "temp_ban_user", "temp_mute_user", "set_warn_limit",
+]
