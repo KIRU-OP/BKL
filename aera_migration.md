@@ -92,7 +92,7 @@ already been ported.
 - [x] currency_converter.py — Aera `/cash` uses an optional Alpha Vantage API key.
 - [~] disasters.py — legacy elevated-role JSON system is not copied; Aera uses configured owner authorization and needs a separate role model before parity.
 - [x] gettime.py — `/time` and `/timezones` use IANA ZoneInfo and installed timezone names; external country-code metadata lookup is intentionally replaced.
-- [~] math.py — safe arithmetic, prime factorization, trigonometric, absolute-value and logarithm commands ported; symbolic simplify/derive/integrate/zeroes/area remain pending.
+- [~] math.py — safe arithmetic, prime factorization, trigonometric functions, symbolic simplify/derive/integrate/zeroes, tangent-line and area operations are ported via a bounded Newton API client; external service availability remains to be verified.
 - [x] paste.py — async `/paste` command with bounded input, HTTP timeout, response validation, and HTML-safe result link.
 - [x] ping.py — `/ping` and owner-only `/pingall` are ported; external checks use a fixed allowlist, async requests, and bounded timeouts.
 - [x] speed_test.py — intentionally excluded because the legacy speed test adds a dependency and can consume significant network resources.
@@ -687,3 +687,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Added `/google query` using the fixed Google Custom Search API endpoint, a 160-character query cap, five-result limit, 10-second request timeout, and HTTP(S)-only result links.
 - Requires private environment variables `GOOGLE_API_KEY` and `GOOGLE_CSE_ID`; both are documented in `sample.env` and remain optional.
 - No page scraping, reverse-image upload, or uncontrolled image downloader is enabled.
+
+
+### Symbolic mathematics
+
+- Added `/simplify`, `/derive`, `/integrate`, `/zeroes`, `/tangent`, and `/area` using the public Newton math API.
+- The operation is allowlisted, expressions are capped at 120 characters and URL-encoded, requests have bounded timeouts, and per-user cooldown limits repeated calls.
+- Existing `/math`, `/calc`, `/factor`, and trigonometric commands remain local and do not evaluate arbitrary Python code.
