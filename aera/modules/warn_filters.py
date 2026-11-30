@@ -8,7 +8,7 @@ from pyrogram.errors import RPCError
 from pyrogram.types import Message
 
 from aera import aera
-from aera.modules.moderation import _log_action
+from aera.modules.moderation import _apply_warn_limit, _log_action
 from aera.database.aera import (
     group_settings,
     approvals as approval_store,
@@ -170,14 +170,15 @@ async def enforce_warn_filters(_, message: Message):
 
         if count >= limit and await _bot_can_restrict(message.chat.id):
             try:
-                await aera.ban_chat_member(message.chat.id, user.id)
+                action = await _apply_warn_limit(message.chat.id, user.id, settings)
                 await warnings.delete_one(cooldown_key)
                 try:
-                    await _log_action(message, "warn_filter_ban", user.id, reason)
+                    await _log_action(message, f"warn_filter_{action}", user.id, reason)
                 except Exception:
                     pass
+                outcome = "kicked and may rejoin" if action == "kick" else "banned"
                 await message.reply_text(
-                    f"{user.first_name} reached {limit} warnings and was banned.",
+                    f"{user.first_name} reached {limit} warnings and was {outcome}.",
                     parse_mode=ParseMode.DISABLED,
                 )
                 return
