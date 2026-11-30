@@ -84,6 +84,8 @@ HELP_PAGES = {
 /warn — Warn a member
 /warns — Check warnings
 /resetwarns — Reset warnings
+/del — Delete a replied message
+/purge [count] — Delete up to 100 messages from a replied message
 /lock — Lock a group permission
 /unlock — Unlock a group permission
 /locks — View lock settings
@@ -121,7 +123,7 @@ The bot can notify others when you are away.""",
     "HELP_SPEECH": f"""<b>SPEECH TOOLS</b>
 
 /stt — Convert a replied voice message to text
-/tts [language] — Convert replied text to speech
+/tts — Convert text or a replied message to audio
 
 Reply to the relevant voice or text message.""",
     "HELP_EXTRAS": f"""<b>GROUP EXTRAS & UTILITIES</b>
