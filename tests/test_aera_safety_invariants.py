@@ -141,6 +141,12 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn('message.command[1].lower() != "confirm"', handler)
         self.assertIn("notes_store.delete_many", handler)
 
+    def test_federation_bot_owner_counts_as_having_restrict_rights(self):
+        source = read_source("aera/modules/federations.py")
+        helper = source.split("async def bot_can_restrict", 1)[1].split("\n\n@", 1)[0]
+        self.assertIn("bot.status == ChatMemberStatus.OWNER", helper)
+        self.assertIn("privileges.can_restrict_members", helper)
+
     def test_global_cleaner_controls_are_owner_only_and_mongodb_backed(self):
         source = read_source("aera/modules/cleaner.py")
         self.assertIn("from config import OWNER_ID", source)
