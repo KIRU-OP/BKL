@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from pyrogram import filters
+from pyrogram import StopPropagation, filters
 from pyrogram.enums import ChatMemberStatus
 from pyrogram.errors import RPCError
 
@@ -197,7 +197,7 @@ async def fedunban(_, m):
     await m.reply_text("Federation ban record removed. Any local group bans were left unchanged.")
 
 
-@aera.on_message(filters.group & ~filters.service, group=7)
+@aera.on_message(filters.group & ~filters.service, group=-3)
 async def enforce_fedban(_, m):
     if not m.from_user or m.from_user.is_bot:
         return
@@ -205,9 +205,16 @@ async def enforce_fedban(_, m):
     if not fed or m.from_user.id in fed.get("admins", []):
         return
     ban = await federation_bans.find_one({"fed_id": fed["_id"], "user_id": m.from_user.id})
-    if not ban or not await bot_can_restrict(m.chat.id):
+    if not ban:
         return
-    try:
-        await aera.ban_chat_member(m.chat.id, m.from_user.id)
-    except RPCError:
-        pass
+    local_member = await member(m.chat.id, m.from_user.id)
+    if not local_member or local_member.status in (
+        ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR
+    ):
+        return
+    if await bot_can_restrict(m.chat.id):
+        try:
+            await aera.ban_chat_member(m.chat.id, m.from_user.id)
+        except RPCError:
+            pass
+    raise StopPropagation
