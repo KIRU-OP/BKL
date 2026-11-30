@@ -198,3 +198,11 @@ already been ported.
 implemented yet. Some upstream integrations may need replacement APIs or may
 be intentionally omitted if they are obsolete, insecure, or incompatible.
 
+
+
+## Additional migration work (30 Nov 2026)
+
+- [x] Add Pyrogram-native /del and bounded /purge commands with admin and bot delete-permission checks; purge is capped at 100 messages per command.
+- [x] Add configurable /tts and /speak handlers using Bolo's OpenAI-compatible speech endpoint, with optional Edge TTS fallback.
+- [ ] Live-test moderation and TTS against a real Telegram group and configured speech backend; GitHub compilation alone does not verify Telegram permissions or provider availability.
+- [ ] Continue parity review for remaining upstream administration, AI, voice-chat, media, and database features.
