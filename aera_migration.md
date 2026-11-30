@@ -45,7 +45,7 @@ already been ported.
 - [~] blacklist.py — BKL `group_extras.py` has user/word blacklist commands; enforcement now checks bot delete permission before attempting deletion; parity audit pending.
 - [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
 - [x] blacklistusers.py — `aera/modules/ignored_users.py` provides owner-only `/ignore`, `/notice`, `/ignoredlist`, MongoDB persistence, and pre-handler StopPropagation.
-- [~] cleaner.py — Aera `cleaner.py` now provides `/cleanblue`, `/ignoreblue`, `/unignoreblue`, and `/listblue`; global ignore lists remain outstanding.
+- [x] cleaner.py — Aera provides per-group `/cleanblue`, `/ignoreblue`, `/unignoreblue`, `/listblue`, plus owner-only MongoDB-backed `/globalignoreblue`, `/globalunignoreblue`, and `/globalblue` exemptions.
 - [~] connection.py — Aera `connection_manager.py` provides verified `/connect`, `/connection`, `/disconnect`, and admin-controlled `/allowconnect`; remote command proxy intentionally not enabled until every remote action has its own permission audit.
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
 - [x] disable.py — `aera/modules/disable_commands.py` uses one central pre-handler gate; disabled commands are blocked only for non-admin members.
@@ -613,3 +613,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Warning-filter administrator verification now fails closed when Telegram cannot verify membership; it no longer treats RPC errors as proof of administrator status.
 - Added regression coverage for the warning-filter fail-closed invariant.
 - Added admin-only `/echo`, with plain-text output, a 4,000-character bound, and source-command deletion only when the bot has delete permission.
+
+
+### Global cleaner exemptions
+
+- Added `aera_global_cleaner` MongoDB storage and owner-only private commands `/globalignoreblue`, `/globalunignoreblue`, and `/globalblue`.
+- Exemptions are checked before per-group cleanup; they do not disable command handlers or alter group permissions.
