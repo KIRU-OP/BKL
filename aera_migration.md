@@ -81,7 +81,7 @@ already been ported.
 - [x] VoiceChatbot.py — legacy Telethon voice-chat client is incompatible with the Pyrogram runtime and is intentionally excluded from this migration; no Telethon client is introduced.
 
 ### Search, information, and utilities
-- [x] __google.py — legacy scraping, reverse-image scraping, and unbounded image downloads are intentionally excluded; no scraping or uncontrolled downloader is added.
+- [~] __google.py — bounded `/google` text search via Google Custom Search API is ported; scraping, reverse-image lookup, and unbounded image downloads remain intentionally excluded.
 - [x] __gps.py — async Nominatim geocoding with a one-request-per-second limit and Maps link.
 - [x] __imdb.py — Aera `/imdb` uses the optional OMDb API key.
 - [~] __tools.py — timezone, weather, ZIP, and chatbot toggles are covered by Aera; encryption/Telegraph extras are not ported.
@@ -680,3 +680,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Added `/sban` with bot delete-right checks and accurate fallback messaging if message cleanup fails.
 - Added `/tban` and `/tmute` aliases.
 - Temporary mute/ban and `/mute` now accept minutes, hours, days, or combined values (for example `30m`, `2h`, `1d2h`) with a seven-day maximum.
+
+
+### Provider-backed Google search
+
+- Added `/google query` using the fixed Google Custom Search API endpoint, a 160-character query cap, five-result limit, 10-second request timeout, and HTTP(S)-only result links.
+- Requires private environment variables `GOOGLE_API_KEY` and `GOOGLE_CSE_ID`; both are documented in `sample.env` and remain optional.
+- No page scraping, reverse-image upload, or uncontrolled image downloader is enabled.
