@@ -277,5 +277,54 @@ async def purge_replied_messages(_, message: Message):
 __all__ = [
     "ban_user", "unban_user", "kick_user", "mute_user", "unmute_user",
     "warn_user", "manage_warns", "delete_replied_message",
-    "purge_replied_messages",
+    "purge_replied_messages", "temp_ban_user", "temp_mute_user",
 ]
+
+@aera.on_message(filters.command("tempban") & filters.group)
+async def temp_ban_user(_, message: Message):
+    if not await _authorized(message):
+        return
+    target = await _target(message)
+    if not await _valid_target(message, target):
+        return
+    duration_arg = message.command[1] if message.reply_to_message and len(message.command) > 1 else (message.command[2] if len(message.command) > 2 else "")
+    try:
+        duration = int(duration_arg)
+        if not 1 <= duration <= 10080:
+            raise ValueError
+    except ValueError:
+        return await message.reply_text("Usage: reply /tempban [minutes] OR /tempban [user_id] [minutes] (max 7 days)")
+    try:
+        until = datetime.now(timezone.utc) + timedelta(minutes=duration)
+        await aera.ban_chat_member(message.chat.id, target.id, until_date=until)
+        await _log_action(message, "tempban", target.id, f"{duration} minutes")
+        await message.reply_text(f"Temporarily banned {target.mention} for {duration} minute(s).")
+    except RPCError as exc:
+        await message.reply_text(f"Temporary ban failed: {exc}")
+
+
+@aera.on_message(filters.command("tempmute") & filters.group)
+async def temp_mute_user(_, message: Message):
+    if not await _authorized(message):
+        return
+    target = await _target(message)
+    if not await _valid_target(message, target):
+        return
+    duration_arg = message.command[1] if message.reply_to_message and len(message.command) > 1 else (message.command[2] if len(message.command) > 2 else "")
+    try:
+        duration = int(duration_arg)
+        if not 1 <= duration <= 10080:
+            raise ValueError
+    except ValueError:
+        return await message.reply_text("Usage: reply /tempmute [minutes] OR /tempmute [user_id] [minutes] (max 7 days)")
+    try:
+        until = datetime.now(timezone.utc) + timedelta(minutes=duration)
+        await aera.restrict_chat_member(
+            message.chat.id, target.id,
+            permissions=ChatPermissions(can_send_messages=False),
+            until_date=until,
+        )
+        await _log_action(message, "tempmute", target.id, f"{duration} minutes")
+        await message.reply_text(f"Temporarily muted {target.mention} for {duration} minute(s).")
+    except RPCError as exc:
+        await message.reply_text(f"Temporary mute failed: {exc}")
