@@ -42,7 +42,7 @@ already been ported.
 - [~] cleaner.py — Aera provides `/del` and bounded `/purge`; upstream cleaner automation is not ported.
 - [~] connection.py — Aera `connection_manager.py` provides verified `/connect`, `/connection`, `/disconnect`, and admin-controlled `/allowconnect`; remote command proxy intentionally not enabled until every remote action has its own permission audit.
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
-- [ ] disable.py
+- [ ] disable.py — not ported; command interception must be integrated centrally to avoid partial or inconsistent disabling.
 - [~] feds.py — Aera `federations.py` adds owner-controlled federation creation, group linking, federation admins, MongoDB federation bans, and permission-checked cross-group enforcement; parity and runtime tests pending.
 - [x] global_bans.py — owner-only `/gban`, `/ungban`, and `/gbanlist` with MongoDB persistence and automatic group enforcement when Aera has restrict-members permission.
 - [~] locks.py — BKL `group_extras.py` already has group locks; parity audit pending.
@@ -50,7 +50,7 @@ already been ported.
 - [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
 - [~] reporting.py — BKL `group_extras.py` already has `/report`; parity audit pending.
 - [~] rules.py — BKL `group_extras.py` already stores and displays group rules; parity audit pending.
-- [ ] tagall.py
+- [ ] tagall.py — intentionally not enabled as an unrestricted mass-mention command; a rate-limited, opt-in alternative needs separate design.
 - [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, and auto-ban; full parity pending.
 - [~] welcome.py — BKL `aera/modules/welcome.py` already provides welcome features; parity audit pending.
 
@@ -62,7 +62,7 @@ already been ported.
 - [x] reactions.py — Aera `/react` uses a curated safe text-only set.
 - [~] users.py — Aera `/info` and `/userinfo` provide basic user lookup; personal profile storage is now added in `profile.py`; user/chat directory and broadcast functions are intentionally not copied as-is.
 - [~] userinfo.py — Aera `group_extras.py` has basic user info; `/me`, `/setme`, `/bio`, `/setbio`, and `/gifid` are now ported; legacy health scoring and third-party status checks are intentionally omitted.
-- [ ] dbcleanup.py
+- [ ] dbcleanup.py — not ported; destructive cleanup is deferred until retention and backup policy are defined.
 - [x] log_channel.py — Aera `/setlog`, `/logchannel`, `/unsetlog` use MongoDB and moderation event forwarding.
 
 ### AI, language, and voice
