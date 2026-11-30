@@ -15,6 +15,7 @@ from aera.modules.helpers import (
     DEV_OP,
     HELP_BTN,
     HELP_READ,
+    HELP_PAGES,
     MUSIC_BACK_BTN,
     SOURCE_READ,
     START,
@@ -74,6 +75,12 @@ async def cb_handler(_, query: CallbackQuery):
         await query.message.edit(
             text=HELP_READ,
             reply_markup=InlineKeyboardMarkup(HELP_BTN),
+        )
+    elif query.data in HELP_PAGES:
+        await query.message.edit(
+            text=HELP_PAGES[query.data],
+            reply_markup=InlineKeyboardMarkup(CHATBOT_BACK),
+            disable_web_page_preview=True,
         )
     elif query.data == "addchat":
         user_id = query.from_user.id
