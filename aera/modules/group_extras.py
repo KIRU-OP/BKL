@@ -1,0 +1,194 @@
+"""GojoRobot-inspired group tools, adapted for BKL/Aera (Pyrogram 2.x + Motor)."""
+import re
+from datetime import datetime, timezone
+from pyrogram import filters
+from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
+from pyrogram.errors import RPCError
+from aera import aera, db
+
+settings = db.gojo_group_settings
+filters_store = db.gojo_custom_filters
+blacklist_store = db.gojo_blacklist
+approval_store = db.gojo_approvals
+
+async def is_admin(chat_id, user_id):
+    try:
+        member = await aera.get_chat_member(chat_id, user_id)
+        return member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
+    except RPCError:
+        return False
+
+async def require_admin(m):
+    if not m.from_user or not await is_admin(m.chat.id, m.from_user.id):
+        await m.reply_text("Only group admins can use this command.")
+        return False
+    return True
+
+async def target_user(m):
+    if m.reply_to_message and m.reply_to_message.from_user:
+        return m.reply_to_message.from_user
+    if len(m.command) > 1:
+        try: return await aera.get_users(m.command[1])
+        except RPCError: return None
+    return None
+
+@aera.on_message(filters.command("lock") & filters.group)
+async def lock_cmd(_, m):
+    if not await require_admin(m): return
+    kind = m.command[1].lower() if len(m.command) > 1 else "messages"
+    if kind not in ("messages", "media", "stickers", "links"):
+        return await m.reply_text("Usage: /lock messages|media|stickers|links")
+    await settings.update_one({"_id": m.chat.id}, {"$addToSet": {"locks": kind}}, upsert=True)
+    await m.reply_text(f"Locked: {kind}")
+
+@aera.on_message(filters.command("unlock") & filters.group)
+async def unlock_cmd(_, m):
+    if not await require_admin(m): return
+    kind = m.command[1].lower() if len(m.command) > 1 else "messages"
+    if kind not in ("messages", "media", "stickers", "links"):
+        return await m.reply_text("Usage: /unlock messages|media|stickers|links")
+    await settings.update_one({"_id": m.chat.id}, {"$pull": {"locks": kind}}, upsert=True)
+    await m.reply_text(f"Unlocked: {kind}")
+
+@aera.on_message(filters.group & ~filters.service, group=3)
+async def enforce_locks(_, m):
+    if not m.from_user or await is_admin(m.chat.id, m.from_user.id): return
+    locks = set((await settings.find_one({"_id": m.chat.id}) or {}).get("locks", []))
+    body = m.text or m.caption or ""
+    blocked = (("messages" in locks and not body and not m.media)
+        or ("media" in locks and bool(m.media))
+        or ("stickers" in locks and bool(m.sticker or m.animation))
+        or ("links" in locks and bool(re.search(r"(https?://|www\.|t\.me/)", body, re.I))))
+    if blocked:
+        try: await m.delete()
+        except RPCError: pass
+
+@aera.on_message(filters.command("filter") & filters.group)
+async def add_filter(_, m):
+    if not await require_admin(m): return
+    if len(m.command) < 2 or not m.reply_to_message:
+        return await m.reply_text("Reply to a text message: /filter keyword")
+    answer = m.reply_to_message.text or m.reply_to_message.caption
+    if not answer: return await m.reply_text("Reply must contain text.")
+    key = m.command[1].lower().strip()
+    await filters_store.update_one({"chat_id": m.chat.id, "keyword": key},
+        {"$set": {"answer": answer[:4000]}}, upsert=True)
+    await m.reply_text(f"Filter saved: {key}")
+
+@aera.on_message(filters.command("stop") & filters.group)
+async def remove_filter(_, m):
+    if not await require_admin(m): return
+    if len(m.command) < 2: return await m.reply_text("Usage: /stop keyword")
+    result = await filters_store.delete_one({"chat_id": m.chat.id, "keyword": m.command[1].lower()})
+    await m.reply_text("Filter removed." if result.deleted_count else "Filter not found.")
+
+@aera.on_message(filters.group & filters.text & ~filters.command, group=5)
+async def run_filters(_, m):
+    item = await filters_store.find_one({"chat_id": m.chat.id, "keyword": m.text.lower().strip()})
+    if item: await m.reply_text(item["answer"], disable_web_page_preview=True)
+
+@aera.on_message(filters.command("blacklist") & filters.group)
+async def blacklist_add(_, m):
+    if not await require_admin(m): return
+    if len(m.command) < 2: return await m.reply_text("Usage: /blacklist word <word> OR reply: /blacklist user")
+    kind = m.command[1].lower()
+    if kind == "user":
+        user = await target_user(m)
+        if not user: return await m.reply_text("Reply to a user or provide their ID.")
+        if await is_admin(m.chat.id, user.id): return await m.reply_text("Admins cannot be blacklisted.")
+        value = str(user.id)
+    elif kind == "word":
+        if len(m.command) < 3: return await m.reply_text("Usage: /blacklist word <word>")
+        value = " ".join(m.command[2:]).lower().strip()
+    else: return await m.reply_text("Use user or word.")
+    await blacklist_store.update_one({"chat_id": m.chat.id, "kind": kind, "value": value},
+        {"$set": {"by": m.from_user.id, "at": datetime.now(timezone.utc)}}, upsert=True)
+    await m.reply_text(f"Blacklisted {kind}: {value}")
+
+@aera.on_message(filters.command("unblacklist") & filters.group)
+async def blacklist_remove(_, m):
+    if not await require_admin(m): return
+    if len(m.command) < 3: return await m.reply_text("Usage: /unblacklist user <id> OR /unblacklist word <word>")
+    kind, value = m.command[1].lower(), " ".join(m.command[2:]).lower().strip()
+    if kind not in ("user", "word"): return await m.reply_text("Use user or word.")
+    result = await blacklist_store.delete_one({"chat_id": m.chat.id, "kind": kind, "value": value})
+    await m.reply_text("Blacklist entry removed." if result.deleted_count else "Entry not found.")
+
+@aera.on_message(filters.group, group=2)
+async def enforce_blacklist(_, m):
+    if not m.from_user or await is_admin(m.chat.id, m.from_user.id): return
+    user_entry = await blacklist_store.find_one({"chat_id": m.chat.id, "kind": "user", "value": str(m.from_user.id)})
+    body = (m.text or m.caption or "").lower()
+    word_entry = None
+    if body:
+        async for entry in blacklist_store.find({"chat_id": m.chat.id, "kind": "word"}):
+            if entry["value"] and entry["value"] in body:
+                word_entry = entry
+                break
+    if user_entry or word_entry:
+        try: await m.delete()
+        except RPCError: pass
+
+@aera.on_message(filters.command("approve") & filters.group)
+async def approve_user(_, m):
+    if not await require_admin(m): return
+    user = await target_user(m)
+    if not user: return await m.reply_text("Reply to a user or provide their ID.")
+    await approval_store.update_one({"chat_id": m.chat.id, "user_id": user.id},
+        {"$set": {"approved_by": m.from_user.id, "at": datetime.now(timezone.utc)}}, upsert=True)
+    await m.reply_text(f"Approved {user.mention}.")
+
+@aera.on_message(filters.command("unapprove") & filters.group)
+async def unapprove_user(_, m):
+    if not await require_admin(m): return
+    user = await target_user(m)
+    if not user: return await m.reply_text("Reply to a user or provide their ID.")
+    await approval_store.delete_one({"chat_id": m.chat.id, "user_id": user.id})
+    await m.reply_text(f"Approval removed for {user.mention}.")
+
+@aera.on_message(filters.command("approved") & filters.group)
+async def approved_list(_, m):
+    docs = approval_store.find({"chat_id": m.chat.id}).limit(50)
+    ids = [str(d["user_id"]) async for d in docs]
+    await m.reply_text("Approved users:\n" + ("\n".join(ids) if ids else "None"))
+
+@aera.on_message(filters.command("setrules") & filters.group)
+async def set_rules(_, m):
+    if not await require_admin(m): return
+    rules = m.text.split(None, 1)[1].strip() if len(m.command) > 1 else ""
+    if not rules: return await m.reply_text("Usage: /setrules Your group rules")
+    await settings.update_one({"_id": m.chat.id}, {"$set": {"rules": rules[:4000]}}, upsert=True)
+    await m.reply_text("Group rules saved.")
+
+@aera.on_message(filters.command("rules") & filters.group)
+async def get_rules(_, m):
+    doc = await settings.find_one({"_id": m.chat.id}) or {}
+    await m.reply_text(doc.get("rules", "No group rules have been set."))
+
+@aera.on_message(filters.command("report") & filters.group)
+async def report_user(_, m):
+    if not m.reply_to_message or not m.reply_to_message.from_user:
+        return await m.reply_text("Reply to the message to report: /report [reason]")
+    reason = " ".join(m.command[1:]) or "No reason provided"
+    reported = m.reply_to_message.from_user
+    sent = 0
+    async for admin in aera.get_chat_members(m.chat.id, filter=ChatMembersFilter.ADMINISTRATORS):
+        if admin.user.is_bot: continue
+        try:
+            await aera.send_message(admin.user.id,
+                f"Report in {m.chat.title or m.chat.id}\nReporter: {m.from_user.mention}\n"
+                f"Reported: {reported.mention}\nReason: {reason[:500]}")
+            sent += 1
+        except RPCError: pass
+    await m.reply_text("Report sent to group admins." if sent else "No admin could be notified privately.")
+
+@aera.on_message(filters.command(["info", "userinfo"]))
+async def user_info(_, m):
+    user = await target_user(m) if len(m.command) > 1 or m.reply_to_message else m.from_user
+    if not user: return await m.reply_text("Reply to a user or use /info <user_id>.")
+    username = f"@{user.username}" if user.username else "None"
+    await m.reply_text(f"User: {user.mention}\nID: {user.id}\nUsername: {username}")
+
+__all__ = ["lock_cmd", "unlock_cmd", "add_filter", "remove_filter", "blacklist_add",
+"blacklist_remove", "approve_user", "unapprove_user", "approved_list", "set_rules",
+"get_rules", "report_user", "user_info"]
