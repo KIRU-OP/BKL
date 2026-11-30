@@ -7,6 +7,7 @@ import html
 
 import httpx
 from pyrogram import filters
+from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 from aera import aera
@@ -42,7 +43,7 @@ async def urban_dictionary(_, message: Message):
         result = f"<b>{html.escape(term)}</b>\n\n{definition}"
         if example:
             result += f"\n\n<i>Example:</i>\n{example}"
-        await status.edit_text(result, disable_web_page_preview=True)
+        await status.edit_text(result, parse_mode=ParseMode.HTML, disable_web_page_preview=True)
     except (httpx.HTTPError, ValueError, KeyError) as exc:
         await status.edit_text(f"Urban Dictionary lookup failed: {html.escape(str(exc)[:220])}")
 
