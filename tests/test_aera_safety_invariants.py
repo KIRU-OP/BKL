@@ -96,6 +96,14 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn('m.command[1].lower() != "confirm"', handler)
         self.assertIn("approval_store.delete_many", handler)
 
+    def test_group_lock_and_blacklist_listing_are_admin_only_and_bounded(self):
+        source = read_source("aera/modules/group_extras.py")
+        locks = source.split("async def list_locks", 1)[1].split("\n@", 1)[0]
+        blacklist = source.split("async def blacklist_add", 1)[1].split("\n@", 1)[0]
+        self.assertIn("require_admin(m)", locks)
+        self.assertIn("require_admin(m)", blacklist)
+        self.assertIn(".limit(100)", blacklist)
+
     def test_approved_user_list_requires_group_admin(self):
         source = read_source("aera/modules/group_extras.py")
         handler = source.split("async def approved_list", 1)[1].split("\n@", 1)[0]
