@@ -99,7 +99,7 @@ Control whether error messages are sent when regular users try to use administra
 <b>Default:</b> on.""",
 }
 
-ADMIN_READ = f\"\"\"<b>ADMIN</b>
+ADMIN_READ = f"""<b>ADMIN</b>
 
 Make it easy to promote and demote users with the admin module.
 
@@ -115,7 +115,7 @@ Select a command button below to view its usage and details.
 
 Admin status is cached locally to reduce unnecessary Telegram requests. After manually promoting or demoting an administrator, use /admincache to refresh the cache immediately.
 
-Use admin commands only if you have the required Telegram permissions.\"\"\"
+Use admin commands only if you have the required Telegram permissions."""
 
 ABOUT_READ = f"""
 **➻ {aera.name} ɪs ᴀɴ ᴀɪ ʙᴀsᴇᴅ ᴄʜᴀᴛ-ʙᴏᴛ.**
@@ -260,4 +260,13 @@ Reply to the relevant voice or text message.""",
 
 Arithmetic and symbolic math use bounded operations; arbitrary code execution is disabled.""",
 }
-\n\nADMIN_COMMAND_PAGES = {\n    "ADMIN_CMD_PROMOTE": ADMIN_COMMANDS["PROMOTE"],\n    "ADMIN_CMD_DEMOTE": ADMIN_COMMANDS["DEMOTE"],\n    "ADMIN_CMD_ADMINLIST": ADMIN_COMMANDS["ADMINLIST"],\n    "ADMIN_CMD_ADMINCACHE": ADMIN_COMMANDS["ADMINCACHE"],\n    "ADMIN_CMD_ANONADMIN": ADMIN_COMMANDS["ANONADMIN"],\n    "ADMIN_CMD_ADMINERROR": ADMIN_COMMANDS["ADMINERROR"],\n}\n
+
+
+ADMIN_COMMAND_PAGES = {
+    "ADMIN_CMD_PROMOTE": ADMIN_COMMANDS["PROMOTE"],
+    "ADMIN_CMD_DEMOTE": ADMIN_COMMANDS["DEMOTE"],
+    "ADMIN_CMD_ADMINLIST": ADMIN_COMMANDS["ADMINLIST"],
+    "ADMIN_CMD_ADMINCACHE": ADMIN_COMMANDS["ADMINCACHE"],
+    "ADMIN_CMD_ANONADMIN": ADMIN_COMMANDS["ANONADMIN"],
+    "ADMIN_CMD_ADMINERROR": ADMIN_COMMANDS["ADMINERROR"],
+}
