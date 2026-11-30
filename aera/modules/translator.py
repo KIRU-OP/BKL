@@ -8,6 +8,7 @@ import html
 
 import httpx
 from pyrogram import filters
+from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 from aera import aera
