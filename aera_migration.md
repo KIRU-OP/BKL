@@ -201,7 +201,7 @@ already been ported.
 - [~] Port compatible features in dependency-safe batches — current ports include moderation, federations, global bans, connection history, ignored users, command controls, notes/media/buttons, welcome/goodbye media, warning filters, profiles, GitHub lookup, and utility modules; unsupported or intentionally deferred upstream modules are documented individually.
 - [~] Port required MongoDB collections and indexes — core moderation, notes, URL buttons, filters, approvals, reports, logs, speech, karma, stickers, ignored users, warning filters, connections/history, federations, and global bans are registered in `aera/database/aera.py`; remaining partial parity is tracked by module.
 - [~] Rebuild inline keyboards and callback routing in Pyrogram — help category callbacks and chatbot buttons exist; upstream note/welcome button parity remains.
-- [~] Validate Help commands against registered handlers — newly added admin, moderation, TTS, karma, sticker, and API commands are documented; full audit pending.
+- [x] Validate Help commands against registered handlers — CI now parses the Help pages and active module decorators, checks every documented command has a registered handler, and rejects duplicate command registrations.
 - [x] Added `.github/workflows/aera-checks.yml`; GitHub Actions compiles the package and tests Pyrogram 2.0.106 admin API compatibility (successful test run: `91fdb193358b79e773ec3aafb40c0346270f1348`).
 - [~] CI compile and Pyrogram API compatibility checks pass; full module import and live Telegram/VPS startup smoke test remain pending.
 - [x] Mark each feature complete only after implementation and validation — tracker statuses distinguish complete, partial, and pending work.
@@ -713,3 +713,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 - Each group is limited to 100 user entries and 100 word entries.
 - Blacklist words are limited to 64 characters; enforcement scans at most the same 100 entries.
+
+
+### Help/handler parity CI
+
+- Extended `tests/test_command_registry.py` to compare all commands documented in `HELP_PAGES` with active Pyrogram handler registrations.
+- The same test continues to reject duplicate command registrations; dynamically registered utility commands are included in the audit.
