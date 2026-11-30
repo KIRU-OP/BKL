@@ -18,9 +18,8 @@ MARKDOWN_HELP = """
 <b>Bold:</b> <code>*bold text*</code>
 <i>Italic:</i> <code>_italic text_</code>
 <code>Inline code:</code> <code>`code`</code>
-<pre>Code block:</pre> <code>```python
-print("Hello, Aera!")
-```</code>
+<b>Code block:</b>
+<pre>print("Hello, Aera!")</pre>
 <b>Links:</b> <code>[OpenAI](https://openai.com)</code>
 
 Formatting support depends on the message parse mode used by the bot.
@@ -30,11 +29,7 @@ Formatting support depends on the message parse mode used by the bot.
 @aera.on_message(filters.command("markdownhelp"))
 async def markdown_help(_, message: Message):
     if message.chat.type != ChatType.PRIVATE:
-        bot = await aera.get_me()
-        return await message.reply_text(
-            "Open my private chat to view formatting help.",
-            reply_markup=None,
-        )
+        return await message.reply_text("Open my private chat to view formatting help.")
     await message.reply_text(MARKDOWN_HELP, disable_web_page_preview=True)
 
 
