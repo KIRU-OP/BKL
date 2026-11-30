@@ -56,8 +56,8 @@ already been ported.
 - [x] karma.py — Aera `karma.py` uses MongoDB and one vote per voter/target/group.
 - [~] notes.py — BKL `aera/modules/notes.py` already provides MongoDB notes; parity audit pending.
 - [x] reactions.py — Aera `/react` uses a curated safe text-only set.
-- [~] users.py — Aera `/info` and `/userinfo` provide basic user lookup; remaining upstream profile features pending.
-- [~] userinfo.py — Aera `group_extras.py` has basic user info; extended profile parity pending.
+- [~] users.py — Aera `/info` and `/userinfo` provide basic user lookup; personal profile storage is now added in `profile.py`; user/chat directory and broadcast functions are intentionally not copied as-is.
+- [~] userinfo.py — Aera `group_extras.py` has basic user info; `/me`, `/setme`, `/bio`, `/setbio`, and `/gifid` are now ported; legacy health scoring and third-party status checks are intentionally omitted.
 - [ ] dbcleanup.py
 - [x] log_channel.py — Aera `/setlog`, `/logchannel`, `/unsetlog` use MongoDB and moderation event forwarding.
 
@@ -288,3 +288,13 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [ ] Existing collections with the historical `gojo_*` prefix are intentionally retained for now so existing group settings, warnings, notes, approvals, and logs are not silently abandoned.
 - [ ] Before renaming any collection to an `aera_*` name, implement an idempotent migration that checks source and destination counts, preserves indexes, handles duplicate keys, and only retires the legacy collection after explicit verification.
 - [ ] Map every upstream SQL module to either an existing MongoDB collection/handler, a new MongoDB implementation, or a documented intentional exclusion. No SQLite/PostgreSQL dependency should be introduced for migrated features.
+
+
+## Personal profile tools (30 Nov 2026)
+
+- [x] Add MongoDB-backed `/setme` and `/me` for a user's self-managed about text.
+- [x] Add MongoDB-backed `/setbio` and `/bio`; users can edit only their own profile fields, preventing third-party profile tampering.
+- [x] Add `/gifid` for retrieving the file ID of a replied GIF/animation.
+- [x] Add profile commands to the Extras help page.
+- [ ] Add profile command tests and verify GIF/document edge cases in a Telegram test chat.
+- [ ] Continue the remaining user module parity review; legacy mass-broadcast and chat-directory commands are not enabled without explicit access controls and safeguards.
