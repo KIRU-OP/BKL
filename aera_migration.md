@@ -399,7 +399,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `userinfo_sql.py` | `user_profiles` / `profile.py` and `group_extras.py` | Partial; profile field parity incomplete |
 | `users_sql.py` | Basic user lookup and profile collections | Partial; user/chat registry and broadcast intentionally not copied as-is |
 | `warns_sql.py` | `warnings`, `aera_warn_filters`, and cooldown collection / `moderation.py`, `warn_filters.py` | Warning filters and cooldown-based automatic warnings ported; legacy strength modes and runtime tests remain |
-| `welcome_sql.py` | `welcome` / `welcome.py` | Partial; plain-text welcome/goodbye templates ported; legacy buttons, media and cleanup preferences remain |
+| `welcome_sql.py` | `welcome` / `welcome.py` | Text/media welcome and goodbye templates plus safe HTTP(S) URL buttons ported; callback buttons and service-message cleanup preferences remain |
 | `forceSubscribe_sql.py` | No Aera force-subscribe feature | Missing; optional feature requires channel-ownership and join-check design |
 | `night_mode_sql.py` | No Aera scheduled night-mode feature | Missing; schedule/timezone behavior requires a separate port |
 | `nsfw_watch_sql.py` | No Aera equivalent | Intentionally excluded from this teen-safe bot scope |
@@ -443,7 +443,7 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Added `/setgoodbye`, `/goodbye`, `/delgoodbye` and `/resetgoodbye` with group-admin authorization.
 - Added leave-event goodbye delivery and escaped user/chat placeholders.
 - Added `/resetwelcome` as an alias for the existing welcome reset command.
-- Full upstream welcome button/media and service-message cleanup options remain pending.
+- Media templates and safe URL buttons are now supported; callback buttons and service-message cleanup options remain pending.
 
 
 ### Notes media parity update
@@ -578,3 +578,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - `/save name` now preserves inline keyboard buttons that contain only HTTP(S) URLs, with row/button/text/URL length bounds.
 - Callback-data, login, and non-HTTP URL buttons are intentionally not copied because their callback handlers and authorization semantics are not migrated.
 - `/get name` restores the safe URL keyboard for text and supported media notes.
+
+
+### Welcome media and buttons
+
+- `/setwelcome` and `/setgoodbye` accept a text template or a reply to a message containing photo, animation, video, document, audio, or voice media.
+- HTTP(S) URL buttons are preserved with bounded rows and button counts; callback-data buttons are not copied.
+- Welcome/goodbye reset commands remove only their own template/media/button fields, preserving the other configuration.
