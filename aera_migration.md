@@ -248,3 +248,9 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Add admin-only /setwarnlimit with a safe 2–10 range; warning threshold is stored per group in MongoDB.
 - [ ] Verify automatic ban threshold behavior and moderation logs in a test group.
+
+## Optional API-key integrations
+
+- [x] Add environment-only configuration for OMDb, Alpha Vantage, and AlphaCoders; no provider credentials are committed.
+- [x] Add async /imdb, /cash, and /wall commands with clear messages when their API keys are not configured.
+- [ ] Verify each provider key, quota, and response format with user-owned credentials before enabling in production.
