@@ -54,7 +54,7 @@ already been ported.
 - [~] locks.py — BKL `group_extras.py` has group locks; enforcement now checks bot delete permission before attempting deletion; full upstream parity and runtime audit pending.
 - [~] muting.py — Aera provides mute/unmute and temporary mute; remaining upstream options pending.
 - [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
-- [~] reporting.py — BKL `group_extras.py` already has `/report`; parity audit pending.
+- [~] reporting.py — `/report` supports reasoned reports and MongoDB per-group/per-admin notification preferences; upstream interactive kick/ban/delete report buttons remain intentionally unported.
 - [x] rules.py — `/setrules`, `/rules`, and admin-only `/clearrules` are implemented; the legacy private-chat deep-link shortcut is not required for core group rules.
 - [~] tagall.py — unrestricted mass-mention is intentionally excluded; a rate-limited, opt-in alternative remains deferred.
 - [~] warns.py — Aera provides warn count/history, reset, configurable 2–10 threshold, auto-ban, and cooldown-protected `/warnfilter` triggers; advanced filter strength and runtime tests remain.
@@ -652,3 +652,11 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 - Added admin-only `/clearrules`; `/setrules` and `/rules` remain the create/view commands.
 - Updated the moderation Help page to list all three commands.
+
+
+### Reporting preferences
+
+- Added MongoDB-backed `/reporting on|off` settings: group admins control whether a group accepts reports, and each admin controls private report notifications.
+- Existing report behavior remains enabled by default for backward compatibility.
+- `/report` now requires a reason, rejects self-reports and bot reports, respects the group setting, and only notifies opted-in admins.
+- Upstream callback buttons that directly kick, ban, or delete from report messages are not copied; normal moderation commands remain separately permission-checked.
