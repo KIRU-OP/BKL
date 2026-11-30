@@ -32,6 +32,15 @@ async def require_admin(m):
         return False
     return True
 
+async def admin_or_unverified(chat_id, user_id):
+    try:
+        member = await aera.get_chat_member(chat_id, user_id)
+        return member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
+    except RPCError:
+        # Do not enforce automated restrictions when admin status is unknown.
+        return True
+
+
 async def bot_can_delete(chat_id):
     try:
         bot_member = await aera.get_chat_member(chat_id, aera.me.id)
@@ -70,7 +79,7 @@ async def unlock_cmd(_, m):
 
 @aera.on_message(filters.group & ~filters.service, group=3)
 async def enforce_locks(_, m):
-    if not m.from_user or await is_admin(m.chat.id, m.from_user.id): return
+    if not m.from_user or await admin_or_unverified(m.chat.id, m.from_user.id): return
     if await is_approved(m.chat.id, m.from_user.id): return
     locks = set((await settings.find_one({"_id": m.chat.id}) or {}).get("locks", []))
     body = m.text or m.caption or ""
