@@ -106,7 +106,7 @@ already been ported.
 - [ ] nightmodebtn.py
 - [x] pokedex.py — async Pokemon details, artwork, stats and English description via PokeAPI.
 - [ ] shippering.py
-- [ ] stickers.py
+- [~] stickers.py — `/stickerid` and `/getsticker` are ported; sticker-pack search and sticker-pack creation are not yet ported.
 - [x] truth_and_dare.py — safe text-only `/truth` and `/dare` prompts; risky, sexual, privacy-invasive, and coercive prompts are excluded.
 - [x] truth_and_dare_string.py — replaced with curated safe prompt tuples in `aera/modules/truth_and_dare.py`; no separate legacy string module is needed.
 
@@ -335,3 +335,36 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add `/truth` and `/dare` with harmless, family-friendly text prompts.
 - [x] Exclude sexual prompts, dangerous stunts, requests to reveal private messages/photos, and coercive dares from the upstream prompt set.
 - [ ] Verify command registration and responses in a Telegram test chat.
+
+
+## Repository file-by-file audit snapshot (30 Nov 2026)
+
+This inventory was generated from the recursive Git trees of the current default branches; counts are source-tree files, not migration checklist items.
+
+| Inventory | GojoRobot upstream | BKL/Aera |
+|---|---:|---:|
+| All tracked files | 175 | 68 |
+| Python files | 147 | 55 |
+| Python files under the main module package | 124 | 45 |
+| SQL/SQL-extended Python persistence files | 28 | — |
+| Shared helper Python files under `modules/helper_funcs` | 12 | — |
+
+Audit notes:
+
+- The upstream module tree contains 124 Python files; BKL currently contains 45 Python files under `aera/modules/` (including helper subpackage files). BKL has 55 Python files total.
+- Only 22 upstream module/helper Python basenames have an exact filename match in Aera. This is a filename comparison only: many features are implemented under consolidated or renamed Aera modules, so the remaining 102 names are not automatically 102 missing features.
+- Upstream persistence contains 28 SQL/SQL-extended Python files. These must each be mapped to an Aera MongoDB collection/handler, an intentional exclusion, or a new MongoDB implementation. No SQL backend is to be introduced.
+- Existing consolidated Aera coverage includes admin, moderation, group extras, federation/global bans, connection manager, profiles, AI chatbot, speech tools, media APIs, utilities, and help/callback routing. These still need per-command parity and runtime review where marked partial.
+- The upstream `connection.py` is present in the actual Git tree and is represented by Aera's `connection_manager.py`; remote command proxying remains intentionally excluded pending a separate authorization design.
+- The upstream `rss.py` module is absent from the audited tree; `sql/rss_sql.py` exists and still requires a persistence/feature decision.
+- New in this audit batch: `aera/modules/stickers.py` implements safe sticker ID lookup and file export. Sticker pack search/kang workflows remain outstanding.
+- File-count and feature-count are different measures. Checklist statuses remain the authoritative migration progress indicator; a filename mismatch alone never marks a feature missing or complete.
+
+Audit follow-up checklist:
+
+- [x] Re-fetch both recursive repository trees and count tracked files/Python modules.
+- [x] Compare upstream module/helper basenames against Aera module filenames.
+- [x] Identify all 28 upstream SQL persistence files for explicit MongoDB mapping.
+- [ ] Finish a command-by-command parity matrix for every consolidated/renamed module.
+- [ ] Complete the SQL-to-MongoDB mapping with collection names, document keys, indexes, and migration safety notes.
+- [ ] Add isolated tests for all newly ported modules and run a disposable Telegram-group smoke test.
