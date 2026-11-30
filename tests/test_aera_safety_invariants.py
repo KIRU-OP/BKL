@@ -52,6 +52,11 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("limit(50)", source)
         self.assertIn("async def enforce_warn_filters", source)
 
+    def test_group_extras_treats_chat_owner_as_having_delete_rights(self):
+        source = read_source("aera/modules/group_extras.py")
+        self.assertIn("if bot_member.status == ChatMemberStatus.OWNER:", source)
+        self.assertIn("privileges.can_delete_messages", source)
+
     def test_global_cleaner_controls_are_owner_only_and_mongodb_backed(self):
         source = read_source("aera/modules/cleaner.py")
         self.assertIn("from config import OWNER_ID", source)
