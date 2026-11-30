@@ -15,12 +15,16 @@ UPDATES_URL = _channel_url(UPDATE_CHNL)
 
 DEV_OP = [
     [InlineKeyboardButton(text="• ᴀᴅᴅ ᴍᴇ ᴛᴏ ɢʀᴏᴜᴘ •", url=ADD_BOT_URL)],
-    [InlineKeyboardButton(text="ʜᴇʟᴘ", callback_data="HELP")],
-    [InlineKeyboardButton(text="ᴀʙᴏᴜᴛ", callback_data="ABOUT")],
-    [InlineKeyboardButton(text="sᴏᴜʀᴄᴇ", callback_data="SOURCE")],
-    [InlineKeyboardButton(text="ᴏᴡɴᴇʀ", user_id=OWNER)],
-    [InlineKeyboardButton(text="ᴜᴘᴅᴀᴛᴇs", url=UPDATES_URL)],
-    [InlineKeyboardButton(text="sᴜᴘᴘᴏʀᴛ", url=SUPPORT_URL)],
+    [
+        InlineKeyboardButton(text="ʜᴇʟᴘ", callback_data="HELP"),
+        InlineKeyboardButton(text="ᴀʙᴏᴜᴛ", callback_data="ABOUT"),
+        InlineKeyboardButton(text="sᴏᴜʀᴄᴇ", callback_data="SOURCE"),
+    ],
+    [
+        InlineKeyboardButton(text="ᴏᴡɴᴇʀ", user_id=OWNER),
+        InlineKeyboardButton(text="ᴜᴘᴅᴀᴛᴇs", url=UPDATES_URL),
+        InlineKeyboardButton(text="sᴜᴘᴘᴏʀᴛ", url=SUPPORT_URL),
+    ],
 ]
 
 PNG_BTN = [
