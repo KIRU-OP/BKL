@@ -755,3 +755,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 ### Help menu completion
 
 - Replaced the legacy `ADMIN_READ = "soon"` placeholder with a usable administrator command guide and corrected the math help text to reflect the bounded symbolic operations that are available. The command registry CI continues to verify documented help-page commands against registered handlers.
+
+
+### Live VPS diagnostics utility
+
+- Added `python -m aera.diagnostics` to validate required private configuration, MongoDB connectivity, Telegram bot authentication, index initialization, and import every active module using the same post-start state as normal startup. It stops the bot client and closes MongoDB without starting update polling or changing chat content.
+- This utility is intended for the owner's VPS because the assistant cannot access private `.env` values, MongoDB credentials, or the live Telegram bot session.
