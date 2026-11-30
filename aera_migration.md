@@ -42,7 +42,7 @@ already been ported.
 - [x] admin.py — Aera `admin.py` provides permission-checked admin listing, promote/demote, pin/unpin, admin title, group title/description/photo, and non-revoking invite-link creation; self/owner promotion or demotion is blocked.
 - [x] approve.py — `/approve`, `/unapprove`, `/approved`, `/approval`, and owner-confirmed `/unapproveall confirm` are implemented; approved members are exempt from locks, blacklist, anti-flood, and automatic warning filters.
 - [~] bans.py — Ban/unban/kick, temporary bans with `m/h/d` durations, and `/sban` are ported; legacy self-unban/punch aliases remain intentionally omitted.
-- [~] blacklist.py — User/word blacklist add, remove, list, approved-user exemptions, bounded enforcement scans, and bot delete-right checks are ported; full trigger/strength parity remains.
+- [~] blacklist.py — User/word blacklist add, remove, list, approved-user exemptions, bounded scans, per-kind 100-entry caps, 64-character word cap, and bot delete-right checks are ported; live group tests remain.
 - [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
 - [x] blacklistusers.py — `aera/modules/ignored_users.py` provides owner-only `/ignore`, `/notice`, `/ignoredlist`, MongoDB persistence, and pre-handler StopPropagation.
 - [x] cleaner.py — Aera provides per-group `/cleanblue`, `/ignoreblue`, `/unignoreblue`, `/listblue`, plus owner-only MongoDB-backed `/globalignoreblue`, `/globalunignoreblue`, and `/globalblue` exemptions.
@@ -707,3 +707,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Added admin-only `/listblacklistedstickers` with a 100-entry display cap.
 - Automatic sticker deletion now skips approved members and skips enforcement when Telegram cannot verify whether the sender is an admin.
 - Deletion is attempted only when the bot's delete-message permission is verified.
+
+
+### Blacklist storage bounds
+
+- Each group is limited to 100 user entries and 100 word entries.
+- Blacklist words are limited to 64 characters; enforcement scans at most the same 100 entries.
