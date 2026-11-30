@@ -238,3 +238,8 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add /setgpic and /delgpic with group change-info permission checks.
 - [x] Document optional Whisper-compatible STT endpoint variables in sample.env; no provider key is committed.
 - [ ] Complete remaining optional API integrations only after their providers and required credentials are selected; do not copy upstream hard-coded API credentials.
+
+## Sticker moderation
+
+- [x] Add per-group MongoDB sticker blacklist with admin-only add/remove commands and automatic deletion of matching stickers.
+- [ ] Verify sticker deletion rights and blacklist persistence in a test group.
