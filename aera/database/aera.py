@@ -28,6 +28,7 @@ speech_logs = db.gojo_speech_logs
 utility_logs = db.gojo_utility_logs
 karma = db.aera_karma
 karma_votes = db.aera_karma_votes
+blacklisted_stickers = db.aera_blacklisted_stickers
 
 
 async def initialize_database():
@@ -45,6 +46,7 @@ async def initialize_database():
         (utility_logs, [("user_id", 1), ("created_at", -1)], False),
         (karma, [("chat_id", 1), ("user_id", 1)], True),
         (karma_votes, [("chat_id", 1), ("voter_id", 1), ("target_id", 1)], True),
+        (blacklisted_stickers, [("chat_id", 1), ("file_unique_id", 1)], True),
     )
     for collection, keys, unique in indexes:
         await collection.create_index(keys, unique=unique)
