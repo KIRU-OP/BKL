@@ -1,6 +1,6 @@
 """Per-user and per-group reporting preferences backed by MongoDB."""
 from pyrogram import filters
-from pyrogram.enums import ChatMemberStatus
+from pyrogram.enums import ChatMemberStatus, ChatType
 from pyrogram.errors import RPCError
 from pyrogram.types import Message
 
@@ -30,7 +30,7 @@ async def reporting_settings(_, message: Message):
             return await message.reply_text("Usage: /reporting on|off")
         enabled = value in ("on", "yes")
 
-    if message.chat.type == "private":
+    if message.chat.type == ChatType.PRIVATE:
         if enabled is None:
             doc = await report_user_settings.find_one(
                 {"user_id": message.from_user.id}
