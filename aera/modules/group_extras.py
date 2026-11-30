@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 from pyrogram import filters
 from pyrogram.enums import ChatMemberStatus, ChatMembersFilter, ParseMode
 from pyrogram.errors import RPCError
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from aera import aera
 from aera.database.aera import (
     group_settings as settings,
