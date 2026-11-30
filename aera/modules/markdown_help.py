@@ -6,6 +6,7 @@ License: GPL-3.0; this adapted module retains attribution.
 
 
 from pyrogram import filters
+from pyrogram.enums import ParseMode
 from pyrogram.enums import ChatType
 from pyrogram.types import Message
 
@@ -30,7 +31,7 @@ Formatting support depends on the message parse mode used by the bot.
 async def markdown_help(_, message: Message):
     if message.chat.type != ChatType.PRIVATE:
         return await message.reply_text("Open my private chat to view formatting help.")
-    await message.reply_text(MARKDOWN_HELP, disable_web_page_preview=True)
+    await message.reply_text(MARKDOWN_HELP, parse_mode=ParseMode.HTML, disable_web_page_preview=True)
 
 
 __all__ = ["markdown_help"]
