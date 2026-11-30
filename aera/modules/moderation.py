@@ -59,18 +59,38 @@ async def _target(message: Message):
     return None
 
 
-async def _authorized(message: Message) -> bool:
-    if not message.from_user or not await _admin(message.chat.id, message.from_user.id):
+async def _authorized(message: Message, required_right: str = "") -> bool:
+    """Require an admin actor and verify both actor and bot have the action right."""
+    if not message.from_user:
         await message.reply_text("Only group admins can use this command.")
         return False
     try:
+        actor = await aera.get_chat_member(message.chat.id, message.from_user.id)
         bot_member = await aera.get_chat_member(message.chat.id, aera.me.id)
-        if bot_member.status not in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR):
-            await message.reply_text("I need administrator rights to do that.")
-            return False
     except RPCError:
-        await message.reply_text("I couldn't verify my administrator permissions.")
+        await message.reply_text("I couldn't verify administrator permissions.")
         return False
+
+    if actor.status not in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR):
+        await message.reply_text("Only group admins can use this command.")
+        return False
+    if bot_member.status not in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR):
+        await message.reply_text("I need administrator rights to do that.")
+        return False
+
+    if required_right:
+        actor_ok = actor.status == ChatMemberStatus.OWNER or bool(
+            getattr(getattr(actor, "privileges", None), required_right, False)
+        )
+        bot_ok = bot_member.status == ChatMemberStatus.OWNER or bool(
+            getattr(getattr(bot_member, "privileges", None), required_right, False)
+        )
+        if not actor_ok:
+            await message.reply_text(f"You need the {required_right.replace('_', ' ')} permission.")
+            return False
+        if not bot_ok:
+            await message.reply_text(f"I need the {required_right.replace('_', ' ')} permission.")
+            return False
     return True
 
 
@@ -89,7 +109,7 @@ async def _valid_target(message: Message, target):
 
 @aera.on_message(filters.command("ban") & filters.group)
 async def ban_user(_, message: Message):
-    if not await _authorized(message):
+    if not await _authorized(message, "can_restrict_members"):
         return
     target = await _target(message)
     if not await _valid_target(message, target):
@@ -104,7 +124,7 @@ async def ban_user(_, message: Message):
 
 @aera.on_message(filters.command("unban") & filters.group)
 async def unban_user(_, message: Message):
-    if not await _authorized(message):
+    if not await _authorized(message, "can_restrict_members"):
         return
     target = await _target(message)
     if not target:
@@ -119,7 +139,7 @@ async def unban_user(_, message: Message):
 
 @aera.on_message(filters.command("kick") & filters.group)
 async def kick_user(_, message: Message):
-    if not await _authorized(message):
+    if not await _authorized(message, "can_restrict_members"):
         return
     target = await _target(message)
     if not await _valid_target(message, target):
@@ -135,7 +155,7 @@ async def kick_user(_, message: Message):
 
 @aera.on_message(filters.command("mute") & filters.group)
 async def mute_user(_, message: Message):
-    if not await _authorized(message):
+    if not await _authorized(message, "can_restrict_members"):
         return
     target = await _target(message)
     if not await _valid_target(message, target):
@@ -161,7 +181,7 @@ async def mute_user(_, message: Message):
 
 @aera.on_message(filters.command("unmute") & filters.group)
 async def unmute_user(_, message: Message):
-    if not await _authorized(message):
+    if not await _authorized(message, "can_restrict_members"):
         return
     target = await _target(message)
     if not await _valid_target(message, target):
@@ -244,7 +264,7 @@ async def _can_delete(message: Message) -> bool:
 
 @aera.on_message(filters.command("del") & filters.group)
 async def delete_replied_message(_, message: Message):
-    if not await _authorized(message):
+    if not await _authorized(message, "can_delete_messages"):
         return
     if not await _can_delete(message):
         return await message.reply_text("I need the Delete Messages admin permission.")
@@ -258,7 +278,7 @@ async def delete_replied_message(_, message: Message):
 
 @aera.on_message(filters.command("purge") & filters.group)
 async def purge_replied_messages(_, message: Message):
-    if not await _authorized(message):
+    if not await _authorized(message, "can_delete_messages"):
         return
     if not await _can_delete(message):
         return await message.reply_text("I need the Delete Messages admin permission.")
@@ -307,7 +327,7 @@ async def set_warn_limit(_, message: Message):
     await message.reply_text(f"Warning limit set to {limit}. Reaching this limit triggers a ban.")
 @aera.on_message(filters.command("tempban") & filters.group)
 async def temp_ban_user(_, message: Message):
-    if not await _authorized(message):
+    if not await _authorized(message, "can_restrict_members"):
         return
     target = await _target(message)
     if not await _valid_target(message, target):
@@ -330,7 +350,7 @@ async def temp_ban_user(_, message: Message):
 
 @aera.on_message(filters.command("tempmute") & filters.group)
 async def temp_mute_user(_, message: Message):
-    if not await _authorized(message):
+    if not await _authorized(message, "can_restrict_members"):
         return
     target = await _target(message)
     if not await _valid_target(message, target):
