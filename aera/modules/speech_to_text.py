@@ -9,6 +9,7 @@ import os
 import shutil
 import tempfile
 import time
+from datetime import datetime, timezone
 
 import httpx
 from pyrogram import Client, filters
@@ -117,7 +118,7 @@ async def transcribe_command(client: Client, message: Message):
             "language": STT_LANGUAGE or None,
             "status": "success",
             "transcript_length": len(transcript),
-            "created_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+            "created_at": datetime.now(timezone.utc),
         })
         await status.edit_text(
             "📝 **Transcription:**\n\n" + transcript,
