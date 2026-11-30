@@ -285,7 +285,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Check required Telegram and MongoDB settings before connecting the bot; missing values now produce a direct configuration error.
 - [x] Ping MongoDB before starting the Telegram client so database outages fail early instead of leaving a partially started bot.
 - [x] Check `can_restrict_members` again before the warning-threshold auto-ban; a warning can still be recorded when the bot/admin lacks the ban permission.
-- [ ] Add isolated startup tests with mocked Telegram and MongoDB clients, then verify startup against the owner's configured VPS environment.
+- [~] Add isolated startup tests with mocked configuration and MongoDB ping; Pyrogram startup mocking and live VPS verification remain.
 - [~] Complete the upstream command/feature parity matrix — the file-level inventory and module/SQL/helper mapping are documented; remaining compatible features still need implementation.
 
 ## MongoDB collection naming and SQL migration safety
@@ -511,3 +511,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 | `utils/dbfunc.py` | `karma.py` and `aera_karma` collections | Karma mapped; couple-selection storage intentionally not ported |
 | `utils/filter_groups.py` | Explicit Pyrogram handler groups in Aera modules | Replaced by native handler groups |
 | `utils/logger.py` | Standard Python logging configured in `aera/__init__.py` | Replaced; no Loguru dependency required |
+
+
+### Startup testability
+
+- Extracted pure required-setting checks and MongoDB ping verification into `aera/startup_checks.py`.
+- Added unit tests for missing-setting names, complete configuration, successful MongoDB ping, and safe error reporting when MongoDB is unavailable.
+- These tests do not start Telegram or connect to the owner's live MongoDB; VPS startup validation remains pending.
