@@ -47,7 +47,7 @@ already been ported.
 - [x] blacklistusers.py — `aera/modules/ignored_users.py` provides owner-only `/ignore`, `/notice`, `/ignoredlist`, MongoDB persistence, and pre-handler StopPropagation.
 - [x] cleaner.py — Aera provides per-group `/cleanblue`, `/ignoreblue`, `/unignoreblue`, `/listblue`, plus owner-only MongoDB-backed `/globalignoreblue`, `/globalunignoreblue`, and `/globalblue` exemptions.
 - [~] connection.py — Aera `connection_manager.py` provides verified `/connect`, `/connection`, `/disconnect`, admin-controlled `/allowconnect`, and per-user `/connectionhistory`/`/clearconnectionhistory`; remote command proxy remains intentionally disabled.
-- [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
+- [~] cust_filters.py — Custom filters now support text, photo/animation/video/document/audio/voice/video-note/sticker replies and bounded HTTP(S) URL buttons; callback-data buttons remain unsupported.
 - [x] disable.py — `aera/modules/disable_commands.py` uses one central pre-handler gate; disabled commands are blocked only for non-admin members.
 - [~] feds.py — Aera `federations.py` adds owner-controlled federation creation, group linking, federation admins, MongoDB federation bans, and permission-checked cross-group enforcement; parity and runtime tests pending.
 - [x] global_bans.py — owner-only `/gban`, `/ungban`, and `/gbanlist` with MongoDB persistence and automatic group enforcement when Aera has restrict-members permission.
@@ -156,7 +156,7 @@ already been ported.
 - [~] GojoRobot/modules/sql/chatbot_sql.py — MongoDB chatbot session store is active; legacy API compatibility is partial.
 - [x] GojoRobot/modules/sql/cleaner_sql.py — per-group cleanup and owner-only global command exemptions are backed by MongoDB.
 - [~] GojoRobot/modules/sql/connection_sql.py — `aera_connections` and `aera_connection_history` are mapped; remote command proxy intentionally deferred.
-- [~] GojoRobot/modules/sql/cust_filters_sql.py — mapped to `custom_filters`; buttons and advanced filter modes remain.
+- [~] GojoRobot/modules/sql/cust_filters_sql.py — mapped to `custom_filters`; media and safe URL buttons are ported, callback-data buttons and advanced matching modes remain.
 - [x] GojoRobot/modules/sql/disable_sql.py — replaced by `group_settings.disabled_commands` and central Pyrogram command interception.
 - [~] GojoRobot/modules/sql/feds_sql.py — mapped to `federations` and `federation_bans`; ownership transfer now requires the new owner to own at least one connected group; runtime tests remain.
 - [~] GojoRobot/modules/sql/global_bans_sql.py — mapped to `aera_global_bans`; live enforcement tests remain.
@@ -725,3 +725,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 - Added `/stickerpack` for metadata lookup from a sticker already present in the chat; it does not search for or download arbitrary packs.
 - Pinned Pyrogram compatibility tests verify the raw `GetStickerSet` function, `InputStickerSetShortName` type, and `Client.invoke` API.
+
+
+### Custom filter media/buttons
+
+- `/filter keyword` can save a reply containing text or supported Telegram media; `/filters` lists up to 100 keywords and `/stop keyword` removes one.
+- HTTP(S) URL buttons are preserved with 8×8 row/button bounds and bounded text/URL lengths; callback-data buttons are intentionally not copied.
+- Per-group filter count is capped at 100, keywords at 64 characters, and reply text at 1,000 characters.
