@@ -7,6 +7,7 @@ import html
 
 import httpx
 from pyrogram import filters
+from pyrogram.enums import ParseMode
 from pyrogram.types import Message
 
 
@@ -86,7 +87,7 @@ async def anime_lookup(_, message: Message):
         url = media.get("siteUrl")
         if url:
             lines.append(f'<a href="{html.escape(url, quote=True)}">More information on AniList</a>')
-        await status.edit_text("\n".join(lines), disable_web_page_preview=True)
+        await status.edit_text("\n".join(lines), parse_mode=ParseMode.HTML, disable_web_page_preview=True)
     except (httpx.HTTPError, ValueError, TypeError, KeyError) as exc:
         await status.edit_text(f"AniList lookup failed: {html.escape(str(exc)[:220])}")
 
