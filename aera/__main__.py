@@ -6,21 +6,12 @@ import config
 from aera import LOGGER, aera, mongo
 from aera.modules import ALL_MODULES
 from aera.database.aera import initialize_database
+from aera.startup_checks import missing_required_settings, verify_mongo_connection
 
 
 def validate_startup_config():
     """Fail early with a safe list of missing required settings."""
-    missing = []
-    if not config.API_ID:
-        missing.append("API_ID")
-    if not config.API_HASH:
-        missing.append("API_HASH")
-    if not config.BOT_TOKEN:
-        missing.append("BOT_TOKEN")
-    if not config.OWNER_ID:
-        missing.append("OWNER_ID")
-    if not config.MONGO_URL:
-        missing.append("MONGO_URL")
+    missing = missing_required_settings(config)
     if missing:
         raise RuntimeError(
             "Missing required configuration: " + ", ".join(missing)
@@ -30,16 +21,14 @@ def validate_startup_config():
 
 async def anony_boot():
     validate_startup_config()
+    # Verify MongoDB before starting Telegram so a database outage cannot
+    # leave a partially started bot with handlers unavailable.
     try:
-        # Verify MongoDB before starting Telegram so a database outage cannot
-        # leave a partially started bot with handlers unavailable.
-        await mongo.admin.command("ping")
+        await verify_mongo_connection(mongo)
         LOGGER.info("MongoDB connection verified.")
-    except Exception as exc:
+    except RuntimeError:
         LOGGER.exception("MongoDB startup check failed.")
-        raise RuntimeError(
-            "MongoDB is unavailable. Check MONGO_URL and Atlas network access."
-        ) from exc
+        raise
 
     await aera.start()
     try:
