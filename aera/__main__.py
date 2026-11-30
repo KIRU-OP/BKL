@@ -5,7 +5,7 @@ from pyrogram import idle
 
 from aera import LOGGER, aera
 from aera.modules import ALL_MODULES
-from aera.database.gojo import initialize_database
+from aera.database.aera import initialize_database
 
 
 async def anony_boot():
