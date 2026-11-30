@@ -111,7 +111,7 @@ already been ported.
 - [x] truth_and_dare_string.py — replaced with curated safe prompt tuples in `aera/modules/truth_and_dare.py`; no separate legacy string module is needed.
 
 ### Developer and maintenance tools
-- [ ] _pyrogithub.py
+- [x] _pyrogithub.py — `aera/modules/github.py` provides async public GitHub profile lookup with bounded fields and safe avatar handling.
 - [ ] __core.py
 - [ ] __encrypt.py
 - [ ] __forcesubs.py
@@ -487,3 +487,9 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Global-ban enforcement now runs before ordinary command handlers and stops further Aera processing for a globally banned non-admin user, even when Telegram permissions prevent the actual ban action.
 - Federation-ban enforcement also runs before command handlers, exempts federation admins and local group admins, and stops further Aera processing when a matching federation ban exists.
 - This prevents banned users from invoking bot commands during the update that triggers enforcement; Telegram-side ban application remains permission-dependent.
+
+
+### GitHub profile lookup
+
+- Added `/github username` using the public GitHub REST API with async HTTPX, request timeouts, username validation, 404/rate-limit handling, escaped profile fields, and trusted-host avatar validation.
+- No GitHub token or private account access is required.
