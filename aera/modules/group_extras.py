@@ -88,7 +88,7 @@ async def list_locks(_, m):
     doc = await settings.find_one({"_id": m.chat.id}) or {}
     active = sorted(set(doc.get("locks", [])))
     await m.reply_text(
-        "Active group locks:\\n" + ("\\n".join(f"• {name}" for name in active) if active else "None")
+        "Active group locks:\n" + ("\n".join(f"• {name}" for name in active) if active else "None")
     )
 
 
@@ -278,7 +278,7 @@ async def blacklist_add(_, m):
         async for item in blacklist_store.find({"chat_id": m.chat.id}).sort("kind", 1).limit(100):
             entries.append(f"• {item.get('kind', 'entry')}: {item.get('value', '')}")
         return await m.reply_text(
-            "Group blacklist:\\n" + ("\\n".join(entries) if entries else "No blacklist entries.")
+            "Group blacklist:\n" + ("\n".join(entries) if entries else "No blacklist entries.")
         )
     kind = m.command[1].lower()
     if kind == "user":
