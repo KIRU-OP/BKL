@@ -88,7 +88,7 @@ already been ported.
 - [ ] speed_test.py
 - [ ] ud.py
 - [ ] wallpaper.py
-- [ ] wiki.py
+- [x] wiki.py — async Wikipedia summary lookup adapted to Pyrogram; uses the public Wikipedia API.
 
 ### Fun, media, and extras
 - [ ] AmeliaSpecial.py
@@ -152,10 +152,10 @@ already been ported.
 - [x] Identified the framework and persistence mismatch.
 - [ ] Build a command/handler parity map for every upstream module.
 - [x] First utility batch: add safe `/math` and `/calc`, `/factor`, `/sin`, `/cos`, `/tan`, `/arcsin`, `/arccos`, `/arctan`, `/abs`, and `/log` handlers; document them in Help.
-- [ ] Port missing features in dependency-safe batches.
+- [~] Port missing features in dependency-safe batches — first added the Wikipedia lookup; remaining modules are still pending.
 - [ ] Port required MongoDB collections and indexes.
 - [ ] Rebuild inline keyboards and callback routing in Pyrogram.
-- [ ] Validate every Help command against registered handlers.
+- [ ] Validate every Help command against registered handlers (Wikipedia handler registered; full parity audit pending).
 - [ ] Run import/compile checks and a startup smoke test.
 - [ ] Mark each feature complete only after implementation and validation.
 
