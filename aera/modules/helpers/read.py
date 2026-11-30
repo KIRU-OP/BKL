@@ -91,7 +91,7 @@ HELP_PAGES = {
 /newfed name — Create a federation (group owner)
 /joinfed id — Connect a group (group owner)
 /leavefed — Disconnect this group (group owner)
-/fedinfo — Show federation details
+/fedinfo — Show federation details\n/fedtransfer user_id — Transfer federation ownership to a connected-group owner
 /fedpromote /feddemote — Manage federation admins
 /fedban /fedunban — Federation-wide ban management
 /connect [group_id] — Connect your account to a group
