@@ -122,6 +122,13 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("if bot_member.status == ChatMemberStatus.OWNER:", source)
         self.assertIn("privileges.can_delete_messages", source)
 
+    def test_remove_all_notes_requires_group_owner_and_confirmation(self):
+        source = read_source("aera/modules/notes.py")
+        handler = source.split("async def remove_all_notes", 1)[1].split("\n@", 1)[0]
+        self.assertIn("member.status != ChatMemberStatus.OWNER", handler)
+        self.assertIn('message.command[1].lower() != "confirm"', handler)
+        self.assertIn("notes_store.delete_many", handler)
+
     def test_global_cleaner_controls_are_owner_only_and_mongodb_backed(self):
         source = read_source("aera/modules/cleaner.py")
         self.assertIn("from config import OWNER_ID", source)
