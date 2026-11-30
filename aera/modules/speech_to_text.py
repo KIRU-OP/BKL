@@ -25,16 +25,11 @@ STT_MODEL = os.getenv("STT_MODEL", "whisper-1").strip() or "whisper-1"
 STT_LANGUAGE = os.getenv("STT_LANGUAGE", "").strip()
 
 
-def _bounded_int_env(name: str, default: int, minimum: int, maximum: int) -> int:
-    try:
-        value = int(os.getenv(name, str(default)))
-    except (TypeError, ValueError):
-        value = default
-    return max(minimum, min(value, maximum))
+from aera.startup_checks import bounded_int_setting
 
 
-STT_MAX_FILE_MB = _bounded_int_env("STT_MAX_FILE_MB", 20, 1, 100)
-STT_TIMEOUT = _bounded_int_env("STT_TIMEOUT", 180, 15, 600)
+STT_MAX_FILE_MB = bounded_int_setting(os.getenv("STT_MAX_FILE_MB", "20"), 20, 1, 100)
+STT_TIMEOUT = bounded_int_setting(os.getenv("STT_TIMEOUT", "180"), 180, 15, 600)
 _user_last_request = {}
 COOLDOWN_SECONDS = 8
 
