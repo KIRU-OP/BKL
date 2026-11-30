@@ -78,6 +78,13 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("privileges.can_restrict_members", source)
         self.assertIn("if not await _bot_can_restrict(message.chat.id)", source)
 
+    def test_unapprove_all_requires_group_owner_and_confirmation(self):
+        source = read_source("aera/modules/group_extras.py")
+        handler = source.split("async def unapprove_all", 1)[1].split("\n@", 1)[0]
+        self.assertIn("member.status != ChatMemberStatus.OWNER", handler)
+        self.assertIn('m.command[1].lower() != "confirm"', handler)
+        self.assertIn("approval_store.delete_many", handler)
+
     def test_approved_user_list_requires_group_admin(self):
         source = read_source("aera/modules/group_extras.py")
         handler = source.split("async def approved_list", 1)[1].split("\n@", 1)[0]
