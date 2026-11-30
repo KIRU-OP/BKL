@@ -1,7 +1,7 @@
 
 
 import random
-from datetime import datetime
+import time
 
 from pyrogram import filters
 from pyrogram.enums import ChatType
@@ -55,7 +55,7 @@ STICKER = [
 @aera.on_cmd("ping")
 async def ping(_, message: Message):
     await message.reply_sticker(sticker=random.choice(STICKER))
-    start = datetime.now()
+    start = time.perf_counter()
     loda = await message.reply_photo(
         photo=random.choice(IMG),
         caption="ᴘɪɴɢɪɴɢ...",
@@ -65,7 +65,7 @@ async def ping(_, message: Message):
     except:
         pass
 
-    ms = (datetime.now() - start).microseconds / 1000
+    ms = (time.perf_counter() - start) * 1000
     await loda.edit_caption(
         text=f"нey вαву!!\n{aera.name} ιѕ alιve 🥀 αnd worĸιng ғιne wιтн a pιng oғ\n➥ `{ms}` ms\n\n<b>|| мαdє ωιтн ❣️ ву [𝐕 𝚬 𝚴 𝚶 𝚳 ⴕ](https://t.me/{OWNER_USERNAME}) ||</b>",
         reply_markup=InlineKeyboardMarkup(PNG_BTN),
