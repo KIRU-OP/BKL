@@ -68,6 +68,11 @@ async def promote_member(_, message):
     user = await _target(message)
     if not user:
         return await message.reply_text("Reply to a member or provide their user ID.")
+    if user.id == aera.me.id:
+        return await message.reply_text("I cannot promote myself.")
+    target_member = await _member(message.chat.id, user.id)
+    if target_member and target_member.status == ChatMemberStatus.OWNER:
+        return await message.reply_text("The group owner cannot be promoted.")
     try:
         actor = await _member(message.chat.id, message.from_user.id)
         bot = await _member(message.chat.id, aera.me.id)
@@ -78,12 +83,12 @@ async def promote_member(_, message):
             bot_ok = bot.status == ChatMemberStatus.OWNER or bool(getattr(bot_priv, right, False))
             return actor_ok and bot_ok
         privileges = ChatPrivileges(
-            can_manage_chat=True,
+            can_manage_chat=allowed("can_manage_chat"),
             can_delete_messages=allowed("can_delete_messages"),
             can_manage_video_chats=allowed("can_manage_video_chats"),
             can_restrict_members=allowed("can_restrict_members"),
             can_promote_members=False,
-            can_change_info=False,
+            can_change_info=allowed("can_change_info"),
             can_invite_users=allowed("can_invite_users"),
             can_pin_messages=allowed("can_pin_messages"),
             is_anonymous=False,
@@ -104,6 +109,11 @@ async def demote_member(_, message):
     user = await _target(message)
     if not user:
         return await message.reply_text("Reply to an admin or provide their user ID.")
+    if user.id == aera.me.id:
+        return await message.reply_text("I cannot demote myself.")
+    target_member = await _member(message.chat.id, user.id)
+    if target_member and target_member.status == ChatMemberStatus.OWNER:
+        return await message.reply_text("The group owner cannot be demoted.")
     try:
         privileges = ChatPrivileges(
             can_manage_chat=False, can_delete_messages=False,
@@ -171,8 +181,8 @@ async def invite_link(_, message):
     if not await _require_right(message, "can_invite_users"):
         return
     try:
-        link = await aera.export_chat_invite_link(message.chat.id)
-        await message.reply_text(f"Group invite link: {link}")
+        invite = await aera.create_chat_invite_link(message.chat.id)
+        await message.reply_text(f"Group invite link: {invite.invite_link}")
     except RPCError as exc:
         await message.reply_text(f"Could not create invite link: {exc}")
 
