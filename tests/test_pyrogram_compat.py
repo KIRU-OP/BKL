@@ -49,6 +49,13 @@ class PyrogramCompatibilityTests(unittest.TestCase):
             "delete_chat_photo",
             "export_chat_invite_link",
             "send_voice",
+            "send_photo",
+            "send_animation",
+            "send_video",
+            "send_document",
+            "send_audio",
+            "send_video_note",
+            "send_sticker",
         ):
             self.assertTrue(hasattr(Client, name), name)
 
