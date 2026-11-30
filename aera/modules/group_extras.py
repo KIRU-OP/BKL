@@ -22,6 +22,10 @@ async def is_admin(chat_id, user_id):
     except RPCError:
         return False
 
+async def is_approved(chat_id, user_id):
+    return bool(await approval_store.find_one({"chat_id": chat_id, "user_id": user_id}))
+
+
 async def require_admin(m):
     if not m.from_user or not await is_admin(m.chat.id, m.from_user.id):
         await m.reply_text("Only group admins can use this command.")
@@ -67,6 +71,7 @@ async def unlock_cmd(_, m):
 @aera.on_message(filters.group & ~filters.service, group=3)
 async def enforce_locks(_, m):
     if not m.from_user or await is_admin(m.chat.id, m.from_user.id): return
+    if await is_approved(m.chat.id, m.from_user.id): return
     locks = set((await settings.find_one({"_id": m.chat.id}) or {}).get("locks", []))
     body = m.text or m.caption or ""
     blocked = (("messages" in locks)
@@ -134,6 +139,7 @@ async def blacklist_remove(_, m):
 @aera.on_message(filters.group, group=2)
 async def enforce_blacklist(_, m):
     if not m.from_user or await is_admin(m.chat.id, m.from_user.id): return
+    if await is_approved(m.chat.id, m.from_user.id): return
     user_entry = await blacklist_store.find_one({"chat_id": m.chat.id, "kind": "user", "value": str(m.from_user.id)})
     body = (m.text or m.caption or "").lower()
     word_entry = None
@@ -151,6 +157,8 @@ async def approve_user(_, m):
     if not await require_admin(m): return
     user = await target_user(m)
     if not user: return await m.reply_text("Reply to a user or provide their ID.")
+    if await is_admin(m.chat.id, user.id):
+        return await m.reply_text("Group administrators are already exempt from automated restrictions.")
     await approval_store.update_one({"chat_id": m.chat.id, "user_id": user.id},
         {"$set": {"approved_by": m.from_user.id, "at": datetime.now(timezone.utc)}}, upsert=True)
     await m.reply_text(f"Approved {user.mention}.")
@@ -162,6 +170,20 @@ async def unapprove_user(_, m):
     if not user: return await m.reply_text("Reply to a user or provide their ID.")
     await approval_store.delete_one({"chat_id": m.chat.id, "user_id": user.id})
     await m.reply_text(f"Approval removed for {user.mention}.")
+
+@aera.on_message(filters.command("approval") & filters.group)
+async def approval_status(_, m):
+    if not await require_admin(m): return
+    user = await target_user(m)
+    if not user: return await m.reply_text("Reply to a user or use /approval user_id.")
+    if await is_admin(m.chat.id, user.id):
+        return await m.reply_text("This user is a group administrator and is already exempt.")
+    status = await is_approved(m.chat.id, user.id)
+    await m.reply_text(
+        f"{user.mention} is approved; locks, blacklist and anti-flood are skipped."
+        if status else f"{user.mention} is not approved and normal group restrictions apply."
+    )
+
 
 @aera.on_message(filters.command("approved") & filters.group)
 async def approved_list(_, m):
@@ -227,5 +249,5 @@ async def user_info(_, m):
     await m.reply_text(f"User: {user.mention}\nID: {user.id}\nUsername: {username}")
 
 __all__ = ["lock_cmd", "unlock_cmd", "add_filter", "remove_filter", "blacklist_add",
-"blacklist_remove", "approve_user", "unapprove_user", "approved_list", "set_rules",
+"blacklist_remove", "approve_user", "unapprove_user", "approved_list", "approval_status", "is_approved", "set_rules",
 "get_rules", "report_user", "user_info"]
