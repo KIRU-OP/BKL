@@ -741,7 +741,7 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 ### Full runtime import smoke test
 
-- GitHub Actions now installs the declared runtime requirements and imports every module selected by Aera's dynamic loader using isolated dummy configuration. This catches missing dependencies, module-level import errors, and startup-loader regressions without connecting to Telegram or MongoDB.
+- GitHub Actions now installs the declared runtime requirements and imports every module selected by Aera's dynamic loader using isolated dummy configuration and the post-`Client.start()` identity attributes that Aera's runtime normally initializes. This catches missing dependencies, module-level import errors, and startup-loader regressions without connecting to Telegram or MongoDB.
 - Live Telegram permissions, real MongoDB persistence, and external provider credentials still require a user-controlled test environment and are not claimed as CI-verified.
 
 
