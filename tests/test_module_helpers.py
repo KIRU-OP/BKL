@@ -1,5 +1,6 @@
 """Focused tests for profile, moderation, and group helper behavior."""
 import importlib.util
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
 from types import ModuleType, SimpleNamespace
@@ -63,6 +64,9 @@ WELCOME, WELCOME_CLIENT = load_aera_module(
     "aera/modules/welcome.py", "aera_welcome_test_module", ["welcome"]
 )
 WELCOME.welcome_store = SimpleNamespace(update_one=AsyncMock())
+AFK, AFK_CLIENT = load_aera_module(
+    "aera/modules/afk.py", "aera_afk_test_module", ["afk"]
+)
 
 
 class ProfileHelperTests(unittest.IsolatedAsyncioTestCase):
@@ -124,6 +128,17 @@ class ModerationAuthorizationTests(unittest.IsolatedAsyncioTestCase):
     def test_invalid_warning_threshold_falls_back_to_three(self):
         self.assertEqual(MODERATION._warn_limit({"warn_limit": "invalid"}), 3)
         self.assertEqual(MODERATION._warn_limit({"warn_limit": 99}), 10)
+
+
+class AfkDurationTests(unittest.TestCase):
+    def test_elapsed_duration_formats_days_hours_and_minutes(self):
+        since = datetime.now(timezone.utc) - timedelta(days=1, hours=2, minutes=3, seconds=4)
+        self.assertEqual(AFK._format_duration(since), "1d 2h 3m")
+
+    def test_naive_utc_datetime_and_missing_timestamp_are_safe(self):
+        since = datetime.utcnow() - timedelta(minutes=5)
+        self.assertTrue(AFK._format_duration(since).startswith("5m"))
+        self.assertEqual(AFK._format_duration(None), "an unknown time")
 
 
 class WelcomeTemplateTests(unittest.IsolatedAsyncioTestCase):
