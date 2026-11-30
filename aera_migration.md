@@ -33,7 +33,7 @@ This inventory is an audit checklist, not a claim that these features have
 already been ported.
 
 ### Group administration and moderation
-- [x] admin.py — Aera `admin.py` now provides admin listing, promote/demote, pin/unpin, title, group title/description/photo, and invite-link commands.
+- [x] admin.py — Aera `admin.py` provides permission-checked admin listing, promote/demote, pin/unpin, admin title, group title/description/photo, and non-revoking invite-link creation; self/owner promotion or demotion is blocked.
 - [~] approve.py — BKL `group_extras.py` already has `/approve`, `/unapprove`, and `/approved`; parity audit pending.
 - [~] bans.py — Aera `moderation.py` provides ban/unban/kick and temporary bans; full upstream parity audit pending.
 - [~] blacklist.py — BKL `group_extras.py` has user/word blacklist commands; enforcement now checks bot delete permission before attempting deletion; parity audit pending.
@@ -540,3 +540,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Added behavioral tests for profile target resolution and HTML escaping, moderation actor/bot rights, warning threshold fallback, group reply-target parsing, and bot delete permissions.
 - Added karma transition tests for upvote-to-downvote delta, duplicate same-vote handling, and concurrent first-vote unique-index retry.
 - Live Telegram group tests remain separate because this repository session has no access to the user's bot token, group, or VPS runtime.
+
+
+### Admin command hardening
+
+- `/invitelink` now uses `create_chat_invite_link` instead of exporting a new primary link that would revoke the group's previous primary invite link.
+- Promotion now grants only rights shared by the actor and bot, including `can_manage_chat` and `can_change_info`.
+- Aera cannot promote/demote itself or demote the group owner; owner targets are rejected before Telegram API calls.
