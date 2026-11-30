@@ -737,3 +737,9 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 ### Output formatting fixes
 
 - Corrected escaped newline literals in `/locks`, `/blacklist list`, and `/listblacklistedstickers` so multi-entry output renders as separate readable lines.
+
+
+### Full runtime import smoke test
+
+- GitHub Actions now installs the declared runtime requirements and imports every module selected by Aera's dynamic loader using isolated dummy configuration. This catches missing dependencies, module-level import errors, and startup-loader regressions without connecting to Telegram or MongoDB.
+- Live Telegram permissions, real MongoDB persistence, and external provider credentials still require a user-controlled test environment and are not claimed as CI-verified.
