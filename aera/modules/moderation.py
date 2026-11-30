@@ -212,3 +212,70 @@ async def manage_warns(_, message: Message):
 
 
 __all__ = ["ban_user", "unban_user", "kick_user", "mute_user", "unmute_user", "warn_user", "manage_warns"]
+
+
+async def _can_delete(message: Message) -> bool:
+    """Check that the bot has the Telegram permission required for deletion."""
+    try:
+        member = await aera.get_chat_member(message.chat.id, aera.me.id)
+        privileges = getattr(member, "privileges", None)
+        return (
+            member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
+            and (member.status == ChatMemberStatus.OWNER
+                 or bool(getattr(privileges, "can_delete_messages", False)))
+        )
+    except RPCError:
+        return False
+
+
+@aera.on_message(filters.command("del") & filters.group)
+async def delete_replied_message(_, message: Message):
+    if not await _authorized(message):
+        return
+    if not await _can_delete(message):
+        return await message.reply_text("I need the Delete Messages admin permission.")
+    if not message.reply_to_message:
+        return await message.reply_text("Reply to the message you want me to delete.")
+    try:
+        await aera.delete_messages(message.chat.id, [message.reply_to_message.id, message.id])
+    except RPCError as exc:
+        await message.reply_text(f"Delete failed: {exc}")
+
+
+@aera.on_message(filters.command("purge") & filters.group)
+async def purge_replied_messages(_, message: Message):
+    if not await _authorized(message):
+        return
+    if not await _can_delete(message):
+        return await message.reply_text("I need the Delete Messages admin permission.")
+    if not message.reply_to_message:
+        return await message.reply_text("Reply to the oldest message to purge.")
+    limit = 100
+    if len(message.command) > 1:
+        try:
+            limit = max(1, min(int(message.command[1]), 100))
+        except ValueError:
+            return await message.reply_text("Usage: /purge [count] (maximum 100)")
+    first_id = message.reply_to_message.id
+    last_id = message.id
+    if last_id < first_id:
+        return await message.reply_text("Invalid message range.")
+    start_id = max(first_id, last_id - limit + 1)
+    message_ids = list(range(start_id, last_id + 1))
+    try:
+        await aera.delete_messages(message.chat.id, message_ids)
+        await aera.send_message(
+            message.chat.id,
+            f"Deleted {len(message_ids)} message(s)."
+            + (" (100-message limit applied)" if start_id > first_id else ""),
+        )
+        await _log_action(message, "purge", 0, f"{len(message_ids)} messages")
+    except RPCError as exc:
+        await message.reply_text(f"Purge failed: {exc}")
+
+
+__all__ = [
+    "ban_user", "unban_user", "kick_user", "mute_user", "unmute_user",
+    "warn_user", "manage_warns", "delete_replied_message",
+    "purge_replied_messages",
+]
