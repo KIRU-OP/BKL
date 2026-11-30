@@ -1,6 +1,5 @@
-import logging 
+import logging
 import time
-from Abg import patch
 
 from motor.motor_asyncio import AsyncIOMotorClient as MongoCli
 from pyrogram import Client
@@ -21,6 +20,7 @@ boot = time.time()
 mongo = MongoCli(config.MONGO_URL)
 db = mongo.Anonymous
 OWNER = config.OWNER_ID
+
 
 class aera(Client):
     def __init__(self):
