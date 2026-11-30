@@ -22,8 +22,8 @@ async def _is_admin(chat_id: int, user_id: int) -> bool:
         member = await aera.get_chat_member(chat_id, user_id)
         return member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
     except RPCError:
-        # Fail closed if Telegram does not let us verify the sender.
-        return True
+        # Fail closed: never treat an unverifiable sender as an administrator.
+        return False
 
 
 async def _bot_can_restrict(chat_id: int) -> bool:
