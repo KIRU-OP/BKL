@@ -85,6 +85,9 @@ HELP_PAGES = {
 /mute — Mute a member
 /tempmute — Temporarily mute a member (minutes)
 /unmute — Unmute a member
+/gban user_id [reason] — Owner-only global ban
+/ungban user_id — Remove a global ban
+/gbanlist — List recent global bans (owner only)
 /kick — Remove a member
 /warn — Warn a member
 /warns — Check warnings
