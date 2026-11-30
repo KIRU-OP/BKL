@@ -98,7 +98,7 @@ HELP_PAGES = {
 /connection — Show your connected group
 /disconnect — Remove your connection\n/connectionhistory [1-20] — View your recent connection history\n/clearconnectionhistory — Delete your connection history
 /allowconnect yes|no — Allow members to connect
-/approve, /unapprove — Manage trusted members\n/approval — Check a member's approval status\n/approved — List approved members\n/unapproveall confirm — Group-owner-only removal of all approvals\n/kick — Remove a member
+/approve, /unapprove — Manage trusted members\n/approval — Check a member's approval status\n/approved — List approved members\n/unapproveall confirm — Group-owner-only removal of all approvals\n/report — Report a replied message with a reason\n/reporting on|off — Admins control group reports; users control private notifications\n/kick — Remove a member
 /warn — Warn a member
 /warns — Check warnings
 /resetwarns — Reset warnings
