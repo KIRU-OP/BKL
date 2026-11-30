@@ -26,6 +26,15 @@ async def _is_admin(chat_id: int, user_id: int) -> bool:
         return False
 
 
+async def _admin_or_unverified(chat_id: int, user_id: int) -> bool:
+    try:
+        member = await aera.get_chat_member(chat_id, user_id)
+        return member.status in (ChatMemberStatus.OWNER, ChatMemberStatus.ADMINISTRATOR)
+    except RPCError:
+        # Skip automatic warnings if Telegram cannot verify the user's status.
+        return True
+
+
 async def _bot_can_restrict(chat_id: int) -> bool:
     try:
         member = await aera.get_chat_member(chat_id, aera.me.id)
@@ -101,7 +110,7 @@ async def enforce_warn_filters(_, message: Message):
     if not user or user.is_bot or not content:
         return
     configured = await warn_filters.find({"chat_id": message.chat.id}).limit(50).to_list(length=50)
-    if not configured or await _is_admin(message.chat.id, user.id):
+    if not configured or await _admin_or_unverified(message.chat.id, user.id):
         return
 
     for item in configured:
