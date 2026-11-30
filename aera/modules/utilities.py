@@ -128,3 +128,33 @@ for _command in _TRIG:
     aera.on_message(filters.command(_command))(_math_function)
 
 __all__ += ["math_calculator", "factor_number"]
+
+
+@aera.on_message(filters.command(["timezones", "tzlist"]))
+async def search_timezones(_, m):
+    """Search installed IANA timezone names without requiring an external API."""
+    from zoneinfo import available_timezones
+
+    query = m.text.split(None, 1)[1].strip().lower() if len(m.command) > 1 else ""
+    if not query:
+        return await m.reply_text("Usage: /timezones <city, region or keyword>")
+
+    if len(query) > 60:
+        return await m.reply_text("Please keep the timezone search under 60 characters.")
+
+    matches = sorted(
+        zone for zone in available_timezones()
+        if query in zone.lower()
+    )
+    if not matches:
+        return await m.reply_text("No matching timezone found. Try a region or city name.")
+
+    shown = matches[:40]
+    result = "**Matching timezones:**\\n" + "\\n".join(f"• `{zone}`" for zone in shown)
+    if len(matches) > len(shown):
+        result += f"\\n\\nShowing 40 of {len(matches)} matches."
+    result += "\\n\\nUse one with /time <timezone>."
+    await m.reply_text(result)
+
+
+__all__ += ["search_timezones"]
