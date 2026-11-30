@@ -3,7 +3,6 @@
 from datetime import datetime, timezone
 
 from pyrogram import filters
-from pyrogram.enums import ChatType
 from pyrogram.types import Message
 
 from aera import aera
@@ -38,12 +37,27 @@ async def set_afk(_, message: Message):
     await message.reply_text(f"{message.from_user.first_name} is now AFK.{suffix}")
 
 
-@aera.on_message(filters.group & ~filters.service, group=2)
-async def afk_activity(_, message: Message):
+@aera.on_message(filters.command("back"))
+async def back_from_afk(_, message: Message):
     if not message.from_user:
         return
+    previous = await _clear_afk(message.from_user.id)
+    if previous:
+        await message.reply_text(f"Welcome back, {message.from_user.mention}! AFK status cleared.")
+    else:
+        await message.reply_text("You are not marked as AFK.")
 
-    # Any normal message from an AFK user clears their status.
+
+@aera.on_message(filters.incoming & ~filters.service, group=2)
+async def afk_activity(_, message: Message):
+    if not message.from_user or message.from_user.is_bot:
+        return
+    content = message.text or message.caption or ""
+    command = content.split(None, 1)[0].split("@", 1)[0].lower() if content.startswith("/") else ""
+    if command in ("/afk", "/back"):
+        return
+
+    # Any normal incoming message clears their AFK status in private or group chats.
     previous = await _clear_afk(message.from_user.id)
     if previous:
         await message.reply_text(f"Welcome back, {message.from_user.mention}! AFK status cleared.")
