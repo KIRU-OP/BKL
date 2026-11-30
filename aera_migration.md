@@ -55,7 +55,7 @@ already been ported.
 - [~] welcome.py — BKL `aera/modules/welcome.py` already provides welcome features; parity audit pending.
 
 ### User, chat, and database features
-- [~] afk.py — MongoDB AFK storage, `/afk`, `/back`, private/group auto-clear, and reply/mention notifications ported; elapsed-time formatting and broader edge-case tests remain.
+- [~] afk.py — MongoDB AFK storage, `/afk`, `/back`, private/group auto-clear, elapsed-duration formatting, and reply/mention notifications ported; broader edge-case and live tests remain.
 - [~] chatbot.py — BKL uses `chatbot_mongo.py`; legacy JSON implementation must not be duplicated.
 - [x] karma.py — Aera `karma.py` uses MongoDB and one vote per voter/target/group.
 - [~] notes.py — BKL `aera/modules/notes.py` already provides MongoDB notes; parity audit pending.
@@ -140,7 +140,7 @@ already been ported.
 - [x] GojoRobot/truth_and_dare_string.py — unsafe prompt strings were replaced with curated age-appropriate prompts.
 - [~] GojoRobot/modules/modules.py — runtime load/unload of arbitrary modules is intentionally not ported; Aera uses a reviewed static module loader.
 - [x] GojoRobot/modules/nill/ — recursive upstream tree contains no files in this directory.
-- [~] GojoRobot/modules/sql/afk_sql.py — mapped to `aera.database.aera.afk`; runtime and elapsed-time parity remain.
+- [~] GojoRobot/modules/sql/afk_sql.py — mapped to `aera.database.aera.afk`; elapsed duration is ported, while runtime tests remain.
 - [~] GojoRobot/modules/sql/aihelp_sql.py — chatbot session collections mapped; legacy session-state parity remains.
 - [~] GojoRobot/modules/sql/antiflood_sql.py — mapped to `antiflood_settings` and `antiflood_events`; behavioral parity tests remain.
 - [~] GojoRobot/modules/sql/approve_sql.py — mapped to `approvals`; list and enforcement parity tests remain.
