@@ -1,8 +1,9 @@
 """GojoRobot-inspired group tools, adapted for BKL/Aera (Pyrogram 2.x + Motor)."""
 import re
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 from pyrogram import filters
-from pyrogram.enums import ChatMemberStatus, ChatMembersFilter
+from pyrogram.enums import ChatMemberStatus, ChatMembersFilter, ParseMode
 from pyrogram.errors import RPCError
 from aera import aera
 from aera.database.aera import (
@@ -113,32 +114,152 @@ async def enforce_locks(_, m):
         try: await m.delete()
         except RPCError: pass
 
+MAX_CUSTOM_FILTERS = 100
+MAX_FILTER_KEYWORD_LENGTH = 64
+MAX_FILTER_TEXT_LENGTH = 1000
+
+
+def _filter_media(source):
+    if not source:
+        return None, None
+    for kind in ("photo", "animation", "video", "document", "audio", "voice", "video_note", "sticker"):
+        media = getattr(source, kind, None)
+        if media:
+            return kind, media.file_id
+    return None, None
+
+
+def _filter_buttons(source):
+    markup = getattr(source, "reply_markup", None) if source else None
+    if not markup or not getattr(markup, "inline_keyboard", None):
+        return []
+    rows = []
+    for row in markup.inline_keyboard[:8]:
+        saved = []
+        for button in row[:8]:
+            url = getattr(button, "url", None)
+            if url and urlparse(url).scheme in ("http", "https"):
+                saved.append({"text": str(button.text or "Open")[:64], "url": url[:256]})
+        if saved:
+            rows.append(saved)
+    return rows
+
+
+def _filter_keyboard(rows):
+    keyboard = []
+    for row in (rows or [])[:8]:
+        buttons = [
+            InlineKeyboardButton(text=item["text"], url=item["url"])
+            for item in row[:8]
+            if item.get("text") and item.get("url")
+            and urlparse(item["url"]).scheme in ("http", "https")
+        ]
+        if buttons:
+            keyboard.append(buttons)
+    return InlineKeyboardMarkup(keyboard) if keyboard else None
+
+
 @aera.on_message(filters.command("filter") & filters.group)
 async def add_filter(_, m):
     if not await require_admin(m): return
     if len(m.command) < 2 or not m.reply_to_message:
-        return await m.reply_text("Reply to a text message: /filter keyword")
-    answer = m.reply_to_message.text or m.reply_to_message.caption
-    if not answer: return await m.reply_text("Reply must contain text.")
-    key = m.command[1].lower().strip()
-    await filters_store.update_one({"chat_id": m.chat.id, "keyword": key},
-        {"$set": {"answer": answer[:4000]}}, upsert=True)
+        return await m.reply_text("Reply to text or media: /filter keyword")
+    key = " ".join(m.command[1:]).lower().strip()
+    if not key or len(key) > MAX_FILTER_KEYWORD_LENGTH:
+        return await m.reply_text(f"Keyword must be 1–{MAX_FILTER_KEYWORD_LENGTH} characters.")
+    source = m.reply_to_message
+    answer = (source.text or source.caption or "").strip()
+    if len(answer) > MAX_FILTER_TEXT_LENGTH:
+        return await m.reply_text(f"Filter text must be {MAX_FILTER_TEXT_LENGTH} characters or fewer.")
+    kind, file_id = _filter_media(source)
+    if not answer and not file_id:
+        return await m.reply_text("The replied message must contain text or supported media.")
+    doc_key = {"chat_id": m.chat.id, "keyword": key}
+    exists = await filters_store.find_one(doc_key, {"_id": 1})
+    if not exists:
+        count = await filters_store.count_documents({"chat_id": m.chat.id})
+        if count >= MAX_CUSTOM_FILTERS:
+            return await m.reply_text(f"This group can have at most {MAX_CUSTOM_FILTERS} custom filters.")
+    await filters_store.update_one(
+        doc_key,
+        {"$set": {
+            "answer": answer,
+            "media_kind": kind,
+            "file_id": file_id,
+            "buttons": _filter_buttons(source),
+        }},
+        upsert=True,
+    )
     await m.reply_text(f"Filter saved: {key}")
+
 
 @aera.on_message(filters.command("stop") & filters.group)
 async def remove_filter(_, m):
     if not await require_admin(m): return
     if len(m.command) < 2: return await m.reply_text("Usage: /stop keyword")
-    result = await filters_store.delete_one({"chat_id": m.chat.id, "keyword": m.command[1].lower()})
+    key = " ".join(m.command[1:]).lower().strip()
+    result = await filters_store.delete_one({"chat_id": m.chat.id, "keyword": key})
     await m.reply_text("Filter removed." if result.deleted_count else "Filter not found.")
 
-@aera.on_message(filters.group & filters.text, group=5)
-async def run_filters(_, m):
-    # Ignore bot commands; Pyrogram filters.command is a function, not a filter object.
-    if not m.text or m.text.startswith("/"):
+
+@aera.on_message(filters.command("filters") & filters.group)
+async def list_filters(_, m):
+    if not await require_admin(m): return
+    entries = []
+    async for item in filters_store.find({"chat_id": m.chat.id}).sort("keyword", 1).limit(100):
+        entries.append(f"• {item.get('keyword', '')}")
+    await m.reply_text("Custom filters:\n" + ("\n".join(entries) if entries else "None"))
+
+
+async def _send_filter_reply(message, item):
+    keyboard = _filter_keyboard(item.get("buttons", []))
+    kind = item.get("media_kind")
+    file_id = item.get("file_id")
+    senders = {
+        "photo": aera.send_photo,
+        "animation": aera.send_animation,
+        "video": aera.send_video,
+        "document": aera.send_document,
+        "audio": aera.send_audio,
+        "voice": aera.send_voice,
+        "video_note": aera.send_video_note,
+        "sticker": aera.send_sticker,
+    }
+    sender = senders.get(kind)
+    if sender and file_id:
+        kwargs = {"chat_id": message.chat.id, kind: file_id, "reply_to_message_id": message.id}
+        if kind not in ("video_note", "sticker") and item.get("answer"):
+            kwargs["caption"] = item["answer"]
+            kwargs["parse_mode"] = ParseMode.DISABLED
+        if keyboard:
+            kwargs["reply_markup"] = keyboard
+        await sender(**kwargs)
+        if kind in ("video_note", "sticker") and item.get("answer"):
+            await message.reply_text(
+                item["answer"],
+                parse_mode=ParseMode.DISABLED,
+                disable_web_page_preview=True,
+            )
         return
-    item = await filters_store.find_one({"chat_id": m.chat.id, "keyword": m.text.lower().strip()})
-    if item: await m.reply_text(item["answer"], disable_web_page_preview=True)
+    if item.get("answer"):
+        await message.reply_text(
+            item["answer"],
+            parse_mode=ParseMode.DISABLED,
+            reply_markup=keyboard,
+            disable_web_page_preview=True,
+        )
+
+
+@aera.on_message(filters.group & filters.incoming & ~filters.service, group=5)
+async def run_filters(_, m):
+    body = m.text or m.caption or ""
+    if not body or body.startswith("/"):
+        return
+    item = await filters_store.find_one(
+        {"chat_id": m.chat.id, "keyword": body.lower().strip()}
+    )
+    if item:
+        await _send_filter_reply(m, item)
 
 MAX_BLACKLIST_ENTRIES = 100
 MAX_BLACKLIST_WORD_LENGTH = 64
