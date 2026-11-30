@@ -96,7 +96,7 @@ HELP_PAGES = {
 /fedban /fedunban — Federation-wide ban management
 /connect [group_id] — Connect your account to a group
 /connection — Show your connected group
-/disconnect — Remove your connection
+/disconnect — Remove your connection\n/connectionhistory [1-20] — View your recent connection history\n/clearconnectionhistory — Delete your connection history
 /allowconnect yes|no — Allow members to connect
 /kick — Remove a member
 /warn — Warn a member
