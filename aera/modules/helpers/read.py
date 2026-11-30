@@ -77,7 +77,7 @@ HELP_PAGES = {
 /setlog channel_id — Connect moderation logs
 /log — Show the current log channel
 /unsetlog — Disconnect moderation logs
-/admincache — Refresh admin cache""",
+/admincache — Refresh and list current group admins""",
     "HELP_MOD": f"""<b>MODERATION</b>
 
 /ban — Ban a member
