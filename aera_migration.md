@@ -96,7 +96,7 @@ already been ported.
 - [ ] __musicals.py
 - [ ] __nightmode.py
 - [ ] __songs.py
-- [ ] fun.py
+- [~] fun.py — safe text-only subset ported (dice, coin, random answers, table flip, shrug, faces, run lines, weebify, shout); violent slap and media actions omitted.
 - [ ] fun_strings.py
 - [ ] logomaker.py
 - [ ] nightmodebtn.py
@@ -186,7 +186,7 @@ already been ported.
 - [x] Identified the framework and persistence mismatch.
 - [ ] Build a command/handler parity map for every upstream module.
 - [x] First utility batch: add safe `/math` and `/calc`, `/factor`, `/sin`, `/cos`, `/tan`, `/arcsin`, `/arccos`, `/arctan`, `/abs`, and `/log` handlers; document them in Help.
-- [~] Port missing features in dependency-safe batches — initial ports: Wikipedia, text weather, Urban Dictionary, AniList anime/airing lookup, translation, local timezone search, Markdown formatting help, and bounded safe ZIP utilities; most upstream modules remain pending.
+- [~] Port missing features in dependency-safe batches — initial ports: Wikipedia, text weather, Urban Dictionary, AniList anime/airing lookup, translation, local timezone search, Markdown formatting help, bounded safe ZIP utilities, and safe text-only fun commands; most upstream modules remain pending.
 - [ ] Port required MongoDB collections and indexes.
 - [ ] Rebuild inline keyboards and callback routing in Pyrogram.
 - [ ] Validate every Help command against registered handlers (Wikipedia handler registered; full parity audit pending).
