@@ -626,3 +626,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Added group-admin `/cleanservice on|off` preference.
 - Join/leave service messages are deleted only when the setting is enabled and Telegram confirms the bot has delete-message permission.
 - Cleanup still runs if no custom goodbye template is configured; failed permission checks leave the service message intact.
+
+
+### Anti-flood permission gate
+
+- Anti-flood now checks the bot's administrator/restrict-members rights before attempting a temporary mute.
+- When rights cannot be verified, the event window is cleared and no moderation action is attempted.
+- Configurable legacy ban/kick action strengths remain intentionally unported; the safe default remains a short mute.
