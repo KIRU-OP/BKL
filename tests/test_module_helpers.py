@@ -194,6 +194,15 @@ class WelcomeTemplateTests(unittest.IsolatedAsyncioTestCase):
             [[{"text": "Visit", "url": "https://example.com"}]],
         )
 
+    async def test_service_message_cleanup_requires_setting_and_bot_right(self):
+        message = SimpleNamespace(chat=SimpleNamespace(id=-100123), delete=AsyncMock())
+        WELCOME._bot_can_delete = AsyncMock(return_value=False)
+        await WELCOME._clean_service_message(message, {"clean_service_messages": True})
+        message.delete.assert_not_awaited()
+        WELCOME._bot_can_delete = AsyncMock(return_value=True)
+        await WELCOME._clean_service_message(message, {"clean_service_messages": True})
+        message.delete.assert_awaited_once()
+
     async def test_reset_welcome_preserves_goodbye_field(self):
         WELCOME._can_configure = AsyncMock(return_value=True)
         message = SimpleNamespace(
