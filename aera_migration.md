@@ -81,8 +81,8 @@ already been ported.
 - [ ] cricketscore.py
 - [ ] currency_converter.py
 - [ ] disasters.py
-- [ ] gettime.py
-- [ ] math.py
+- [~] gettime.py — BKL timezone command exists; GojoRobot's external country-code lookup is not ported yet.
+- [~] math.py — safe arithmetic, prime factorization, trigonometric, absolute-value and logarithm commands ported; symbolic simplify/derive/integrate/zeroes/area remain pending.
 - [ ] paste.py
 - [ ] ping.py
 - [ ] speed_test.py
@@ -151,6 +151,7 @@ already been ported.
 - [x] Compared the upstream and BKL package trees.
 - [x] Identified the framework and persistence mismatch.
 - [ ] Build a command/handler parity map for every upstream module.
+- [x] First utility batch: add safe `/math` and `/calc`, `/factor`, `/sin`, `/cos`, `/tan`, `/arcsin`, `/arccos`, `/arctan`, `/abs`, and `/log` handlers; document them in Help.
 - [ ] Port missing features in dependency-safe batches.
 - [ ] Port required MongoDB collections and indexes.
 - [ ] Rebuild inline keyboards and callback routing in Pyrogram.
