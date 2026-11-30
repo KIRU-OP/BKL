@@ -32,6 +32,7 @@ blacklisted_stickers = db.aera_blacklisted_stickers
 global_bans = db.aera_global_bans
 federations = db.aera_federations
 federation_bans = db.aera_federation_bans
+connections = db.aera_connections
 
 
 async def initialize_database():
@@ -53,6 +54,7 @@ async def initialize_database():
         (global_bans, [("created_at", -1)], False),
         (federations, [("chats", 1)], True),
         (federation_bans, [("fed_id", 1), ("user_id", 1)], True),
+        (connections, [("user_id", 1)], True),
     )
     for collection, keys, unique in indexes:
         await collection.create_index(keys, unique=unique)
