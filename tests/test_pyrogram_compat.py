@@ -56,6 +56,7 @@ class PyrogramCompatibilityTests(unittest.TestCase):
             "send_audio",
             "send_video_note",
             "send_sticker",
+            "get_sticker_set",
             "on_callback_query",
         ):
             self.assertTrue(hasattr(Client, name), name)
