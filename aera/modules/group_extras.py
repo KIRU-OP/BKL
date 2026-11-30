@@ -55,7 +55,7 @@ async def enforce_locks(_, m):
     if not m.from_user or await is_admin(m.chat.id, m.from_user.id): return
     locks = set((await settings.find_one({"_id": m.chat.id}) or {}).get("locks", []))
     body = m.text or m.caption or ""
-    blocked = (("messages" in locks and not body and not m.media)
+    blocked = (("messages" in locks)
         or ("media" in locks and bool(m.media))
         or ("stickers" in locks and bool(m.sticker or m.animation))
         or ("links" in locks and bool(re.search(r"(https?://|www\.|t\.me/)", body, re.I))))
