@@ -40,7 +40,7 @@ already been ported.
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
 - [ ] disable.py
 - [ ] feds.py
-- [ ] global_bans.py
+- [x] global_bans.py — owner-only `/gban`, `/ungban`, and `/gbanlist` with MongoDB persistence and automatic group enforcement when Aera has restrict-members permission.
 - [~] locks.py — BKL `group_extras.py` already has group locks; parity audit pending.
 - [~] muting.py — Aera provides mute/unmute and temporary mute; remaining upstream options pending.
 - [~] purge.py — Aera provides `/del` and `/purge` with a 100-message cap.
@@ -298,3 +298,14 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add profile commands to the Extras help page.
 - [ ] Add profile command tests and verify GIF/document edge cases in a Telegram test chat.
 - [ ] Continue the remaining user module parity review; legacy mass-broadcast and chat-directory commands are not enabled without explicit access controls and safeguards.
+
+
+## Global moderation (30 Nov 2026)
+
+- [x] Add an Aera-native MongoDB global-ban collection and index.
+- [x] Add owner-only `/gban`, `/ungban`, and `/gbanlist` commands.
+- [x] Enforce saved global bans when a banned user posts in a group where Aera has the required Telegram administrator permission.
+- [x] Exempt the configured owner, the bot account, bots, and local group administrators from automatic enforcement.
+- [x] Document global-ban commands in Help; no legacy SQL or embedded credentials were copied.
+- [ ] Add unit tests for owner authorization, target parsing, and enforcement permission failures; verify behavior in a disposable Telegram group.
+- [ ] Federation support remains a separate feature; a global-ban list is not a federation implementation.
