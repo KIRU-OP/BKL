@@ -17,7 +17,7 @@ from pyrogram.enums import ChatAction
 from pyrogram.types import Message
 
 from aera import LOGGER, aera
-from aera.database.gojo import speech_logs
+from aera.database.aera import speech_logs
 
 STT_API_URL = os.getenv("STT_API_URL", "").strip()
 STT_API_KEY = os.getenv("STT_API_KEY", "").strip()
