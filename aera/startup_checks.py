@@ -18,9 +18,29 @@ async def verify_mongo_connection(mongo_client):
 
 
 def bounded_int_setting(value, default, minimum, maximum):
-    """Parse and clamp an optional integer environment setting."""
+    """Parse an optional integer setting and clamp it to inclusive bounds.
+
+    Invalid or empty values use the clamped default. Bounds and the default
+    must be integers so configuration mistakes fail clearly instead of
+    producing a confusing TypeError during startup.
+    """
+    for name, number in (
+        ("default", default),
+        ("minimum", minimum),
+        ("maximum", maximum),
+    ):
+        if isinstance(number, bool) or not isinstance(number, int):
+            raise TypeError(f"{name} must be an integer")
+
+    if minimum > maximum:
+        raise ValueError("minimum cannot be greater than maximum")
+
+    fallback = max(minimum, min(default, maximum))
+
     try:
-        parsed = int(value)
-    except (TypeError, ValueError):
-        parsed = default
+        # Parse text strictly: values such as "2.5" must not be truncated.
+        parsed = int(str(value).strip(), 10)
+    except (TypeError, ValueError, OverflowError):
+        parsed = fallback
+
     return max(minimum, min(parsed, maximum))
