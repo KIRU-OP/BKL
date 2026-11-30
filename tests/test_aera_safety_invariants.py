@@ -44,6 +44,14 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("raise StopPropagation", source)
         self.assertIn("async def stop_ignored_callbacks", source)
 
+    def test_warning_filters_are_admin_managed_and_rate_limited(self):
+        source = read_source("aera/modules/warn_filters.py")
+        self.assertIn("async def _is_admin", source)
+        self.assertIn("async def _bot_can_restrict", source)
+        self.assertIn("timedelta(seconds=60)", source)
+        self.assertIn("limit(50)", source)
+        self.assertIn("async def enforce_warn_filters", source)
+
     def test_sticker_blacklist_checks_delete_permission(self):
         source = read_source("aera/modules/sticker_blacklist.py")
         self.assertIn("async def _bot_can_delete", source)
