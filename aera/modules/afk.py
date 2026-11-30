@@ -28,7 +28,7 @@ async def _get_afk(user_id: int):
     return await afk_store.find_one({"_id": user_id})
 
 
-@aera.on_message(filters.command("afk") & filters.private | (filters.command("afk") & filters.group))
+@aera.on_message(filters.command("afk"))
 async def set_afk(_, message: Message):
     if not message.from_user:
         return
@@ -39,7 +39,7 @@ async def set_afk(_, message: Message):
     await message.reply_text(f"{message.from_user.first_name} is now AFK.{suffix}")
 
 
-@aera.on_message(filters.group & filters.text & ~filters.command, group=2)
+@aera.on_message(filters.group & ~filters.service, group=2)
 async def afk_activity(_, message: Message):
     if not message.from_user:
         return
