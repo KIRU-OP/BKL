@@ -245,7 +245,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Add /setlog, /log, and /unsetlog backed by the existing group_settings MongoDB collection.
 - [x] Forward moderation actions to the configured channel while retaining the MongoDB action audit trail.
-- [ ] Test channel posting rights and recovery after a log channel is deleted or the bot is removed.
+- [ ] Live-test channel posting rights and recovery after a log channel is deleted or the bot is removed. `/logchannel` now checks access/posting rights, and known permanent Telegram channel-access errors automatically clear the stale destination while preserving an audit marker.
 
 ## Admin profile and configuration parity
 
@@ -743,3 +743,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 
 - GitHub Actions now installs the declared runtime requirements and imports every module selected by Aera's dynamic loader using isolated dummy configuration. This catches missing dependencies, module-level import errors, and startup-loader regressions without connecting to Telegram or MongoDB.
 - Live Telegram permissions, real MongoDB persistence, and external provider credentials still require a user-controlled test environment and are not claimed as CI-verified.
+
+
+### Log-channel recovery safeguards
+
+- `/logchannel` checks that Telegram can resolve the saved channel and whether Aera currently has posting rights.
+- Moderation logging automatically clears a saved destination only for known permanent access errors (forbidden/private/invalid peer/admin-required); transient RPC failures retain the configured destination.
+- Live channel-removal/deletion tests still require a disposable Telegram channel.
