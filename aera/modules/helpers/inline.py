@@ -31,18 +31,26 @@ PNG_BTN = [
 BACK = [[InlineKeyboardButton(text="⦿ ʙᴀᴄᴋ ⦿", callback_data="BACK")]]
 
 HELP_BTN = [
-    [InlineKeyboardButton(text="🛡 ᴀᴅᴍɪɴ", callback_data="HELP_ADMIN")],
-    [InlineKeyboardButton(text="⚙️ ᴍᴏᴅᴇʀᴀᴛɪᴏɴ", callback_data="HELP_MOD")],
-    [InlineKeyboardButton(text="🌊 ᴀɴᴛɪғʟᴏᴏᴅ", callback_data="HELP_ANTIFLOOD")],
-    [InlineKeyboardButton(text="👋 ᴡᴇʟᴄᴏᴍᴇ", callback_data="HELP_WELCOME")],
-    [InlineKeyboardButton(text="💤 ᴀғᴋ", callback_data="HELP_AFK")],
-    [InlineKeyboardButton(text="📝 ɴᴏᴛᴇs & ғɪʟᴛᴇʀs", callback_data="HELP_NOTES")],
-    [InlineKeyboardButton(text="🤖 ᴄʜᴀᴛʙᴏᴛ", callback_data="CHATBOT_CMD")],
-    [InlineKeyboardButton(text="🎙 sᴘᴇᴇᴄʜ", callback_data="HELP_SPEECH")],
-    [InlineKeyboardButton(text="🧰 ᴛᴏᴏʟs", callback_data="TOOLS_DATA")],
-    [InlineKeyboardButton(text="🎉 ғᴜɴ & ᴇxᴛʀᴀs", callback_data="HELP_EXTRAS")],
-    [InlineKeyboardButton(text="⦿ ʙᴀᴄᴋ ⦿", callback_data="BACK")],
-    [InlineKeyboardButton(text="⦿ ᴄʟᴏsᴇ ⦿", callback_data="CLOSE")],
+    [
+        InlineKeyboardButton(text="🛡 ᴀᴅᴍɪɴ", callback_data="HELP_ADMIN"),
+        InlineKeyboardButton(text="⚙️ ᴍᴏᴅᴇʀᴀᴛɪᴏɴ", callback_data="HELP_MOD"),
+        InlineKeyboardButton(text="🌊 ᴀɴᴛɪғʟᴏᴏᴅ", callback_data="HELP_ANTIFLOOD"),
+        InlineKeyboardButton(text="👋 ᴡᴇʟᴄᴏᴍᴇ", callback_data="HELP_WELCOME"),
+    ],
+    [
+        InlineKeyboardButton(text="💤 ᴀғᴋ", callback_data="HELP_AFK"),
+        InlineKeyboardButton(text="📝 ɴᴏᴛᴇs & ғɪʟᴛᴇʀs", callback_data="HELP_NOTES"),
+        InlineKeyboardButton(text="🤖 ᴄʜᴀᴛʙᴏᴛ", callback_data="CHATBOT_CMD"),
+        InlineKeyboardButton(text="🎙 sᴘᴇᴇᴄʜ", callback_data="HELP_SPEECH"),
+    ],
+    [
+        InlineKeyboardButton(text="🧰 ᴛᴏᴏʟs", callback_data="TOOLS_DATA"),
+        InlineKeyboardButton(text="🎉 ғᴜɴ & ᴇxᴛʀᴀs", callback_data="HELP_EXTRAS"),
+    ],
+    [
+        InlineKeyboardButton(text="⦿ ʙᴀᴄᴋ ⦿", callback_data="BACK"),
+        InlineKeyboardButton(text="⦿ ᴄʟᴏsᴇ ⦿", callback_data="CLOSE"),
+    ],
 ]
 
 CLOSE_BTN = [[InlineKeyboardButton(text="⦿ ᴄʟᴏsᴇ ⦿", callback_data="CLOSE")]]
