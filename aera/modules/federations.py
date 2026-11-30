@@ -191,14 +191,9 @@ async def fedunban(_, m):
     result = await federation_bans.delete_one({"fed_id": fed["_id"], "user_id": uid})
     if not result.deleted_count:
         return await m.reply_text("User is not federation-banned.")
-    lifted = 0
-    for chat_id in fed.get("chats", []):
-        try:
-            await aera.unban_chat_member(chat_id, uid, only_if_banned=True)
-            lifted += 1
-        except RPCError:
-            continue
-    await m.reply_text(f"Federation ban removed. Unban attempted in {lifted} group(s).")
+    # Do not automatically unban in connected groups: a local group admin
+    # may have imposed an independent ban before the federation ban.
+    await m.reply_text("Federation ban record removed. Any local group bans were left unchanged.")
 
 
 @aera.on_message(filters.group & ~filters.service, group=7)
