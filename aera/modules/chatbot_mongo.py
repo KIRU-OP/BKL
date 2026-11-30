@@ -12,11 +12,11 @@ from pyrogram.types import (
 )
 
 from config import AI_MODEL
-from aera import LOGGER, OWNER, aera, db
+from aera import LOGGER, OWNER, aera
+from aera.database.aera import ai_chats as store
 from aera.ai import ask_ai, chat_models, image_models, make_image, make_voice
 
 # One document per chat: {_id, enabled, model, msgs}
-store = db.ai_chats
 MAX_MESSAGES = 12  # remembered messages per chat
 BUSY = "Abhi thoda busy hu, thodi der baad try karo 🥺"
 DEFAULT_STYLE = "image-photorealistic"
