@@ -13,7 +13,7 @@ from pyrogram.types import (
 
 from config import AI_MODEL
 from aera import LOGGER, OWNER, aera
-from aera.database.gojo import ai_chats as store
+from aera.database.aera import ai_chats as store
 from aera.ai import ask_ai, chat_models, image_models, make_image, make_voice
 
 # One document per chat: {_id, enabled, model, msgs}
