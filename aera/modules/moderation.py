@@ -10,7 +10,18 @@ from pyrogram.errors import RPCError
 from pyrogram.types import ChatPermissions, Message
 
 from aera import aera
-from aera.database.gojo import warnings as warn_store
+from aera.database.gojo import warnings as warn_store, action_logs as action_logs_store
+
+
+async def _log_action(message: Message, action: str, target_id: int, details: str = ""):
+    await action_logs_store.insert_one({
+        "chat_id": message.chat.id,
+        "actor_id": message.from_user.id if message.from_user else 0,
+        "target_user_id": target_id,
+        "action": action,
+        "details": details[:500],
+        "created_at": datetime.now(timezone.utc),
+    })
 
 
 async def _admin(chat_id: int, user_id: int) -> bool:
@@ -73,6 +84,7 @@ async def ban_user(_, message: Message):
         return
     try:
         await aera.ban_chat_member(message.chat.id, target.id)
+        await _log_action(message, "ban", target.id)
         await message.reply_text(f"Banned {target.mention}.")
     except RPCError as exc:
         await message.reply_text(f"Ban failed: {exc}")
@@ -87,6 +99,7 @@ async def unban_user(_, message: Message):
         return await message.reply_text("Provide a user ID: /unban 123456")
     try:
         await aera.unban_chat_member(message.chat.id, target.id, only_if_banned=True)
+        await _log_action(message, "unban", target.id)
         await message.reply_text(f"Unbanned {target.mention}.")
     except RPCError as exc:
         await message.reply_text(f"Unban failed: {exc}")
@@ -102,6 +115,7 @@ async def kick_user(_, message: Message):
     try:
         await aera.ban_chat_member(message.chat.id, target.id)
         await aera.unban_chat_member(message.chat.id, target.id)
+        await _log_action(message, "kick", target.id)
         await message.reply_text(f"Kicked {target.mention}.")
     except RPCError as exc:
         await message.reply_text(f"Kick failed: {exc}")
@@ -126,6 +140,7 @@ async def mute_user(_, message: Message):
             permissions=ChatPermissions(can_send_messages=False),
             until_date=datetime.now(timezone.utc) + timedelta(minutes=duration),
         )
+        await _log_action(message, "mute", target.id, f"{duration} minutes")
         await message.reply_text(f"Muted {target.mention} for {duration} minute(s).")
     except RPCError as exc:
         await message.reply_text(f"Mute failed: {exc}")
@@ -144,6 +159,7 @@ async def unmute_user(_, message: Message):
             permissions=ChatPermissions(can_send_messages=True, can_send_media_messages=True,
                                          can_send_other_messages=True, can_add_web_page_previews=True),
         )
+        await _log_action(message, "unmute", target.id)
         await message.reply_text(f"Unmuted {target.mention}.")
     except RPCError as exc:
         await message.reply_text(f"Unmute failed: {exc}")
@@ -166,6 +182,7 @@ async def warn_user(_, message: Message):
         }}},
         upsert=True,
     )
+    await _log_action(message, "warn", target.id, reason[:300])
     record = await warn_store.find_one(key) or {"count": 1}
     count = int(record.get("count", 1))
     if count >= 3:
@@ -188,6 +205,7 @@ async def manage_warns(_, message: Message):
     key = {"chat_id": message.chat.id, "user_id": target.id}
     if message.command[0].lower() == "resetwarns":
         await warn_store.delete_one(key)
+        await _log_action(message, "resetwarns", target.id)
         return await message.reply_text(f"Warnings reset for {target.mention}.")
     record = await warn_store.find_one(key) or {}
     await message.reply_text(f"{target.mention} has {int(record.get('count', 0))}/3 warnings.")
