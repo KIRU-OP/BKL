@@ -233,7 +233,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Add MongoDB-backed /karma with one persistent vote per voter/target/group; repeated votes do not inflate points and voters may change their vote.
 - [x] Add /react using a curated non-violent text reaction set.
-- [ ] Run concurrent-vote and Telegram handler tests in a disposable group.
+- [~] Atomic karma vote transitions now have unit tests, including a concurrent first-vote unique-index race; live Telegram handler testing in a disposable group remains.
 
 ## Moderation event logging
 
@@ -302,7 +302,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Add MongoDB-backed `/setbio` and `/bio`; users can edit only their own profile fields, preventing third-party profile tampering.
 - [x] Add `/gifid` for retrieving the file ID of a replied GIF/animation.
 - [x] Add profile commands to the Extras help page.
-- [ ] Add profile command tests and verify GIF/document edge cases in a Telegram test chat.
+- [~] Added unit tests for profile target resolution and HTML escaping; GIF/document edge cases still need a Telegram test chat.
 - [~] Continue the remaining user module parity review; legacy mass-broadcast and chat-directory commands are not enabled without explicit access controls and safeguards.
 
 
@@ -313,7 +313,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 - [x] Enforce saved global bans when a banned user posts in a group where Aera has the required Telegram administrator permission.
 - [x] Exempt the configured owner, the bot account, bots, and local group administrators from automatic enforcement.
 - [x] Document global-ban commands in Help; no legacy SQL or embedded credentials were copied.
-- [ ] Add unit tests for owner authorization, target parsing, and enforcement permission failures; verify behavior in a disposable Telegram group.
+- [~] Added unit tests for actor/bot permission enforcement and reply-target parsing; owner-only commands and live group enforcement still need broader tests.
 - [x] Federation support is implemented separately from global bans in `aera/modules/federations.py`.
 
 
@@ -321,7 +321,7 @@ be intentionally omitted if they are obsolete, insecure, or incompatible.
 
 - [x] Fix the approved-user list output to render actual line breaks instead of literal escaped newline text.
 - [x] Simplify the `/setme` handler filter so the command is consistently registered in supported chat types.
-- [ ] Add behavioral tests for group-extras formatting and profile command parsing.
+- [~] Added helper tests for group target resolution, bot delete permission, profile parsing defaults, and escaped profile output; full formatting parity remains.
 \n\n## Cricket scores (30 Nov 2026)\n\n- [x] Add `aera/modules/cricket.py` with asynchronous HTTPX retrieval, XML parsing, bounded output, and group-admin authorization.\n- [ ] Verify the public RSS endpoint still returns live data and test the command in private chat and a disposable group.\n
 
 ## Paste utility (30 Nov 2026)
@@ -367,7 +367,7 @@ Audit follow-up checklist:
 - [x] Identify all 28 upstream SQL persistence files for explicit MongoDB mapping.
 - [~] Finish a command-by-command parity matrix for every consolidated/renamed module — file and feature mappings are complete; per-command test coverage remains.
 - [~] Complete the SQL-to-MongoDB mapping — collections and migration safety decisions are mapped; a few legacy document-key/index details still require verification.
-- [ ] Add isolated tests for all newly ported modules and run a disposable Telegram-group smoke test.
+- [~] Added isolated tests for startup, command registry, safety invariants, karma transitions, and profile/moderation helpers; complete module coverage and Telegram-group smoke test remain.
 
 
 ## SQL persistence and helper-file audit (30 Nov 2026)
@@ -533,3 +533,10 @@ The upstream tree has 28 SQL/SQL-extended Python files: 25 in `modules/sql/` (in
 - Incoming group text/captions are checked against up to 50 configured triggers; admins and bots are exempt.
 - Per-user cooldown limits automatic filter warnings to one per minute; warnings share the existing 2–10 threshold and auto-ban logic.
 - Advanced upstream warn-strength modes and live group validation remain pending.
+
+
+### Isolated module tests
+
+- Added behavioral tests for profile target resolution and HTML escaping, moderation actor/bot rights, warning threshold fallback, group reply-target parsing, and bot delete permissions.
+- Added karma transition tests for upvote-to-downvote delta, duplicate same-vote handling, and concurrent first-vote unique-index retry.
+- Live Telegram group tests remain separate because this repository session has no access to the user's bot token, group, or VPS runtime.
