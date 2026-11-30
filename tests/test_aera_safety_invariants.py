@@ -52,6 +52,13 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("limit(50)", source)
         self.assertIn("async def enforce_warn_filters", source)
 
+    def test_warning_filter_admin_verification_fails_closed(self):
+        source = read_source("aera/modules/warn_filters.py")
+        self.assertRegex(
+            source,
+            r"except RPCError:\s*# Fail closed: never treat an unverifiable sender as an administrator\.\s*return False",
+        )
+
     def test_admin_invite_and_photo_operations_are_bounded(self):
         source = read_source("aera/modules/admin.py")
         self.assertIn("create_chat_invite_link", source)
