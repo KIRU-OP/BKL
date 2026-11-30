@@ -40,7 +40,7 @@ already been ported.
 
 ### Group administration and moderation
 - [x] admin.py — Aera `admin.py` provides permission-checked admin listing, promote/demote, pin/unpin, admin title, group title/description/photo, and non-revoking invite-link creation; self/owner promotion or demotion is blocked.
-- [~] approve.py — BKL `group_extras.py` already has `/approve`, `/unapprove`, and `/approved`; parity audit pending.
+- [x] approve.py — `/approve`, `/unapprove`, `/approved`, and `/approval` are implemented; approved members are exempt from locks, blacklist enforcement, and anti-flood.
 - [~] bans.py — Aera `moderation.py` provides ban/unban/kick and temporary bans; full upstream parity audit pending.
 - [~] blacklist.py — BKL `group_extras.py` has user/word blacklist commands; enforcement now checks bot delete permission before attempting deletion; parity audit pending.
 - [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
@@ -633,3 +633,10 @@ No tokens, API keys, or database credentials are requested or stored in this aud
 - Anti-flood now checks the bot's administrator/restrict-members rights before attempting a temporary mute.
 - When rights cannot be verified, the event window is cleared and no moderation action is attempted.
 - Configurable legacy ban/kick action strengths remain intentionally unported; the safe default remains a short mute.
+
+
+### Approved-member exemptions
+
+- Added `/approval` status lookup for group admins.
+- Approved users now bypass automatic lock enforcement, user/word blacklist enforcement, and anti-flood counting.
+- Group administrators cannot be redundantly added to the approval list; approved-user listing is admin-only.
