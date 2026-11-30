@@ -52,11 +52,24 @@ class AeraSafetyInvariantTests(unittest.TestCase):
         self.assertIn("limit(50)", source)
         self.assertIn("async def enforce_warn_filters", source)
 
+    def test_automated_moderation_skips_when_admin_status_is_unknown(self):
+        group_source = read_source("aera/modules/group_extras.py")
+        self.assertIn("async def admin_or_unverified", group_source)
+        self.assertIn("await admin_or_unverified(m.chat.id, m.from_user.id)", group_source)
+        flood_source = read_source("aera/modules/antiflood.py")
+        self.assertIn("async def _admin_or_unverified", flood_source)
+        self.assertIn("await _admin_or_unverified(message.chat.id, message.from_user.id)", flood_source)
+        warn_source = read_source("aera/modules/warn_filters.py")
+        self.assertIn("async def _admin_or_unverified", warn_source)
+        self.assertIn("await _admin_or_unverified(message.chat.id, user.id)", warn_source)
+
     def test_approved_members_bypass_automatic_restrictions(self):
         group_source = read_source("aera/modules/group_extras.py")
         self.assertIn("if await is_approved(m.chat.id, m.from_user.id): return", group_source)
         antiflood_source = read_source("aera/modules/antiflood.py")
         self.assertIn("approval_store.find_one", antiflood_source)
+        warn_source = read_source("aera/modules/warn_filters.py")
+        self.assertIn("approval_store.find_one", warn_source)
         self.assertIn('filters.command("approval") & filters.group', group_source)
 
     def test_antiflood_checks_bot_restrict_permission_before_muting(self):
