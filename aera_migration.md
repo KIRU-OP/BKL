@@ -22,6 +22,10 @@ into [BKL](https://github.com/KIRU-OP/BKL).
 - Owner-only developer features must remain owner-restricted. Do not enable
   arbitrary code/shell execution as ordinary group commands.
 
+## Recent implementation batch
+
+- [~] Connection manager added in `aera/modules/connection_manager.py` with MongoDB-backed per-user connection records. Group membership and opt-in access are revalidated; remote command execution is deliberately not proxied. Runtime Telegram testing pending.
+
 ## Source inventory
 
 The upstream `GojoRobot/modules/` tree contains the following feature files.
@@ -36,7 +40,7 @@ already been ported.
 - [x] blacklist_stickers.py — Aera `sticker_blacklist.py` provides per-group MongoDB sticker blocking.
 - [ ] blacklistusers.py
 - [~] cleaner.py — Aera provides `/del` and bounded `/purge`; upstream cleaner automation is not ported.
-- [ ] connection.py
+- [~] connection.py — Aera `connection_manager.py` provides verified `/connect`, `/connection`, `/disconnect`, and admin-controlled `/allowconnect`; remote command proxy intentionally not enabled until every remote action has its own permission audit.
 - [~] cust_filters.py — BKL `group_extras.py` already has custom text filters; parity audit pending.
 - [ ] disable.py
 - [~] feds.py — Aera `federations.py` adds owner-controlled federation creation, group linking, federation admins, MongoDB federation bans, and permission-checked cross-group enforcement; parity and runtime tests pending.
