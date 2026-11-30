@@ -87,6 +87,7 @@ HELP_PAGES = {
 /warn — Warn a member
 /warns — Check warnings
 /resetwarns — Reset warnings
+/karma — Show karma or group leaderboard
 /del — Delete a replied message
 /purge [count] — Delete up to 100 messages from a replied message
 /lock — Lock a group permission
@@ -156,6 +157,7 @@ Reply to the relevant voice or text message.""",
 /roll, /toss — Roll a die or toss a coin
 /decide, /8ball — Random answers
 /table, /shrug, /rlg, /runs — Fun text replies
+/react — Send a random text reaction
 /weebify, /shout — Text effects
 
 /math supports basic arithmetic only; code execution is not enabled.""",
